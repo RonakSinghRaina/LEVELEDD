@@ -1,0 +1,452 @@
+import { useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { ArrowDown, ArrowRight, Star } from 'lucide-react';
+import type { GameEntry } from '../../types/game';
+import { CoverArtwork } from '../CoverArtwork';
+import { useIntroReveal } from '../../context/IntroRevealContext';
+import { useMotionPreferences } from '../../hooks/useMotionPreferences';
+import { EASE_EDITORIAL } from '../../lib/motion';
+import { formatRating, getDisplayPlatform } from '../../utils/gameCalculations';
+import { getRatingTier } from '../../utils/editorialHelpers';
+import { extractUniqueSpotlightImages } from '../../utils/spotlightMedia';
+
+interface HeroSpotlightProps {
+  featuredGame: GameEntry;
+  allGames: GameEntry[];
+  favoriteGames: GameEntry[];
+  isOwner: boolean;
+  isUsingPreviewSamples: boolean;
+  onSelectFeatured: (gameId: string) => Promise<void>;
+}
+
+export function HeroSpotlight({
+  featuredGame,
+  allGames,
+  favoriteGames,
+  isOwner,
+  isUsingPreviewSamples,
+  onSelectFeatured,
+}: HeroSpotlightProps) {
+  const heroRef = useRef<HTMLElement>(null);
+  const { revealStage } = useIntroReveal();
+  const { prefersReducedMotion, isTouchDevice } = useMotionPreferences();
+  const disableParallax = prefersReducedMotion || isTouchDevice;
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const leftCoverY = useTransform(scrollYProgress, [0, 1], [0, -24]);
+  const centerArtY = useTransform(scrollYProgress, [0, 1], [0, 18]);
+  const rightInsetY = useTransform(scrollYProgress, [0, 1], [0, -16]);
+  const ghostX = useTransform(scrollYProgress, [0, 1], [0, -26]);
+
+  const tier = getRatingTier(featuredGame.rating);
+
+  // Strictly 1–3 distinct images belonging exclusively to the featured game
+  const spotlightMedia = useMemo(
+    () => extractUniqueSpotlightImages(featuredGame),
+    [featuredGame]
+  );
+
+  const loggedCountLabel = `${String(allGames.length).padStart(2, '0')} ${
+    allGames.length === 1 ? 'GAME' : 'GAMES'
+  } LOGGED`;
+
+  const scrollToArchive = () => {
+    const target = document.getElementById('archive-overview');
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Coordinated post-intro choreography (never replays on internal navigation once settled)
+  const isWaitingForIntro = !prefersReducedMotion && revealStage === 'intro';
+  const isChoreographedReveal = !prefersReducedMotion && revealStage === 'revealing';
+
+  const curtainTransition = isChoreographedReveal
+    ? { duration: 0.62, delay: 0.12, ease: EASE_EDITORIAL }
+    : { duration: 0 };
+
+  const artDelay = isChoreographedReveal ? 0.24 : 0;
+  const metaDelay = isChoreographedReveal ? 0.36 : 0;
+
+  return (
+    <section
+      ref={heroRef}
+      aria-label="Featured archive spotlight"
+      className="relative overflow-hidden"
+    >
+      {/* UPPER CHARCOAL BLACK BAND (#171717) */}
+      <motion.div
+        initial={false}
+        animate={
+          isWaitingForIntro
+            ? { opacity: 0, clipPath: 'inset(0% 0% 18% 0%)' }
+            : { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }
+        }
+        transition={curtainTransition}
+        className="relative bg-[#171717] pt-10 pb-36 sm:pt-14 sm:pb-48 lg:pt-16 lg:pb-56"
+      >
+        {/* Subtle top archive timeline nodes */}
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-8 hidden max-w-5xl items-center justify-between px-8 sm:flex"
+        >
+          {['01', '02', '03', '04', '05'].map((dot, idx) => (
+            <div key={dot} className="flex flex-col items-center gap-1.5">
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                  idx === 1 ? 'border-[#A6B49A]/80' : 'border-[#373936]'
+                }`}
+              >
+                <span
+                  className={`h-1 w-1 rounded-full ${
+                    idx === 1 ? 'bg-[#BDA36C]' : 'bg-[#A7A29E]/45'
+                  }`}
+                />
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Dynamic Left-Margin Archive Count */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-36 left-6 hidden flex-col items-center gap-3 xl:flex"
+        >
+          <span className="h-10 w-px bg-[#BDA36C]/45" />
+          <span className="font-mono text-[10px] tracking-[0.26em] uppercase text-[#A7A29E]">
+            {loggedCountLabel}
+          </span>
+        </div>
+
+        {/* Centered Editorial Heading: THE COLLECTION */}
+        <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+          <motion.p
+            initial={false}
+            animate={isWaitingForIntro ? { opacity: 0, y: 6 } : { opacity: 1, y: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.42,
+              delay: isChoreographedReveal ? 0.16 : 0,
+              ease: EASE_EDITORIAL,
+            }}
+            className="editorial-kicker text-[#A7A29E]"
+          >
+            Personal Archive · Featured Spotlight
+          </motion.p>
+
+          <motion.div
+            initial={false}
+            animate={isWaitingForIntro ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.48,
+              delay: isChoreographedReveal ? 0.2 : 0,
+              ease: EASE_EDITORIAL,
+            }}
+            className="relative mt-4 inline-flex items-center justify-center"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none hidden sm:block absolute inset-x-[-56px] top-1/2 h-px bg-[#BDA36C]/60"
+            />
+            <h1 className="font-display relative z-10 text-[1.45rem] sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[0.04em] text-[#F1EEE8]">
+              THE COLLECTION
+            </h1>
+          </motion.div>
+
+          <span
+            aria-hidden="true"
+            className="mx-auto mt-2.5 block h-px w-16 bg-[#BDA36C]/60 sm:hidden"
+          />
+
+          <motion.p
+            initial={false}
+            animate={isWaitingForIntro ? { opacity: 0, y: 6 } : { opacity: 1, y: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.44,
+              delay: isChoreographedReveal ? 0.28 : 0,
+              ease: EASE_EDITORIAL,
+            }}
+            className="mt-4 text-[11px] uppercase tracking-[0.32em] text-[#A7A29E]"
+          >
+            A record of everything I&apos;ve played.
+          </motion.p>
+
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[#A6B49A] xl:hidden">
+            {loggedCountLabel}
+          </p>
+        </div>
+
+        {/* Massive Hollow Outlined Ghost Release Year Behind Collage */}
+        <motion.div
+          aria-hidden="true"
+          style={disableParallax ? undefined : { x: ghostX }}
+          className="display-stroke pointer-events-none absolute inset-x-0 bottom-8 hidden select-none text-center text-[11rem] leading-none tracking-tight sm:block lg:text-[15rem]"
+        >
+          {featuredGame.releaseYear}
+        </motion.div>
+      </motion.div>
+
+      {/* LOWER SAGE GREEN EDITORIAL BAND (#A6B49A) WITH OVERLAPPING MONOCHROME COLLAGE */}
+      <motion.div
+        initial={false}
+        animate={
+          isWaitingForIntro
+            ? { opacity: 0, y: 20 }
+            : { opacity: 1, y: 0 }
+        }
+        transition={{
+          duration: prefersReducedMotion ? 0 : 0.56,
+          delay: isChoreographedReveal ? 0.16 : 0,
+          ease: EASE_EDITORIAL,
+        }}
+        className="editorial-surface-sage relative pb-16 sm:pb-24"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          {/* Asymmetrical Same-Game Monochrome Photography Composition */}
+          <div className="relative -mt-28 sm:-mt-40 lg:-mt-48">
+            <div className="relative mx-auto max-w-3xl" data-testid="spotlight-collage">
+              {/* Oversized Featured Rating Numeral Behind Collage (55-65% visible, 35-45% overlapped) */}
+              {featuredGame.rating !== null && (
+                <motion.div
+                  aria-hidden="true"
+                  data-testid="spotlight-rating-numeral"
+                  initial={false}
+                  animate={isWaitingForIntro ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.5,
+                    delay: metaDelay,
+                    ease: EASE_EDITORIAL,
+                  }}
+                  className="pointer-events-none absolute -bottom-[46px] right-[5%] z-0 hidden select-none font-display text-[6.75rem] font-extrabold leading-[0.82] tracking-tight text-[#F1EEE8] sm:block md:text-[7.75rem] md:-bottom-[54px] lg:right-[7%] lg:-bottom-[66px] lg:text-[9.25rem] tabular-nums"
+                >
+                  {formatRating(featuredGame.rating)}
+                </motion.div>
+              )}
+
+              {/* Primary Central Wide Monochrome Frame (Featured Game Only — Sole High-Priority Image) */}
+              <motion.div
+                data-testid="spotlight-primary-frame"
+                style={disableParallax ? undefined : { y: centerArtY }}
+                initial={false}
+                animate={
+                  isWaitingForIntro
+                    ? { opacity: 0, y: 20, scale: 1.03 }
+                    : { opacity: 1, y: 0, scale: 1 }
+                }
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.58,
+                  delay: artDelay,
+                  ease: EASE_EDITORIAL,
+                }}
+                className="relative z-10 mx-auto w-full sm:w-[74%] bg-[#171717] shadow-[0_32px_64px_-20px_rgba(0,0,0,0.68)]"
+              >
+                <Link
+                  to={`/games/${featuredGame.slug}`}
+                  state={{ coverSource: 'featured', from: '/' }}
+                  aria-label={`Open ${featuredGame.title} featured spotlight`}
+                  className="group block overflow-hidden"
+                >
+                  <CoverArtwork
+                    src={spotlightMedia.primary ?? undefined}
+                    alt={`${featuredGame.title} monochrome spotlight photograph`}
+                    title={featuredGame.title}
+                    aspect="banner"
+                    priority
+                    fetchPriority="high"
+                    monochrome
+                    className="w-full group-hover:[&_img]:scale-[1.02]"
+                  />
+                </Link>
+              </motion.div>
+
+              {/* Supporting Same-Game Monochrome Frames (Rendered Once — Flex Row on Mobile, Overlapping Layers on >= sm) */}
+              {(spotlightMedia.left || spotlightMedia.right || featuredGame.rating !== null) && (
+                <div className="mt-3 flex items-end justify-between gap-3 sm:contents">
+                  <div className="flex items-end gap-2.5 sm:contents">
+                    {/* Left Foreground Overlapping Portrait Frame (Same Featured Game, Unique URL) */}
+                    {spotlightMedia.left && (
+                      <motion.div
+                        style={disableParallax ? undefined : { y: leftCoverY }}
+                        initial={false}
+                        animate={
+                          isWaitingForIntro
+                            ? { opacity: 0, y: 22 }
+                            : { opacity: 1, y: 0 }
+                        }
+                        transition={{
+                          duration: prefersReducedMotion ? 0 : 0.58,
+                          delay: isChoreographedReveal ? artDelay + 0.08 : 0,
+                          ease: EASE_EDITORIAL,
+                        }}
+                        className="w-[84px] shrink-0 sm:absolute sm:-bottom-10 sm:left-0 sm:z-20 sm:w-[178px] lg:w-[206px] bg-[#171717] shadow-lg sm:shadow-[0_28px_56px_-14px_rgba(0,0,0,0.72)]"
+                      >
+                        <Link
+                          to={`/games/${featuredGame.slug}`}
+                          state={{ coverSource: 'featured', from: '/' }}
+                          aria-label={`View ${featuredGame.title} archive cover`}
+                          className="group block overflow-hidden"
+                        >
+                          <CoverArtwork
+                            src={spotlightMedia.left}
+                            alt={`${featuredGame.title} monochrome portrait artwork`}
+                            title={featuredGame.title}
+                            aspect="portrait"
+                            priority
+                            fetchPriority="auto"
+                            monochrome
+                            className="w-full group-hover:[&_img]:scale-[1.03]"
+                          />
+                        </Link>
+                      </motion.div>
+                    )}
+
+                    {/* Right Secondary Overlapping Scene Inset (Same Featured Game, Unique URL) */}
+                    {spotlightMedia.right && (
+                      <motion.div
+                        style={disableParallax ? undefined : { y: rightInsetY }}
+                        initial={false}
+                        animate={
+                          isWaitingForIntro
+                            ? { opacity: 0, y: 18 }
+                            : { opacity: 1, y: 0 }
+                        }
+                        transition={{
+                          duration: prefersReducedMotion ? 0 : 0.58,
+                          delay: isChoreographedReveal ? artDelay + 0.14 : 0,
+                          ease: EASE_EDITORIAL,
+                        }}
+                        className="w-[84px] shrink-0 sm:absolute sm:top-6 sm:right-0 sm:z-20 sm:w-[138px] lg:top-8 lg:w-[164px] bg-[#171717] shadow-lg sm:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.65)]"
+                      >
+                        <Link
+                          to={`/games/${featuredGame.slug}`}
+                          state={{ coverSource: 'featured', from: '/' }}
+                          aria-label={`View ${featuredGame.title} monochrome scene`}
+                          className="group block overflow-hidden"
+                        >
+                          <CoverArtwork
+                            src={spotlightMedia.right}
+                            alt={`${featuredGame.title} monochrome scene still`}
+                            title={featuredGame.title}
+                            aspect="portrait"
+                            priority
+                            fetchPriority="auto"
+                            monochrome
+                            className="w-full group-hover:[&_img]:scale-[1.04]"
+                          />
+                        </Link>
+                      </motion.div>
+                    )}
+                  </div>
+
+                  {/* Mobile Rating Display */}
+                  {featuredGame.rating !== null && (
+                    <div
+                      aria-hidden="true"
+                      className="font-display text-5xl font-extrabold leading-none tracking-tight text-[#F1EEE8] tabular-nums sm:hidden"
+                    >
+                      {formatRating(featuredGame.rating)}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Editorial Feature Copy on Sage Green Band (High-Contrast #171717 Ink) */}
+          <motion.div
+            initial={false}
+            animate={isWaitingForIntro ? { opacity: 0, y: 14 } : { opacity: 1, y: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.48,
+              delay: metaDelay,
+              ease: EASE_EDITORIAL,
+            }}
+            className="mx-auto mt-10 max-w-2xl sm:mt-24 space-y-6 text-left sm:text-center"
+          >
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium uppercase tracking-[0.2em] text-[#171717]/75 sm:justify-center">
+              <span className="inline-flex items-center gap-1.5 bg-[#171717] px-2 py-0.5 font-semibold text-[#F1EEE8]">
+                <Star className="h-3 w-3 fill-[#BDA36C] text-[#BDA36C]" aria-hidden="true" />
+                <span>Featured Entry</span>
+              </span>
+              <span>/</span>
+              <span>{featuredGame.developer || getDisplayPlatform(featuredGame)}</span>
+              <span>/</span>
+              <span className="font-mono tabular-nums">{featuredGame.releaseYear}</span>
+              {featuredGame.hoursPlayed !== null && (
+                <>
+                  <span>/</span>
+                  <span className="font-mono tabular-nums">{featuredGame.hoursPlayed}h</span>
+                </>
+              )}
+            </div>
+
+            <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.03] tracking-tight text-[#171717]">
+              {featuredGame.title}
+            </h2>
+
+            {featuredGame.overallThoughts &&
+              !featuredGame.spoilers.wholeReview &&
+              !featuredGame.spoilers.overallThoughts && (
+                <p className="mx-auto max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#171717]/85">
+                  <strong className="font-semibold text-[#171717]">
+                    {featuredGame.rating !== null
+                      ? `${formatRating(featuredGame.rating)}/10 · ${tier.label} — `
+                      : ''}
+                  </strong>
+                  {featuredGame.overallThoughts}
+                </p>
+              )}
+
+            <div className="flex flex-wrap items-center gap-4 pt-2 sm:justify-center">
+              <Link
+                to={`/games/${featuredGame.slug}`}
+                state={{ coverSource: 'featured', from: '/' }}
+                className="btn-tactile group inline-flex min-h-[46px] items-center gap-2.5 bg-[#171717] px-6 text-xs font-semibold uppercase tracking-[0.16em] text-[#F1EEE8] hover:bg-[#222222]"
+              >
+                <span>Read Full Entry</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+
+              <button
+                type="button"
+                onClick={scrollToArchive}
+                className="btn-tactile inline-flex min-h-[46px] items-center gap-2 border border-[#171717]/35 px-5 text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:border-[#171717] hover:bg-[#171717]/5 cursor-pointer"
+              >
+                <span>Explore Archive</span>
+                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {isOwner && !isUsingPreviewSamples && favoriteGames.length > 1 && (
+              <div className="flex flex-wrap items-center gap-2.5 pt-2 sm:justify-center">
+                <label
+                  htmlFor="featured-game-select"
+                  className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#171717]/75"
+                >
+                  Spotlight:
+                </label>
+                <select
+                  id="featured-game-select"
+                  value={featuredGame.id}
+                  onChange={(e) => void onSelectFeatured(e.target.value)}
+                  className="border border-[#171717]/35 bg-[#A6B49A] px-3 py-1.5 text-xs font-medium text-[#171717] focus:border-[#171717] focus:outline-none cursor-pointer"
+                >
+                  {favoriteGames.map((fav) => (
+                    <option key={fav.id} value={fav.id} className="bg-[#171717] text-[#F1EEE8]">
+                      {fav.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </motion.div>
+        </div>
+      </motion.div>
+    </section>
+  );
+}

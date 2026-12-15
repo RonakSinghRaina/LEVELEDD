@@ -1,0 +1,204 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import type { GameEntry } from '../types/game';
+import {
+  DEFAULT_OWNER_DISPLAY_NAME,
+  DEFAULT_OWNER_EMAIL,
+  buildRevisionSnapshot,
+  canDeleteGame,
+  canEditGame,
+  filterGamesByAuthor,
+  generateRevisionId,
+  getAuthorFilterOptions,
+  getGameAuthorLabel,
+  isValidEmailAddress,
+  normalizeEmail,
+  resolveUserRole,
+  sanitizePublicDisplayName,
+  summarizeRevisionChanges,
+} from './contributorHelpers';
+
+function makeGame(overrides: Partial<GameEntry> = {}): GameEntry {
+  return {
+    id: 'game-1',
+    ownerId: 'owner-uid',
+    createdByUid: 'owner-uid',
+    authorDisplayName: 'Ronak',
+    slug: 'elden-ring',
+    title: 'Elden Ring',
+    coverUrl: '',
+    bannerUrl: '',
+    platform: 'PC',
+    customPlatform: '',
+    genres: ['Action RPG'],
+    releaseYear: 2022,
+    status: 'Completed',
+    rating: 9.5,
+    hoursPlayed: 110,
+    dateStarted: '2024-01-01',
+    dateFinished: '2024-02-10',
+    liked: ['Boss design'],
+    disliked: ['Late-game repetition'],
+    overallThoughts: 'A landmark open-world action RPG.',
+    isFavorite: true,
+    developer: 'FromSoftware',
+    franchise: 'Elden Ring',
+    playthroughs: 1,
+    favoriteMoment: 'Entering Liurnia for the first time.',
+    personalTags: ['Atmospheric'],
+    replayValue: 'High',
+    screenshots: [],
+    categoryRatings: {
+      story: 8.5,
+      gameplay: 10,
+      graphics: 9,
+      soundtrack: 9.5,
+      worldBuilding: 10,
+    },
+    spoilers: {
+      wholeReview: false,
+      overallThoughts: false,
+      liked: false,
+      disliked: false,
+      favoriteMoment: false,
+    },
+    isSample: false,
+    createdAt: '2024-02-10T00:00:00.000Z',
+    updatedAt: '2024-02-10T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+test('normalizeEmail and isValidEmailAddress validate and normalize emails strictly', () => {
+  assert.equal(normalizeEmail('  Friend.One@Example.COM '), 'friend.one@example.com');
+  assert.equal(isValidEmailAddress('Friend.One@Example.COM'), true);
+  assert.equal(isValidEmailAddress('not-an-email'), false);
+  assert.equal(isValidEmailAddress('a@b'), false);
+  assert.equal(isValidEmailAddress(''), false);
+});
+
+test('sanitizePublicDisplayName never exposes an email address', () => {
+  assert.equal(sanitizePublicDisplayName('Alex Rivera'), 'Alex Rivera');
+  assert.equal(sanitizePublicDisplayName('alex.rivera@gmail.com'), 'Alex Rivera');
+  assert.equal(sanitizePublicDisplayName(''), DEFAULT_OWNER_DISPLAY_NAME);
+  assert.equal(sanitizePublicDisplayName(undefined), DEFAULT_OWNER_DISPLAY_NAME);
+});
+
+test('resolveUserRole strictly enforces verification, owner email, and active contributor status', () => {
+  assert.equal(
+    resolveUserRole({
+      email: DEFAULT_OWNER_EMAIL.toUpperCase(),
+      emailVerified: true,
+      ownerEmail: DEFAULT_OWNER_EMAIL,
+      contributorStatus: null,
+    }),
+    'owner'
+  );
+
+  // Unverified owner email is downgraded to visitor
+  assert.equal(
+    resolveUserRole({
+      email: DEFAULT_OWNER_EMAIL,
+      emailVerified: false,
+      ownerEmail: DEFAULT_OWNER_EMAIL,
+      contributorStatus: 'active',
+    }),
+    'visitor'
+  );
+
+  // Active verified contributor
+  assert.equal(
+    resolveUserRole({
+      email: 'friend@example.com',
+      emailVerified: true,
+      ownerEmail: DEFAULT_OWNER_EMAIL,
+      contributorStatus: 'active',
+    }),
+    'contributor'
+  );
+
+  // Revoked contributor immediately loses write access
+  assert.equal(
+    resolveUserRole({
+      email: 'friend@example.com',
+      emailVerified: true,
+      ownerEmail: DEFAULT_OWNER_EMAIL,
+      contributorStatus: 'revoked',
+    }),
+    'visitor'
+  );
+
+  // Arbitrary verified Google account without invite stays visitor
+  assert.equal(
+    resolveUserRole({
+      email: 'stranger@gmail.com',
+      emailVerified: true,
+      ownerEmail: DEFAULT_OWNER_EMAIL,
+      contributorStatus: null,
+    }),
+    'visitor'
+  );
+});
+
+test('canEditGame and canDeleteGame enforce owner-all and contributor-own-only rules', () => {
+  const ownerLegacyGame = makeGame({ ownerId: 'owner-uid', createdByUid: undefined });
+  const friendGame = makeGame({ id: 'g-friend', ownerId: 'friend-uid', createdByUid: 'friend-uid', authorDisplayName: 'Maya' });
+
+  // Owner can edit and delete everything, including legacy and friend reviews
+  assert.equal(canEditGame('owner', 'owner-uid', ownerLegacyGame), true);
+  assert.equal(canEditGame('owner', 'owner-uid', friendGame), true);
+  assert.equal(canDeleteGame('owner', 'owner-uid', friendGame), true);
+
+  // Contributor can edit/delete ONLY their own entries
+  assert.equal(canEditGame('contributor', 'friend-uid', friendGame), true);
+  assert.equal(canDeleteGame('contributor', 'friend-uid', friendGame), true);
+  assert.equal(canEditGame('contributor', 'friend-uid', ownerLegacyGame), false);
+  assert.equal(canDeleteGame('contributor', 'friend-uid', ownerLegacyGame), false);
+  assert.equal(canEditGame('contributor', 'other-friend-uid', friendGame), false);
+
+  // Visitors cannot edit or delete anything
+  assert.equal(canEditGame('visitor', 'friend-uid', friendGame), false);
+  assert.equal(canDeleteGame('visitor', null, friendGame), false);
+});
+
+test('legacy entries without authorDisplayName retain safe owner attribution', () => {
+  const legacy = makeGame({ authorDisplayName: undefined, createdByUid: undefined });
+  assert.equal(getGameAuthorLabel(legacy), DEFAULT_OWNER_DISPLAY_NAME);
+});
+
+test('author filter options and filtering handle multiple contributors cleanly', () => {
+  const games = [
+    makeGame({ id: 'g1', authorDisplayName: 'Ronak' }),
+    makeGame({ id: 'g2', authorDisplayName: undefined }),
+    makeGame({ id: 'g3', authorDisplayName: 'Maya', createdByUid: 'maya-uid' }),
+    makeGame({ id: 'g4', authorDisplayName: 'Devon', createdByUid: 'devon-uid' }),
+  ];
+
+  const options = getAuthorFilterOptions(games);
+  assert.deepEqual(options, [
+    { value: 'Ronak', label: 'Ronak', count: 2 },
+    { value: 'Devon', label: 'Devon', count: 1 },
+    { value: 'Maya', label: 'Maya', count: 1 },
+  ]);
+
+  assert.equal(filterGamesByAuthor(games, 'All').length, 4);
+  assert.equal(filterGamesByAuthor(games, 'Maya').length, 1);
+  assert.equal(filterGamesByAuthor(games, 'Ronak').length, 2);
+});
+
+test('revision snapshot and change summary capture diffs and generate valid Firestore IDs', () => {
+  const before = makeGame({ rating: 9.0, status: 'Playing' });
+  const snap = buildRevisionSnapshot(before);
+  const after = makeGame({ rating: 9.5, status: 'Completed' });
+
+  const diff = summarizeRevisionChanges(snap, after);
+  assert.ok(diff.some((line) => line.includes('Rating: 9 → 9.5')));
+  assert.ok(diff.some((line) => line.includes('Status: Playing → Completed')));
+
+  const deletedSummary = summarizeRevisionChanges(snap, null);
+  assert.deepEqual(deletedSummary, ['Entry was deleted from the archive']);
+
+  const revId = generateRevisionId('red-dead-redemption-2-abc123');
+  assert.match(revId, /^[a-zA-Z0-9_-]+$/);
+  assert.ok(revId.length <= 128);
+});

@@ -1,0 +1,466 @@
+{
+  "entities": {
+    "Game": {
+      "title": "Game",
+      "description": "A single video game log entry with artwork, play metadata, ratings, editorial review, spoiler settings, and contributor attribution.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Stable unique document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Authentication UID of the entry author (backward-compatible ownership field)."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Immutable Firebase Authentication UID of the author who created this review."
+        },
+        "authorDisplayName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Public display name shown for attribution (never an email address)."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "URL-friendly unique slug for shareable /games/:slug pages."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Official video game title."
+        },
+        "coverUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Portrait cover image URL (3:4 recommended)."
+        },
+        "bannerUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional wide banner artwork URL (16:9 recommended)."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["PC", "PlayStation", "Xbox", "Nintendo Switch", "Mobile", "Custom"],
+          "description": "Primary platform where the game was played."
+        },
+        "customPlatform": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional custom platform name when platform is Custom."
+        },
+        "genres": {
+          "type": "array",
+          "description": "Bounded list of genre tags (max 10)."
+        },
+        "releaseYear": {
+          "type": "number",
+          "description": "Original release year (1970-2035)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Completed", "Playing", "Dropped", "Replaying"],
+          "description": "Current play status."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Optional manual overall score out of 10 in 0.5 increments (null when unrated)."
+        },
+        "hoursPlayed": {
+          "type": "number",
+          "description": "Optional total hours played."
+        },
+        "dateStarted": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional ISO date string YYYY-MM-DD when started."
+        },
+        "dateFinished": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional ISO date string YYYY-MM-DD when finished."
+        },
+        "liked": {
+          "type": "array",
+          "description": "Short bullet points of highlights (max 15)."
+        },
+        "disliked": {
+          "type": "array",
+          "description": "Short bullet points of criticisms (max 15)."
+        },
+        "overallThoughts": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Personal review prose paragraph(s)."
+        },
+        "isFavorite": {
+          "type": "boolean",
+          "description": "Whether this title is marked as a personal favourite."
+        },
+        "developer": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional developer or studio."
+        },
+        "franchise": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional game series or franchise."
+        },
+        "playthroughs": {
+          "type": "number",
+          "description": "Optional count of playthroughs."
+        },
+        "favoriteMoment": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional memorable scene, quest, or moment."
+        },
+        "personalTags": {
+          "type": "array",
+          "description": "Optional personal mood/style tags (max 15)."
+        },
+        "replayValue": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", ""],
+          "description": "Optional replayability assessment."
+        },
+        "screenshots": {
+          "type": "array",
+          "description": "Optional gallery of 0 to 5 screenshot URLs."
+        },
+        "categoryRatings": {
+          "type": "object",
+          "description": "Optional independent 0-10 (0.5 step) category ratings for story, gameplay, graphics, soundtrack, worldBuilding."
+        },
+        "spoilers": {
+          "type": "object",
+          "description": "Granular spoiler flags for wholeReview, overallThoughts, liked, disliked, and favoriteMoment."
+        },
+        "isSample": {
+          "type": "boolean",
+          "description": "Identifies removable sample/demo entries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "slug",
+        "title",
+        "coverUrl",
+        "platform",
+        "genres",
+        "releaseYear",
+        "status",
+        "liked",
+        "disliked",
+        "overallThoughts",
+        "isFavorite",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Contributor": {
+      "title": "Contributor",
+      "description": "Private allowlist record granting an invited friend contributor status. Strictly PII-isolated: only the owner can list or manage records; signed-in users may only get their own email record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$",
+          "description": "Lowercased Google account email address matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Public display name attributed on reviews (never an email)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "revoked"],
+          "description": "Whether the invited contributor currently has active write permissions."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID claimed automatically on the contributor's first verified sign-in (empty string until first join)."
+        },
+        "invitedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the owner who created this invitation."
+        },
+        "invitedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the contributor was invited."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp when the contributor first signed in (null until first sign-in)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last status or profile update."
+        }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "status",
+        "uid",
+        "invitedByUid",
+        "invitedAt",
+        "updatedAt"
+      ]
+    },
+    "GameRevision": {
+      "title": "GameRevision",
+      "description": "Immutable historical snapshot created atomically whenever a game review is edited or deleted. Readable only by the owner; updates and deletes are permanently forbidden.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Stable unique revision document ID."
+        },
+        "reviewId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document ID of the parent /games/{reviewId} entry."
+        },
+        "reviewTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Game title at the time of revision."
+        },
+        "reviewSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Game slug at the time of revision."
+        },
+        "action": {
+          "type": "string",
+          "enum": ["update", "delete"],
+          "description": "Mutation type that produced this immutable snapshot."
+        },
+        "editorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the owner or contributor who made the edit."
+        },
+        "editorDisplayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Public display name of the editor."
+        },
+        "previousData": {
+          "type": "object",
+          "description": "Sanitized snapshot of the review content prior to the update or deletion."
+        },
+        "revisedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when this snapshot was recorded."
+        }
+      },
+      "required": [
+        "id",
+        "reviewId",
+        "reviewTitle",
+        "reviewSlug",
+        "action",
+        "editorUid",
+        "editorDisplayName",
+        "previousData",
+        "revisedAt"
+      ]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "A planned or upcoming game in the separate Want to Play collection, excluded from played game statistics and rankings. Strictly owner-only for writes.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Stable unique document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Authentication UID of the verified owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Game title (required)."
+        },
+        "coverUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional portrait cover artwork URL."
+        },
+        "developer": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional developer or studio."
+        },
+        "genres": {
+          "type": "array",
+          "description": "Bounded list of genre tags (max 10)."
+        },
+        "releaseYear": {
+          "type": "number",
+          "description": "Optional release year (1970-2035, null if TBA)."
+        },
+        "expectedReleaseDate": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Optional expected release date or window."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["PC", "PlayStation", "Xbox", "Nintendo Switch", "Mobile", "Custom", ""],
+          "description": "Optional target platform."
+        },
+        "customPlatform": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional custom target platform name."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High"],
+          "description": "Personal priority level."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Short personal note explaining interest in the game."
+        },
+        "dateAdded": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "ISO date YYYY-MM-DD when added to wishlist."
+        },
+        "order": {
+          "type": "number",
+          "description": "Manual display order index (0-10000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "coverUrl",
+        "genres",
+        "priority",
+        "note",
+        "dateAdded",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Publicly readable site-level preferences such as the chosen featured favourite game. Strictly owner-only for writes.",
+      "type": "object",
+      "properties": {
+        "featuredGameId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "ID of the pinned featured favourite game (empty string if auto-selected)."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Authentication UID of the settings owner."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["featuredGameId", "ownerId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/Game" },
+      "description": "Publicly readable shared archive of game reviews; owner has full CRUD, active invited contributors can create and edit/delete only their own reviews."
+    },
+    "/contributors/{emailKey}": {
+      "schema": { "$ref": "#/entities/Contributor" },
+      "description": "PII-protected contributor allowlist keyed by lowercased Google email; owner manages all records, verified users can only get their own record."
+    },
+    "/gameRevisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/GameRevision" },
+      "description": "Immutable review edit/delete history snapshots; owner-readable only, append-only during review edits/deletes, never updatable or deletable."
+    },
+    "/wishlist/{itemId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Publicly readable separate Want to Play wishlist collection; strictly owner-only for all writes."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly readable site configuration document ('featured'); strictly owner-only for all writes."
+    }
+  }
+}

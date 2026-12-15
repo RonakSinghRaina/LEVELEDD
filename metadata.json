@@ -1,0 +1,8 @@
+{
+  "name": "Remix Ronak\u0027s Game Log",
+  "description": "A personal video game collection, editorial review journal, and gaming archive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

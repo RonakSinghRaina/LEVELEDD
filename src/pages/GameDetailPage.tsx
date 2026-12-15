@@ -1,0 +1,1136 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Edit3,
+  History,
+  Link2,
+  Loader2,
+  Scale,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
+import type { GameFormValues } from '../types/game';
+import { useGames } from '../context/GamesContext';
+import { useAuth } from '../context/AuthContext';
+import { useMotionPreferences } from '../hooks/useMotionPreferences';
+import {
+  type CoverSource,
+  EASE_EDITORIAL,
+  SPRING_FAVORITE,
+  SPRING_SHARED_COVER,
+  computeStaggerDelay,
+  getCoverLayoutId,
+} from '../lib/motion';
+import {
+  formatDateReadable,
+  formatRating,
+  getDisplayPlatform,
+} from '../utils/gameCalculations';
+import {
+  estimateReadingMinutes,
+  getAdjacentGames,
+  getRatingTier,
+} from '../utils/editorialHelpers';
+import { getGameAuthorLabel } from '../utils/contributorHelpers';
+import { CoverArtwork } from '../components/CoverArtwork';
+import { RatingRing } from '../components/RatingRing';
+import { AnimatedNumber } from '../components/AnimatedNumber';
+import { SpoilerGuard } from '../components/SpoilerGuard';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ReviewHistoryModal } from '../components/ReviewHistoryModal';
+import { ScrollProgressBar } from '../components/ScrollProgressBar';
+
+const CATEGORY_LABELS: { key: keyof import('../types/game').CategoryRatings; label: string }[] = [
+  { key: 'story', label: 'Story' },
+  { key: 'gameplay', label: 'Gameplay' },
+  { key: 'graphics', label: 'Graphics & Visuals' },
+  { key: 'soundtrack', label: 'Soundtrack' },
+  { key: 'worldBuilding', label: 'World-Building' },
+];
+
+interface DetailRouteState {
+  coverSource?: CoverSource;
+  from?: string;
+}
+
+export function GameDetailPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const { prefersReducedMotion, isTouchDevice } = useMotionPreferences();
+  const disableParallax = prefersReducedMotion || isTouchDevice;
+  const {
+    games,
+    loading,
+    featuredGame,
+    isUsingPreviewSamples,
+    openEditGame,
+    openDuplicateGame,
+    saveGame,
+    removeGame,
+    chooseFeaturedGame,
+    canEditEntry,
+    canDeleteEntry,
+    showToast,
+  } = useGames();
+  const { isOwner, canContribute } = useAuth();
+
+  const routeState = (location.state as DetailRouteState | null) ?? null;
+  const coverSource: CoverSource = routeState?.coverSource ?? 'card';
+  const backPath =
+    routeState?.from === '/journal' ||
+    routeState?.from === '/rankings' ||
+    routeState?.from === '/stats' ||
+    routeState?.from === '/compare'
+      ? routeState.from
+      : '/';
+  const backLabel =
+    backPath === '/journal'
+      ? 'Back to Journal'
+      : backPath === '/rankings'
+      ? 'Back to Rankings'
+      : backPath === '/stats'
+      ? 'Back to Stats'
+      : backPath === '/compare'
+      ? 'Back to Compare'
+      : 'Back to Collection';
+
+  const { scrollYProgress: bannerScroll } = useScroll({
+    target: bannerRef,
+    offset: ['start start', 'end start'],
+  });
+  const bannerParallaxY = useTransform(bannerScroll, [0, 1], [0, 56]);
+  const bannerParallaxScale = useTransform(bannerScroll, [0, 1], [1.01, 1.08]);
+
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [togglingFavorite, setTogglingFavorite] = useState(false);
+  const [favoriteBurst, setFavoriteBurst] = useState(false);
+  const [lightboxState, setLightboxState] = useState<{ index: number; direction: number } | null>(
+    null
+  );
+
+  const game = useMemo(
+    () => games.find((g) => g.slug === slug || g.id === slug) || null,
+    [games, slug]
+  );
+
+  const adjacent = useMemo(
+    () =>
+      game ? getAdjacentGames(games, game.id) : { prev: null, next: null, position: 0, total: 0 },
+    [games, game]
+  );
+
+  useEffect(() => {
+    if (!game) {
+      document.title = 'Entry Not Found — LEVELED';
+      return;
+    }
+    const ratingSuffix = game.rating !== null ? ` (${formatRating(game.rating)}/10)` : '';
+    document.title = `${game.title}${ratingSuffix} — LEVELED`;
+
+    const descMeta = document.querySelector('meta[name="description"]');
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (descMeta && game.overallThoughts) {
+      descMeta.setAttribute('content', game.overallThoughts.slice(0, 160));
+    }
+    if (ogTitle) ogTitle.setAttribute('content', `${game.title}${ratingSuffix} — LEVELED`);
+    if (ogDesc && game.overallThoughts) {
+      ogDesc.setAttribute('content', game.overallThoughts.slice(0, 160));
+    }
+  }, [game]);
+
+  useEffect(() => {
+    if (lightboxState === null || !game) return;
+    const total = game.screenshots.length;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxState(null);
+      if (e.key === 'ArrowRight') {
+        setLightboxState((prev) =>
+          prev === null ? null : { index: (prev.index + 1) % total, direction: 1 }
+        );
+      }
+      if (e.key === 'ArrowLeft') {
+        setLightboxState((prev) =>
+          prev === null ? null : { index: (prev.index - 1 + total) % total, direction: -1 }
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxState, game]);
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      showToast('Shareable link copied to clipboard.', 'success');
+    } catch {
+      showToast('Could not copy link automatically. Copy the URL from your address bar.', 'error');
+    }
+  };
+
+  const canEdit = game ? canEditEntry(game) : false;
+  const canDelete = game ? canDeleteEntry(game) : false;
+
+  const handleToggleFavorite = async () => {
+    if (!game || !canEdit || isUsingPreviewSamples || togglingFavorite) return;
+    setTogglingFavorite(true);
+    try {
+      const nextFav = !game.isFavorite;
+      const values: GameFormValues = {
+        slug: game.slug,
+        title: game.title,
+        coverUrl: game.coverUrl,
+        bannerUrl: game.bannerUrl,
+        platform: game.platform,
+        customPlatform: game.customPlatform,
+        releaseYear: game.releaseYear,
+        genres: game.genres,
+        developer: game.developer,
+        franchise: game.franchise,
+        status: game.status,
+        rating: game.rating,
+        isFavorite: nextFav,
+        hoursPlayed: game.hoursPlayed,
+        dateStarted: game.dateStarted,
+        dateFinished: game.dateFinished,
+        playthroughs: game.playthroughs,
+        replayValue: game.replayValue,
+        overallThoughts: game.overallThoughts,
+        liked: game.liked,
+        disliked: game.disliked,
+        favoriteMoment: game.favoriteMoment,
+        personalTags: game.personalTags,
+        categoryRatings: game.categoryRatings,
+        screenshots: game.screenshots,
+        spoilers: game.spoilers,
+        isSample: game.isSample,
+      };
+      await saveGame(values, game.id);
+      if (nextFav && !prefersReducedMotion) {
+        setFavoriteBurst(true);
+        window.setTimeout(() => setFavoriteBurst(false), 520);
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to update favourite status.', 'error');
+    } finally {
+      setTogglingFavorite(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!game) return;
+    setDeleting(true);
+    try {
+      await removeGame(game);
+      setDeleteConfirmOpen(false);
+      navigate('/');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to delete game.', 'error');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
+        <div className="skeleton-shimmer h-72 w-full border border-[#373936]" />
+        <div className="skeleton-shimmer h-44 w-full border border-[#373936]" />
+      </div>
+    );
+  }
+
+  if (!game) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-24 text-center space-y-5">
+        <h1 className="font-display text-3xl font-bold uppercase text-[#F1EEE8]">
+          Game entry not found
+        </h1>
+        <p className="text-sm text-[#A7A29E]">
+          This entry may have been removed or the URL slug may have changed.
+        </p>
+        <Link
+          to="/"
+          className="btn-tactile inline-flex items-center gap-2 bg-[#A6B49A] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Return to Collection</span>
+        </Link>
+      </div>
+    );
+  }
+
+  const platformLabel = getDisplayPlatform(game);
+  const authorLabel = getGameAuthorLabel(game);
+  const ratingTier = getRatingTier(game.rating);
+  const readingMinutes = estimateReadingMinutes(game);
+  const useDropCap = game.overallThoughts.trim().length > 140;
+
+  const facts: { label: string; value: string }[] = [
+    { label: 'Reviewed By', value: authorLabel },
+    { label: 'Platform', value: platformLabel },
+    { label: 'Release Year', value: String(game.releaseYear) },
+    { label: 'Genres', value: game.genres.join(', ') },
+    { label: 'Developer', value: game.developer },
+    { label: 'Franchise', value: game.franchise },
+    {
+      label: 'Hours Played',
+      value: game.hoursPlayed !== null ? `${game.hoursPlayed} hours` : '',
+    },
+    { label: 'Date Started', value: formatDateReadable(game.dateStarted) },
+    { label: 'Date Finished', value: formatDateReadable(game.dateFinished) },
+    {
+      label: 'Playthroughs',
+      value:
+        game.playthroughs !== null && game.playthroughs > 0
+          ? `${game.playthroughs}${game.playthroughs === 1 ? 'st playthrough' : ' playthroughs'}`
+          : '',
+    },
+    { label: 'Replay Value', value: game.replayValue },
+  ].filter((f) => Boolean(f.value && f.value.trim()));
+
+  const activeCategoryRatings = CATEGORY_LABELS.filter(
+    (c) => game.categoryRatings[c.key] !== null
+  );
+
+  const isCurrentlyFeatured = featuredGame?.id === game.id;
+
+  return (
+    <article className="pb-24">
+      <ScrollProgressBar label={`Reading progress for ${game.title}`} />
+
+      {/* Wide Editorial Banner (Full Original Colour Artwork) */}
+      <div
+        ref={bannerRef}
+        className="relative h-72 sm:h-[360px] lg:h-[440px] w-full overflow-hidden border-b border-[#373936] bg-[#171717]"
+      >
+        {(game.bannerUrl || game.coverUrl) && (
+          <motion.img
+            src={game.bannerUrl || game.coverUrl}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            initial={prefersReducedMotion ? { opacity: 0.56 } : { opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 0.56, scale: 1 }}
+            transition={{ duration: prefersReducedMotion ? 0.14 : 0.6, ease: EASE_EDITORIAL }}
+            style={
+              disableParallax
+                ? undefined
+                : { y: bannerParallaxY, scale: bannerParallaxScale }
+            }
+            className={`h-full w-full object-cover object-center ${
+              disableParallax ? '' : 'will-change-transform'
+            }`}
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#171717] via-[#171717]/60 to-[#171717]/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#171717]/75 via-transparent to-[#171717]/45" />
+
+        <div className="absolute top-6 right-0 left-0 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+          <Link
+            to={backPath}
+            className="btn-tactile group inline-flex items-center gap-2 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors whitespace-nowrap"
+          >
+            <ArrowLeft
+              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
+              aria-hidden="true"
+            />
+            <span>{backLabel}</span>
+          </Link>
+
+          <div className="flex items-center gap-2">
+            {adjacent.total > 0 && (
+              <span className="hidden md:inline font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-[#A7A29E] bg-[#171717]/88 px-3 py-2 border border-[#373936]">
+                Entry {String(adjacent.position).padStart(2, '0')} /{' '}
+                {String(adjacent.total).padStart(2, '0')}
+              </span>
+            )}
+            <Link
+              to={`/compare?games=${game.slug}`}
+              className="btn-tactile hidden sm:inline-flex items-center gap-1.5 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors whitespace-nowrap"
+            >
+              <Scale className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Compare</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleCopyShareLink()}
+              className="btn-tactile inline-flex items-center gap-1.5 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Copy Link</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content Container */}
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <header className="relative -mt-28 sm:-mt-36 grid grid-cols-1 gap-6 sm:grid-cols-[195px_1fr] md:grid-cols-[235px_1fr] sm:gap-10 items-end pb-10 border-b border-[#373936]">
+          <motion.div
+            layoutId={getCoverLayoutId(game.id, coverSource, !prefersReducedMotion)}
+            transition={SPRING_SHARED_COVER}
+            className="w-40 sm:w-full overflow-hidden border border-[#373936] bg-[#222222] shadow-[0_28px_60px_-20px_rgba(0,0,0,0.9)]"
+          >
+            <CoverArtwork
+              src={game.coverUrl}
+              alt={`${game.title} cover artwork`}
+              title={game.title}
+              subtitle={`${platformLabel} · ${game.releaseYear}`}
+              aspect="portrait"
+              priority
+            />
+          </motion.div>
+
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0.14 : 0.36,
+              delay: prefersReducedMotion ? 0 : 0.06,
+              ease: EASE_EDITORIAL,
+            }}
+            className="space-y-4"
+          >
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7A29E]">
+              <span className="font-semibold text-[#F1EEE8]">{game.status}</span>
+              <span aria-hidden="true" className="text-[#373936]">/</span>
+              <span>{platformLabel}</span>
+              <span aria-hidden="true" className="text-[#373936]">/</span>
+              <span className="tabular-nums">{game.releaseYear}</span>
+              <span aria-hidden="true" className="text-[#373936]">/</span>
+              <span className="text-[#D9DCD0]">By {authorLabel}</span>
+              {readingMinutes > 0 && (
+                <>
+                  <span aria-hidden="true" className="text-[#373936] hidden sm:inline">/</span>
+                  <span className="hidden sm:inline">{readingMinutes} min read</span>
+                </>
+              )}
+              {game.isFavorite && (
+                <>
+                  <span aria-hidden="true" className="text-[#373936]">/</span>
+                  <span className="inline-flex items-center gap-1 text-[#BDA36C] font-semibold">
+                    <Star className="h-3.5 w-3.5 fill-[#BDA36C]" aria-hidden="true" />
+                    <span>Favourite</span>
+                  </span>
+                </>
+              )}
+              {game.isSample && (
+                <>
+                  <span aria-hidden="true" className="text-[#373936]">/</span>
+                  <span className="text-[#A6B49A]">Sample Entry</span>
+                </>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div className="space-y-1.5 min-w-0">
+                {game.developer && (
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A7A29E]">
+                    {game.developer}
+                  </p>
+                )}
+                <h1
+                  className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
+                  style={{ fontSize: 'clamp(2rem, 4.6vw, 3.6rem)' }}
+                >
+                  {game.title}
+                </h1>
+              </div>
+
+              <div className="flex items-center gap-3.5 shrink-0">
+                <RatingRing
+                  rating={game.rating}
+                  size="lg"
+                  interactiveScale
+                  tooltipAlign="left"
+                  tooltipPosition="bottom"
+                />
+                <div className="text-xs leading-snug">
+                  <p className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#A6B49A]">
+                    {ratingTier.label}
+                  </p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E] mt-0.5">
+                    {game.rating !== null ? 'Hover ring for scale' : 'Not yet rated'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {(canEdit || canContribute || isOwner || canDelete) && (
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => openEditGame(game)}
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 bg-[#A6B49A] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] transition-colors cursor-pointer"
+                  >
+                    <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Edit Entry</span>
+                  </button>
+                )}
+
+                {canEdit && !isUsingPreviewSamples && (
+                  <button
+                    type="button"
+                    onClick={() => void handleToggleFavorite()}
+                    disabled={togglingFavorite}
+                    aria-pressed={game.isFavorite}
+                    className={`btn-tactile relative inline-flex min-h-[38px] items-center gap-1.5 border px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-60 ${
+                      game.isFavorite
+                        ? 'border-[#BDA36C] bg-[#BDA36C]/12 text-[#BDA36C]'
+                        : 'border-[#373936] text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A]'
+                    }`}
+                  >
+                    <span className="relative inline-flex items-center justify-center">
+                      {togglingFavorite ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <motion.span
+                          key={game.isFavorite ? 'fav-on' : 'fav-off'}
+                          initial={prefersReducedMotion ? false : { scale: 0.75 }}
+                          animate={{ scale: 1 }}
+                          transition={SPRING_FAVORITE}
+                          className="inline-flex"
+                        >
+                          <Star
+                            className={`h-3.5 w-3.5 ${
+                              game.isFavorite ? 'fill-[#BDA36C] text-[#BDA36C]' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </motion.span>
+                      )}
+                      {favoriteBurst && (
+                        <motion.span
+                          aria-hidden="true"
+                          initial={{ scale: 0.7, opacity: 0.85 }}
+                          animate={{ scale: 2.2, opacity: 0 }}
+                          transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
+                          className="pointer-events-none absolute inset-0 rounded-full border border-[#BDA36C]"
+                        />
+                      )}
+                    </span>
+                    <span>{game.isFavorite ? 'Favourited' : 'Mark Favourite'}</span>
+                  </button>
+                )}
+
+                {canContribute && (
+                  <button
+                    type="button"
+                    onClick={() => openDuplicateGame(game)}
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#373936] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer"
+                  >
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Duplicate</span>
+                  </button>
+                )}
+
+                {isOwner && game.isFavorite && !isUsingPreviewSamples && !isCurrentlyFeatured && (
+                  <button
+                    type="button"
+                    onClick={() => void chooseFeaturedGame(game.id)}
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#A6B49A]/60 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A6B49A] hover:bg-[#A6B49A] hover:text-[#171717] transition-colors cursor-pointer"
+                  >
+                    <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Set as Home Featured</span>
+                  </button>
+                )}
+
+                {isOwner && !isUsingPreviewSamples && (
+                  <button
+                    type="button"
+                    onClick={() => setHistoryOpen(true)}
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#373936] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A7A29E] hover:border-[#A6B49A] hover:text-[#F1EEE8] transition-colors cursor-pointer"
+                  >
+                    <History className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>History</span>
+                  </button>
+                )}
+
+                {canDelete && (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteConfirmOpen(true)}
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-rose-500/35 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-rose-300 hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Delete</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </motion.div>
+        </header>
+
+        <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-8 space-y-12">
+            <SpoilerGuard
+              isSpoiler={game.spoilers.wholeReview}
+              label={`The entire review for ${game.title} is marked as containing spoilers.`}
+            >
+              <div className="space-y-12">
+                {game.overallThoughts && (
+                  <motion.section
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: prefersReducedMotion ? 0.14 : 0.4, ease: EASE_EDITORIAL }}
+                    className="space-y-4"
+                  >
+                    <div className="flex items-center justify-between gap-4 border-b border-[#373936] pb-3.5">
+                      <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                        Overall Thoughts
+                      </h2>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A7A29E]">
+                        Personal Review
+                      </span>
+                    </div>
+                    <SpoilerGuard
+                      isSpoiler={game.spoilers.overallThoughts}
+                      label="Overall thoughts contain story spoilers."
+                    >
+                      <p
+                        className={`text-base sm:text-[17px] text-[#F1EEE8]/88 leading-[1.85] max-w-[66ch] whitespace-pre-line ${
+                          useDropCap ? 'editorial-dropcap' : ''
+                        }`}
+                      >
+                        {game.overallThoughts}
+                      </p>
+                    </SpoilerGuard>
+                  </motion.section>
+                )}
+
+                {(game.liked.length > 0 || game.disliked.length > 0) && (
+                  <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    {game.liked.length > 0 && (
+                      <motion.div
+                        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{
+                          duration: prefersReducedMotion ? 0.14 : 0.36,
+                          ease: EASE_EDITORIAL,
+                        }}
+                        className="editorial-panel h-full p-6 sm:p-7"
+                      >
+                        <div className="space-y-4">
+                          <div className="flex items-baseline justify-between border-b border-[#A6B49A]/50 pb-3">
+                            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#A6B49A]">
+                              What I Liked
+                            </h2>
+                            <span className="font-mono text-[11px] tabular-nums text-[#A6B49A]">
+                              {String(game.liked.length).padStart(2, '0')}
+                            </span>
+                          </div>
+                          <SpoilerGuard
+                            isSpoiler={game.spoilers.liked}
+                            label="Highlights list contains spoilers."
+                          >
+                            <ul className="space-y-3 text-sm text-[#F1EEE8]/85 leading-relaxed">
+                              {game.liked.map((point, idx) => (
+                                <li key={idx} className="flex items-start gap-3">
+                                  <span
+                                    aria-hidden="true"
+                                    className="font-mono text-xs text-[#A6B49A] pt-0.5 tabular-nums shrink-0"
+                                  >
+                                    +
+                                  </span>
+                                  <span>{point}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </SpoilerGuard>
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {game.disliked.length > 0 && (
+                      <motion.div
+                        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{
+                          duration: prefersReducedMotion ? 0.14 : 0.36,
+                          delay: prefersReducedMotion ? 0 : 0.08,
+                          ease: EASE_EDITORIAL,
+                        }}
+                        className="editorial-panel h-full p-6 sm:p-7"
+                      >
+                        <div className="space-y-4">
+                          <div className="flex items-baseline justify-between border-b border-[#373936] pb-3">
+                            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#A7A29E]">
+                              What I Didn&apos;t Like
+                            </h2>
+                            <span className="font-mono text-[11px] tabular-nums text-[#A7A29E]">
+                              {String(game.disliked.length).padStart(2, '0')}
+                            </span>
+                          </div>
+                          <SpoilerGuard
+                            isSpoiler={game.spoilers.disliked}
+                            label="Criticisms list contains spoilers."
+                          >
+                            <ul className="space-y-3 text-sm text-[#A7A29E] leading-relaxed">
+                              {game.disliked.map((point, idx) => (
+                                <li key={idx} className="flex items-start gap-3">
+                                  <span
+                                    aria-hidden="true"
+                                    className="font-mono text-xs text-[#A7A29E] pt-0.5 tabular-nums shrink-0"
+                                  >
+                                    −
+                                  </span>
+                                  <span>{point}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </SpoilerGuard>
+                        </div>
+                      </motion.div>
+                    )}
+                  </section>
+                )}
+
+                {game.favoriteMoment && (
+                  <motion.section
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: prefersReducedMotion ? 0.14 : 0.4, ease: EASE_EDITORIAL }}
+                    className="editorial-surface-pale-sage border border-[#373936]/30 p-7 sm:p-9 space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-3 border-b border-[#171717]/15 pb-3">
+                      <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/70">
+                        Favourite Moment
+                      </h2>
+                      <span
+                        aria-hidden="true"
+                        className="font-display text-3xl leading-none text-[#171717]/35 select-none"
+                      >
+                        &ldquo;
+                      </span>
+                    </div>
+                    <SpoilerGuard
+                      isSpoiler={game.spoilers.favoriteMoment}
+                      label="This memorable scene contains spoilers."
+                    >
+                      <blockquote className="font-display text-xl sm:text-2xl font-bold text-[#171717] leading-[1.45] max-w-[46ch]">
+                        &ldquo;{game.favoriteMoment}&rdquo;
+                      </blockquote>
+                    </SpoilerGuard>
+                  </motion.section>
+                )}
+
+                {activeCategoryRatings.length > 0 && (
+                  <motion.section
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: prefersReducedMotion ? 0.14 : 0.36, ease: EASE_EDITORIAL }}
+                    className="editorial-panel p-6 sm:p-8 space-y-6"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#373936] pb-4">
+                      <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                        Category Breakdown
+                      </h2>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
+                        Independent of overall score
+                      </span>
+                    </div>
+                    <div className="space-y-4">
+                      {activeCategoryRatings.map(({ key, label }, idx) => {
+                        const score = game.categoryRatings[key] as number;
+                        const fraction = Math.max(0, Math.min(1, score / 10));
+                        const hasDecimals = !Number.isInteger(score);
+                        return (
+                          <div key={key} className="space-y-1.5">
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="text-[#F1EEE8]">{label}</span>
+                              <span className="font-mono font-semibold tabular-nums text-[#A6B49A]">
+                                <AnimatedNumber
+                                  value={score}
+                                  decimals={hasDecimals ? 1 : 0}
+                                  duration={0.55}
+                                />
+                                <span className="text-[#A7A29E]"> / 10</span>
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden bg-[#373936]">
+                              <motion.div
+                                initial={prefersReducedMotion ? { scaleX: fraction } : { scaleX: 0 }}
+                                whileInView={{ scaleX: fraction }}
+                                viewport={{ once: true, amount: 0.4 }}
+                                transition={{
+                                  duration: prefersReducedMotion ? 0.01 : 0.62,
+                                  delay: prefersReducedMotion ? 0 : computeStaggerDelay(idx, 0.055, 0.25),
+                                  ease: EASE_EDITORIAL,
+                                }}
+                                style={{ transformOrigin: 'left' }}
+                                className="h-full w-full bg-[#A6B49A]"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </motion.section>
+                )}
+
+                {game.personalTags.length > 0 && (
+                  <section className="space-y-2 border-t border-[#373936] pt-6">
+                    <h2 className="editorial-kicker text-[#A7A29E]">Personal Notes &amp; Tags</h2>
+                    <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#F1EEE8]/85">
+                      {game.personalTags.join(' / ')}
+                    </p>
+                  </section>
+                )}
+              </div>
+            </SpoilerGuard>
+          </div>
+
+          <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
+            <motion.div
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{
+                duration: prefersReducedMotion ? 0.14 : 0.36,
+                delay: prefersReducedMotion ? 0 : 0.08,
+                ease: EASE_EDITORIAL,
+              }}
+              className="editorial-panel p-6 space-y-4"
+            >
+              <div className="flex items-baseline justify-between border-b border-[#373936] pb-3.5">
+                <h2 className="font-display text-base font-bold uppercase tracking-[0.04em] text-[#F1EEE8]">
+                  Archival Facts
+                </h2>
+                <span className="font-mono text-[11px] tabular-nums text-[#BDA36C]">
+                  {game.releaseYear}
+                </span>
+              </div>
+              <dl className="divide-y divide-[#373936]">
+                {facts.map((fact) => (
+                  <div
+                    key={fact.label}
+                    className="flex items-baseline justify-between gap-4 py-3 text-xs sm:text-sm"
+                  >
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A7A29E] shrink-0">
+                      {fact.label}
+                    </dt>
+                    <dd className="text-right font-medium text-[#F1EEE8] break-words">
+                      {fact.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </motion.div>
+          </aside>
+        </div>
+
+        {game.screenshots.length > 0 && (
+          <section aria-label="Screenshots gallery" className="mt-16 space-y-6">
+            <div className="flex items-baseline justify-between border-t border-[#373936] pt-8">
+              <div className="space-y-1.5">
+                <p className="editorial-kicker text-[#A6B49A]">Captured Frames</p>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                  Screenshots
+                </h2>
+              </div>
+              <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#A7A29E] tabular-nums">
+                {String(game.screenshots.length).padStart(2, '0')}{' '}
+                {game.screenshots.length === 1 ? 'Frame' : 'Frames'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {game.screenshots.map((url, idx) => (
+                <motion.button
+                  key={`${url}-${idx}`}
+                  type="button"
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0.14 : 0.42,
+                    delay: prefersReducedMotion ? 0 : computeStaggerDelay(idx, 0.06, 0.24),
+                    ease: EASE_EDITORIAL,
+                  }}
+                  whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+                  onClick={() => setLightboxState({ index: idx, direction: 0 })}
+                  aria-label={`View screenshot ${idx + 1} of ${game.title} fullscreen`}
+                  className="group overflow-hidden border border-[#373936] bg-[#222222] text-left transition-colors duration-300 hover:border-[#A6B49A] cursor-pointer"
+                >
+                  <CoverArtwork
+                    src={url}
+                    alt={`${game.title} screenshot ${idx + 1}`}
+                    title={game.title}
+                    aspect="screenshot"
+                    className="group-hover:[&_img]:scale-[1.03]"
+                  />
+                </motion.button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <nav
+          aria-label="Adjacent archive entries"
+          className="mt-16 border-t border-[#373936] pt-8"
+        >
+          {adjacent.prev || adjacent.next ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {adjacent.prev ? (
+                <Link
+                  to={`/games/${adjacent.prev.slug}`}
+                  state={{ coverSource: 'card', from: backPath }}
+                  className="group editorial-panel flex items-center gap-4 p-4 sm:p-5 transition-colors hover:border-[#A6B49A]"
+                >
+                  <ArrowLeft
+                    className="h-4 w-4 shrink-0 text-[#A7A29E] transition-transform duration-200 group-hover:-translate-x-1 group-hover:text-[#A6B49A]"
+                    aria-hidden="true"
+                  />
+                  <div className="w-12 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936]">
+                    <CoverArtwork
+                      src={adjacent.prev.coverUrl}
+                      alt={`${adjacent.prev.title} cover`}
+                      title={adjacent.prev.title}
+                      aspect="portrait"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
+                      Previous Entry
+                    </p>
+                    <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors truncate">
+                      {adjacent.prev.title}
+                    </p>
+                    <p className="font-mono text-xs tabular-nums text-[#A7A29E]">
+                      {formatRating(adjacent.prev.rating)}
+                      {adjacent.prev.rating !== null ? ' / 10' : ''}
+                    </p>
+                  </div>
+                </Link>
+              ) : (
+                <div className="hidden sm:block" />
+              )}
+
+              {adjacent.next ? (
+                <Link
+                  to={`/games/${adjacent.next.slug}`}
+                  state={{ coverSource: 'card', from: backPath }}
+                  className="group editorial-panel flex items-center justify-end gap-4 p-4 sm:p-5 text-right transition-colors hover:border-[#A6B49A]"
+                >
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
+                      Next Entry
+                    </p>
+                    <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors truncate">
+                      {adjacent.next.title}
+                    </p>
+                    <p className="font-mono text-xs tabular-nums text-[#A7A29E]">
+                      {formatRating(adjacent.next.rating)}
+                      {adjacent.next.rating !== null ? ' / 10' : ''}
+                    </p>
+                  </div>
+                  <div className="w-12 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936]">
+                    <CoverArtwork
+                      src={adjacent.next.coverUrl}
+                      alt={`${adjacent.next.title} cover`}
+                      title={adjacent.next.title}
+                      aspect="portrait"
+                    />
+                  </div>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-[#A7A29E] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#A6B49A]"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ) : null}
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#A7A29E]">
+              <p>End of entry — continue browsing the archive.</p>
+              <div className="flex items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em]">
+                <Link to="/" className="text-[#A6B49A] hover:text-[#F1EEE8] transition-colors">
+                  Home
+                </Link>
+                <Link to="/journal" className="hover:text-[#F1EEE8] transition-colors">
+                  Journal
+                </Link>
+                <Link to="/compare" className="hover:text-[#F1EEE8] transition-colors">
+                  Compare
+                </Link>
+                <Link to="/rankings" className="hover:text-[#F1EEE8] transition-colors">
+                  Rankings
+                </Link>
+              </div>
+            </div>
+          )}
+        </nav>
+      </div>
+
+      {/* Screenshot Lightbox */}
+      <AnimatePresence>
+        {lightboxState !== null && game.screenshots[lightboxState.index] && (
+          <motion.div
+            key="screenshot-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Screenshot viewer"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0.12 : 0.22, ease: EASE_EDITORIAL }}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/94 p-4 sm:p-8 backdrop-blur-sm"
+            onClick={() => setLightboxState(null)}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxState(null)}
+              aria-label="Close screenshot viewer"
+              className="btn-tactile fixed top-5 right-5 z-20 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {game.screenshots.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxState((prev) =>
+                      prev === null
+                        ? null
+                        : {
+                            index:
+                              (prev.index - 1 + game.screenshots.length) % game.screenshots.length,
+                            direction: -1,
+                          }
+                    );
+                  }}
+                  aria-label="Previous screenshot"
+                  className="btn-tactile fixed left-4 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxState((prev) =>
+                      prev === null
+                        ? null
+                        : {
+                            index: (prev.index + 1) % game.screenshots.length,
+                            direction: 1,
+                          }
+                    );
+                  }}
+                  aria-label="Next screenshot"
+                  className="btn-tactile fixed right-4 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
+
+            <div
+              className="max-h-[86vh] max-w-5xl space-y-4 text-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.img
+                  key={lightboxState.index}
+                  src={game.screenshots[lightboxState.index]}
+                  alt={`${game.title} screenshot ${lightboxState.index + 1}`}
+                  referrerPolicy="no-referrer"
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0,
+                          x: lightboxState.direction * 24,
+                        }
+                  }
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0,
+                          x: lightboxState.direction * -20,
+                        }
+                  }
+                  transition={{
+                    duration: prefersReducedMotion ? 0.12 : 0.24,
+                    ease: EASE_EDITORIAL,
+                  }}
+                  className="max-h-[76vh] w-auto max-w-full border border-[#373936] object-contain mx-auto"
+                />
+              </AnimatePresence>
+
+              <div className="flex flex-col items-center gap-2">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#A7A29E] tabular-nums">
+                  {game.title} · {lightboxState.index + 1} / {game.screenshots.length}
+                </p>
+                {game.screenshots.length > 1 && (
+                  <div className="flex items-center gap-1.5" aria-label="Select screenshot">
+                    {game.screenshots.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        aria-label={`Jump to screenshot ${idx + 1}`}
+                        onClick={() =>
+                          setLightboxState((prev) => ({
+                            index: idx,
+                            direction: prev && idx < prev.index ? -1 : 1,
+                          }))
+                        }
+                        className={`h-1.5 transition-all duration-200 cursor-pointer ${
+                          idx === lightboxState.index
+                            ? 'w-6 bg-[#A6B49A]'
+                            : 'w-2 bg-[#373936] hover:bg-[#A7A29E]'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        title={`Delete "${game.title}"?`}
+        description="This permanently removes the game entry, ratings, and written review from Firestore. An immutable snapshot of the previous version is recorded for the archive owner."
+        confirmLabel="Delete Permanently"
+        destructive
+        busy={deleting}
+        onConfirm={() => void handleConfirmDelete()}
+        onCancel={() => setDeleteConfirmOpen(false)}
+      />
+
+      {isOwner && (
+        <ReviewHistoryModal
+          open={historyOpen}
+          game={game}
+          onClose={() => setHistoryOpen(false)}
+        />
+      )}
+    </article>
+  );
+}

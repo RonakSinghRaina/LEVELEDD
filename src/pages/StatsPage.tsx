@@ -1,0 +1,684 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { useGames } from '../context/GamesContext';
+import { useMotionPreferences } from '../hooks/useMotionPreferences';
+import {
+  EASE_EDITORIAL,
+  SPRING_NAV_INDICATOR,
+  SPRING_SHARED_COVER,
+  computeStaggerDelay,
+  getCoverLayoutId,
+} from '../lib/motion';
+import {
+  computeCollectionStats,
+  formatRating,
+  getDisplayPlatform,
+} from '../utils/gameCalculations';
+import { computeCollectionProgress, getRatingTier } from '../utils/editorialHelpers';
+import { filterGamesByAuthor, getAuthorFilterOptions } from '../utils/contributorHelpers';
+import { AnimatedNumber } from '../components/AnimatedNumber';
+import { CoverArtwork } from '../components/CoverArtwork';
+import { RatingRing } from '../components/RatingRing';
+
+export function StatsPage() {
+  const { games, loading, dbError, hasSampleEntries } = useGames();
+  const { prefersReducedMotion } = useMotionPreferences();
+  const [includeSamples, setIncludeSamples] = useState(true);
+  const [authorFilter, setAuthorFilter] = useState('All');
+
+  useEffect(() => {
+    document.title = 'Stats — LEVELED';
+  }, []);
+
+  const authorOptions = useMemo(() => getAuthorFilterOptions(games), [games]);
+
+  const scopedGames = useMemo(() => {
+    const base = includeSamples ? games : games.filter((g) => !g.isSample);
+    return filterGamesByAuthor(base, authorFilter);
+  }, [games, includeSamples, authorFilter]);
+
+  const stats = useMemo(() => computeCollectionStats(scopedGames), [scopedGames]);
+  const progress = useMemo(() => computeCollectionProgress(scopedGames), [scopedGames]);
+  const topSpotlight = stats.highestRatedGames[0] ?? null;
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 lg:px-8 space-y-12">
+      <header className="space-y-4 border-b border-[#373936] pb-10">
+        <div className="flex items-center gap-3">
+          <span className="h-px w-8 bg-[#BDA36C]/70" aria-hidden="true" />
+          <p className="editorial-kicker text-[#A6B49A]">Archive Report</p>
+        </div>
+
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-2.5">
+            <h1
+              className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
+              style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
+            >
+              Collection Statistics
+            </h1>
+            <p className="text-sm sm:text-base text-[#A7A29E] max-w-xl leading-relaxed">
+              Computed strictly from your played game archive. Titles saved in Want to Play remain completely isolated from every figure below.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            {!loading && (
+              <select
+                aria-label="Filter statistics by contributor"
+                value={authorFilter}
+                onChange={(e) => setAuthorFilter(e.target.value)}
+                className={`min-h-[38px] border bg-[#222222] px-3 font-mono text-[11px] uppercase tracking-[0.12em] focus:border-[#A6B49A] focus:outline-none cursor-pointer ${
+                  authorFilter !== 'All'
+                    ? 'border-[#A6B49A] text-[#A6B49A]'
+                    : 'border-[#373936] text-[#F1EEE8]'
+                }`}
+              >
+                <option value="All">All Contributors</option>
+                {authorOptions.map((author) => (
+                  <option
+                    key={author.value}
+                    value={author.value}
+                    className="bg-[#171717] text-[#F1EEE8]"
+                  >
+                    By {author.label} ({author.count})
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {hasSampleEntries && (
+              <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7A29E]">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={includeSamples}
+                  onClick={() => setIncludeSamples((v) => !v)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center border transition-colors duration-200 cursor-pointer ${
+                    includeSamples
+                      ? 'border-[#A6B49A] bg-[#A6B49A]/20'
+                      : 'border-[#373936] bg-[#222222]'
+                  }`}
+                >
+                  <motion.span
+                    animate={{ x: includeSamples ? 22 : 4 }}
+                    transition={prefersReducedMotion ? { duration: 0.08 } : SPRING_NAV_INDICATOR}
+                    className="inline-block h-3.5 w-3.5 bg-[#A6B49A]"
+                  />
+                </button>
+                <span>Include sample entries</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {hasSampleEntries && includeSamples && (
+            <motion.p
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+              className="text-xs text-[#A6B49A]"
+            >
+              Note: Sample entries are currently included in these figures for preview purposes. Toggle off above or remove sample entries in Owner Mode to view only your personal history.
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </header>
+
+      {dbError ? (
+        <div className="editorial-panel p-8 text-center text-sm text-[#A7A29E]">
+          {dbError}
+        </div>
+      ) : loading ? (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="skeleton-shimmer h-36 border border-[#373936]"
+              />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {[1, 2].map((i) => (
+              <div
+                key={i}
+                className="skeleton-shimmer h-72 border border-[#373936]"
+              />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <AnimatePresence mode="wait" initial={false}>
+          {stats.totalGames === 0 ? (
+            <motion.div
+              key="stats-empty"
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+              className="editorial-panel px-6 py-16 text-center space-y-3"
+            >
+              <h2 className="font-display text-2xl font-bold uppercase text-[#F1EEE8]">
+                Not enough data yet
+              </h2>
+              <p className="text-sm text-[#A7A29E] max-w-md mx-auto">
+                {hasSampleEntries && !includeSamples
+                  ? 'You have no personal games logged yet beyond the sample entries. Add your first game or toggle sample entries back on to preview the charts.'
+                  : 'Add games to your collection to generate live ratings, playtime, genre, and yearly completion charts.'}
+              </p>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="stats-populated"
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.26, ease: EASE_EDITORIAL }}
+              className="space-y-10"
+            >
+              {/* Pale Sage Primary KPI Band (#D9DCD0) */}
+              <section aria-label="Core statistics">
+                <div className="editorial-surface-pale-sage p-7 sm:p-10">
+                  <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+                    <div className="space-y-2">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/65">
+                        Total Games Logged
+                      </p>
+                      <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#171717] leading-none">
+                        <AnimatedNumber value={stats.totalGames} duration={0.65} />
+                      </p>
+                      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#171717]/70 tabular-nums">
+                        {stats.ratedCount} rated · {stats.unratedCount} unrated
+                      </p>
+                    </div>
+
+                    <div className="space-y-2 sm:border-l sm:border-[#171717]/15 sm:pl-8">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/65">
+                        Average Rating
+                      </p>
+                      <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#171717] leading-none">
+                        {stats.averageRating !== null ? (
+                          <AnimatedNumber
+                            value={stats.averageRating}
+                            decimals={2}
+                            duration={0.72}
+                          />
+                        ) : (
+                          '—'
+                        )}
+                      </p>
+                      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#171717]/70">
+                        {stats.ratedCount > 0
+                          ? `${getRatingTier(stats.averageRating).label} · out of 10`
+                          : 'No ratings recorded yet'}
+                      </p>
+                    </div>
+
+                    <div className="space-y-2 sm:border-l sm:border-[#171717]/15 sm:pl-8">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/65">
+                        Total Hours Played
+                      </p>
+                      <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#171717] leading-none">
+                        <AnimatedNumber
+                          value={stats.totalHoursPlayed}
+                          formatLocale
+                          duration={0.78}
+                        />
+                        <span className="ml-1 text-2xl text-[#171717]/60">h</span>
+                      </p>
+                      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#171717]/70">
+                        Across entries with hours logged
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Progress + Highest-Rated Spotlight */}
+              <section
+                aria-label="Collection completion and highest-rated spotlight"
+                className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+              >
+                <motion.div
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: prefersReducedMotion ? 0.14 : 0.36, ease: EASE_EDITORIAL }}
+                  className="lg:col-span-7 editorial-panel p-6 sm:p-8"
+                >
+                  <div className="space-y-6">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div>
+                        <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                          Collection Progress
+                        </h2>
+                        <p className="text-xs text-[#A7A29E] mt-0.5">
+                          Completed titles relative to your played archive
+                        </p>
+                      </div>
+                      <span className="font-mono text-xl font-semibold tabular-nums text-[#A6B49A]">
+                        {progress.completionRate}%
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="h-2 w-full overflow-hidden bg-[#373936]">
+                        <motion.div
+                          initial={
+                            prefersReducedMotion
+                              ? { scaleX: progress.completionRate / 100 }
+                              : { scaleX: 0 }
+                          }
+                          whileInView={{ scaleX: progress.completionRate / 100 }}
+                          viewport={{ once: true, amount: 0.3 }}
+                          transition={{
+                            duration: prefersReducedMotion ? 0.01 : 0.78,
+                            ease: EASE_EDITORIAL,
+                          }}
+                          style={{ transformOrigin: 'left' }}
+                          className="h-full w-full bg-[#A6B49A]"
+                        />
+                      </div>
+                      <p className="font-mono text-[11px] uppercase tracking-[0.1em] tabular-nums text-[#A7A29E]">
+                        {progress.completed} of {progress.total}{' '}
+                        {progress.total === 1 ? 'title' : 'titles'} marked Completed
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 pt-2">
+                      {[
+                        { label: 'Completed', value: stats.completedCount },
+                        { label: 'Playing', value: stats.playingCount },
+                        { label: 'Replaying', value: stats.replayingCount },
+                        { label: 'Dropped', value: stats.droppedCount },
+                      ].map((item) => (
+                        <div
+                          key={item.label}
+                          className="border-t border-[#373936] pt-3 space-y-1"
+                        >
+                          <p className="font-mono text-2xl font-semibold tabular-nums text-[#F1EEE8]">
+                            <AnimatedNumber value={item.value} duration={0.6} />
+                          </p>
+                          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
+                            {item.label}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0.14 : 0.36,
+                    delay: prefersReducedMotion ? 0 : 0.06,
+                    ease: EASE_EDITORIAL,
+                  }}
+                  className="lg:col-span-5"
+                >
+                  {topSpotlight ? (
+                    <Link
+                      to={`/games/${topSpotlight.slug}`}
+                      state={{ coverSource: 'spotlight', from: '/stats' }}
+                      className="group editorial-panel block h-full p-6 sm:p-8 transition-colors hover:border-[#A6B49A]"
+                    >
+                      <div className="flex h-full items-center gap-5">
+                        <motion.div
+                          layoutId={getCoverLayoutId(
+                            topSpotlight.id,
+                            'spotlight',
+                            !prefersReducedMotion
+                          )}
+                          transition={SPRING_SHARED_COVER}
+                          className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#A6B49A] transition-colors"
+                        >
+                          <CoverArtwork
+                            src={topSpotlight.coverUrl}
+                            alt={`${topSpotlight.title} cover artwork`}
+                            title={topSpotlight.title}
+                            aspect="portrait"
+                            className="h-full w-full group-hover:[&_img]:scale-[1.03]"
+                          />
+                        </motion.div>
+
+                        <div className="min-w-0 flex-1 space-y-2.5">
+                          <p className="editorial-kicker text-[#BDA36C]">Highest-Rated Title</p>
+                          <h2 className="font-display text-lg sm:text-xl font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors leading-tight line-clamp-2">
+                            {topSpotlight.title}
+                          </h2>
+                          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A7A29E]">
+                            {getDisplayPlatform(topSpotlight)} / {topSpotlight.releaseYear}
+                          </p>
+
+                          <div className="flex items-center gap-3 pt-1">
+                            <RatingRing rating={topSpotlight.rating} size="sm" />
+                            <div className="text-xs text-[#A7A29E]">
+                              <p className="font-mono text-[#A6B49A] tabular-nums">
+                                {formatRating(topSpotlight.rating)} / 10
+                                {stats.highestRatedGames.length > 1
+                                  ? ` (+${stats.highestRatedGames.length - 1} tied)`
+                                  : ''}
+                              </p>
+                              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E] group-hover:text-[#F1EEE8] transition-colors">
+                                <span>Read entry</span>
+                                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </Link>
+                  ) : (
+                    <div className="editorial-panel flex h-full flex-col justify-center p-6 text-center space-y-2">
+                      <p className="editorial-kicker text-[#A7A29E]">Highest-Rated Title</p>
+                      <p className="font-display text-xl font-bold uppercase text-[#A7A29E]">
+                        No rated games yet
+                      </p>
+                    </div>
+                  )}
+                </motion.div>
+              </section>
+
+              {/* Charts Row */}
+              <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <motion.div
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: prefersReducedMotion ? 0.14 : 0.38, ease: EASE_EDITORIAL }}
+                  className="editorial-panel p-6 sm:p-8 space-y-6"
+                >
+                  <div className="border-b border-[#373936] pb-4">
+                    <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                      Rating Distribution
+                    </h2>
+                    <p className="text-xs text-[#A7A29E] mt-0.5">
+                      Count of rated titles grouped by score (1–10)
+                    </p>
+                  </div>
+                  {stats.ratedCount > 0 ? (
+                    <div className="h-60 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={stats.ratingDistribution}
+                          margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
+                        >
+                          <CartesianGrid stroke="#373936" vertical={false} />
+                          <XAxis
+                            dataKey="label"
+                            tick={{ fill: '#A7A29E', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                            axisLine={{ stroke: '#373936' }}
+                            tickLine={false}
+                          />
+                          <YAxis
+                            allowDecimals={false}
+                            tick={{ fill: '#A7A29E', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                            axisLine={false}
+                            tickLine={false}
+                          />
+                          <Tooltip
+                            cursor={{ fill: 'rgba(166, 180, 154, 0.12)' }}
+                            contentStyle={{
+                              backgroundColor: '#171717',
+                              border: '1px solid #373936',
+                              borderRadius: '0px',
+                              fontSize: '12px',
+                              color: '#F1EEE8',
+                            }}
+                          />
+                          <Bar
+                            dataKey="count"
+                            name="Games"
+                            fill="#A6B49A"
+                            radius={[0, 0, 0, 0]}
+                            maxBarSize={32}
+                            isAnimationActive={!prefersReducedMotion}
+                            animationDuration={680}
+                            animationEasing="ease-out"
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <p className="py-12 text-center text-sm text-[#A7A29E]">
+                      Add ratings to see your score distribution.
+                    </p>
+                  )}
+                </motion.div>
+
+                <motion.div
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0.14 : 0.38,
+                    delay: prefersReducedMotion ? 0 : 0.07,
+                    ease: EASE_EDITORIAL,
+                  }}
+                  className="editorial-panel p-6 sm:p-8 space-y-6"
+                >
+                  <div className="border-b border-[#373936] pb-4">
+                    <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                      Games Completed Per Year
+                    </h2>
+                    <p className="text-xs text-[#A7A29E] mt-0.5">
+                      Based on logged completion dates
+                    </p>
+                  </div>
+                  {stats.completedPerYear.length > 0 ? (
+                    <div className="h-60 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={stats.completedPerYear}
+                          margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
+                        >
+                          <CartesianGrid stroke="#373936" vertical={false} />
+                          <XAxis
+                            dataKey="year"
+                            tick={{ fill: '#A7A29E', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                            axisLine={{ stroke: '#373936' }}
+                            tickLine={false}
+                          />
+                          <YAxis
+                            allowDecimals={false}
+                            tick={{ fill: '#A7A29E', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                            axisLine={false}
+                            tickLine={false}
+                          />
+                          <Tooltip
+                            cursor={{ fill: 'rgba(166, 180, 154, 0.12)' }}
+                            contentStyle={{
+                              backgroundColor: '#171717',
+                              border: '1px solid #373936',
+                              borderRadius: '0px',
+                              fontSize: '12px',
+                              color: '#F1EEE8',
+                            }}
+                          />
+                          <Bar
+                            dataKey="count"
+                            name="Finished"
+                            fill="#F1EEE8"
+                            radius={[0, 0, 0, 0]}
+                            maxBarSize={40}
+                            isAnimationActive={!prefersReducedMotion}
+                            animationDuration={680}
+                            animationEasing="ease-out"
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <p className="py-12 text-center text-sm text-[#A7A29E]">
+                      Add completion dates to entries to track your yearly gaming history.
+                    </p>
+                  )}
+                </motion.div>
+              </section>
+
+              {/* Genre & Platform Breakdown */}
+              <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <motion.div
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: prefersReducedMotion ? 0.14 : 0.38, ease: EASE_EDITORIAL }}
+                  className="editorial-panel p-6 sm:p-8 space-y-6"
+                >
+                  <div className="flex items-baseline justify-between gap-2 border-b border-[#373936] pb-4">
+                    <div>
+                      <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                        Top Genres
+                      </h2>
+                      <p className="text-xs text-[#A7A29E] mt-0.5">
+                        Volume and average score across genres
+                      </p>
+                    </div>
+                    {stats.mostCommonGenre && (
+                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#A6B49A] shrink-0">
+                        Top: {stats.mostCommonGenre.name}
+                      </span>
+                    )}
+                  </div>
+                  {stats.genreMetrics.length > 0 ? (
+                    <div className="space-y-4">
+                      {stats.genreMetrics.slice(0, 8).map((g, idx) => {
+                        const maxCount = stats.genreMetrics[0]?.count || 1;
+                        const fraction = Math.max(0.08, Math.min(1, g.count / maxCount));
+                        return (
+                          <div key={g.name} className="space-y-1.5">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="text-[#F1EEE8] font-medium">{g.name}</span>
+                              <span className="font-mono tabular-nums text-[#A7A29E]">
+                                {g.count} {g.count === 1 ? 'game' : 'games'}
+                                {g.averageRating !== null && (
+                                  <span className="ml-2 text-[#A6B49A]">
+                                    · Avg {g.averageRating.toFixed(1)}
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden bg-[#373936]">
+                              <motion.div
+                                initial={
+                                  prefersReducedMotion ? { scaleX: fraction } : { scaleX: 0 }
+                                }
+                                whileInView={{ scaleX: fraction }}
+                                viewport={{ once: true, amount: 0.3 }}
+                                transition={{
+                                  duration: prefersReducedMotion ? 0.01 : 0.6,
+                                  delay: prefersReducedMotion
+                                    ? 0
+                                    : computeStaggerDelay(idx, 0.045, 0.28),
+                                  ease: EASE_EDITORIAL,
+                                }}
+                                style={{ transformOrigin: 'left' }}
+                                className="h-full w-full bg-[#A6B49A]"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="py-8 text-center text-sm text-[#A7A29E]">No genres logged yet.</p>
+                  )}
+                </motion.div>
+
+                <motion.div
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0.14 : 0.38,
+                    delay: prefersReducedMotion ? 0 : 0.07,
+                    ease: EASE_EDITORIAL,
+                  }}
+                  className="editorial-panel p-6 sm:p-8 space-y-6"
+                >
+                  <div className="flex items-baseline justify-between gap-2 border-b border-[#373936] pb-4">
+                    <div>
+                      <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                        Platforms
+                      </h2>
+                      <p className="text-xs text-[#A7A29E] mt-0.5">
+                        Library count and average rating by platform
+                      </p>
+                    </div>
+                    {stats.mostPlayedPlatform && (
+                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#A6B49A] shrink-0">
+                        Top: {stats.mostPlayedPlatform.name}
+                      </span>
+                    )}
+                  </div>
+                  {stats.platformMetrics.length > 0 ? (
+                    <div className="space-y-4">
+                      {stats.platformMetrics.map((p, idx) => {
+                        const maxCount = stats.platformMetrics[0]?.count || 1;
+                        const fraction = Math.max(0.08, Math.min(1, p.count / maxCount));
+                        return (
+                          <div key={p.name} className="space-y-1.5">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="text-[#F1EEE8] font-medium">{p.name}</span>
+                              <span className="font-mono tabular-nums text-[#A7A29E]">
+                                {p.count} {p.count === 1 ? 'game' : 'games'}
+                                {p.averageRating !== null && (
+                                  <span className="ml-2 text-[#A6B49A]">
+                                    · Avg {p.averageRating.toFixed(1)}
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden bg-[#373936]">
+                              <motion.div
+                                initial={
+                                  prefersReducedMotion ? { scaleX: fraction } : { scaleX: 0 }
+                                }
+                                whileInView={{ scaleX: fraction }}
+                                viewport={{ once: true, amount: 0.3 }}
+                                transition={{
+                                  duration: prefersReducedMotion ? 0.01 : 0.6,
+                                  delay: prefersReducedMotion
+                                    ? 0
+                                    : computeStaggerDelay(idx, 0.045, 0.28),
+                                  ease: EASE_EDITORIAL,
+                                }}
+                                style={{ transformOrigin: 'left' }}
+                                className="h-full w-full bg-[#F1EEE8]"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="py-8 text-center text-sm text-[#A7A29E]">
+                      No platform entries logged yet.
+                    </p>
+                  )}
+                </motion.div>
+              </section>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
+    </div>
+  );
+}

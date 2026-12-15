@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display-face: "Syne", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-serif: "Syne", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-charcoal-deep: #171717;
+  --color-charcoal-surface: #222222;
+  --color-sage: #A6B49A;
+  --color-sage-light: #B9C5AE;
+  --color-sage-pale: #D9DCD0;
+  --color-ivory: #F1EEE8;
+  --color-ash-muted: #A7A29E;
+  --color-border-graphite: #373936;
+  --color-antique-gold: #BDA36C;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #171717;
+  --bg-surface: #222222;
+  --bg-pale-sage: #D9DCD0;
+  --bg-sage: #A6B49A;
+  --ink-primary: #F1EEE8;
+  --ink-muted: #A7A29E;
+  --ink-subtle: #7E7B76;
+  --ink-on-light: #171717;
+  --accent-primary: #A6B49A;
+  --accent-hover: #B9C5AE;
+  --accent-gold: #BDA36C;
+  --border-hairline: #373936;
+  --hairline: rgba(241, 238, 232, 0.12);
+  --hairline-strong: rgba(241, 238, 232, 0.22);
+  --hairline-dark: rgba(23, 23, 23, 0.18);
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  overflow-x: hidden;
+  letter-spacing: 0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(166, 180, 154, 0.34);
+  color: #F1EEE8;
+}
+
+/* Minimalist Architectural Surfaces — Charcoal Black + Graphite Hairlines */
+.editorial-panel,
+.glass-panel {
+  background: #222222;
+  border: 1px solid #373936;
+  transition:
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-panel-interactive:hover,
+.glass-panel-interactive:hover {
+  border-color: rgba(166, 180, 154, 0.55);
+  background: #262725;
+}
+
+.editorial-panel-strong,
+.glass-panel-strong {
+  background: #1C1C1B;
+  border: 1px solid #373936;
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85);
+}
+
+/* Primary Editorial Accent Band — Sage Green */
+.editorial-surface-sage {
+  background-color: #A6B49A;
+  color: #171717;
+}
+
+/* Contrasting Light Editorial Band — Pale Sage */
+.editorial-surface-paper,
+.editorial-surface-pale-sage {
+  background-color: #D9DCD0;
+  color: #171717;
+}
+
+/* Photographic Monochrome Treatment — Exclusively for Featured Spotlight */
+.spotlight-monochrome {
+  filter: grayscale(100%) contrast(1.06) brightness(0.98);
+}
+
+.glass-nav {
+  background: rgba(23, 23, 23, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(55, 57, 54, 0.65);
+  transition:
+    background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-nav-scrolled {
+  background: rgba(23, 23, 23, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #373936;
+}
+
+/* Oversized hollow stroke display numerals */
+.display-stroke {
+  font-family: var(--font-display-face);
+  font-weight: 800;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(241, 238, 232, 0.16);
+  user-select: none;
+}
+
+.display-stroke-dark {
+  font-family: var(--font-display-face);
+  font-weight: 800;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(23, 23, 23, 0.22);
+  user-select: none;
+}
+
+/* Tactile button press feedback */
+.btn-tactile {
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Very fine archival film grain */
+.editorial-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Editorial long-form drop cap */
+.editorial-dropcap::first-letter {
+  font-family: var(--font-display-face);
+  font-size: 2.85rem;
+  font-weight: 800;
+  line-height: 0.84;
+  float: left;
+  padding-right: 0.38rem;
+  padding-top: 0.12rem;
+  color: #A6B49A;
+}
+
+/* Refined skeleton shimmer */
+@keyframes editorialShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: #222222;
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(241, 238, 232, 0.05) 50%,
+    transparent 100%
+  );
+  animation: editorialShimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Typographic polish */
+.font-display {
+  font-family: var(--font-display-face);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.editorial-kicker {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #171717;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #373936;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(166, 180, 154, 0.65);
+}
+
+:focus-visible {
+  outline: 2px solid #A6B49A;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .skeleton-shimmer::after {
+    animation: none !important;
+  }
+  .btn-tactile:active:not(:disabled) {
+    transform: none !important;
+  }
+}

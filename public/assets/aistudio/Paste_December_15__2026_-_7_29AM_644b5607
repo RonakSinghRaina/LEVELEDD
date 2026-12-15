@@ -1,0 +1,962 @@
+# Build "Ronak's Game Log" — A Personal Video Game Collection & Review Journal
+
+Build a complete, polished, fully functional personal video game collection and review website called **"Ronak's Game Log"**.
+
+This website will be my personal gaming diary. I want to maintain a collection of every game I have played, rate each game out of 10, write detailed personal reviews, save memorable moments, and keep track of my gaming history.
+
+The website should feel like a personal collection or digital gaming journal, not a generic database, dashboard or startup landing page.
+
+I want a beautiful, dark, editorial-style website where the actual video game cover artwork is the centrepiece.
+
+Before writing code, briefly show me:
+1. The proposed data model and database structure.
+2. The React component and page structure.
+3. The Firebase architecture and security rules.
+4. The visual design system.
+5. The implementation plan.
+
+After presenting the plan, continue building the complete application. Do not stop after presenting the plan or give me only a design mockup.
+
+---
+
+# 1. WHO USES THE WEBSITE
+
+There are two types of users.
+
+### Visitors
+- Anyone can visit the website without creating an account.
+- Visitors can browse my entire game collection.
+- Visitors can search, filter and sort games.
+- Visitors can read every published review and view game details.
+- Visitors cannot add, edit or delete games.
+- Visitors cannot access owner-only functionality.
+
+### Owner (Me)
+I am the only person allowed to modify the collection.
+
+- I sign in using Google Authentication.
+- My Google account email is `YOUR_EMAIL`.
+- Only this exact email address is authorised to edit the collection.
+- My email must also be verified.
+- I can add, edit and delete games.
+- I can manage images, reviews, rankings and all game information.
+- I can export and import my game collection.
+
+Replace `YOUR_EMAIL` with my actual Google account email before deployment.
+
+Do not use a public registration system. There should be no way for other users to become editors.
+
+# 2. TECHNOLOGY STACK
+
+Use:
+
+- React
+- TypeScript
+- Tailwind CSS
+- Framer Motion for animations
+- Firebase Firestore for persistent game data
+- Firebase Authentication for Google sign-in
+- Firebase Hosting for deployment
+- Firebase Storage for uploaded cover artwork and screenshots, if image uploads are implemented.
+
+Use a clean, modular architecture with reusable components.
+
+Do not make a single enormous React component.
+
+Use Firestore as the persistent source of truth. Do not use hardcoded arrays or localStorage as the actual database.
+
+The three sample games requested later should be stored as clearly identifiable sample entries and must be removable.
+
+Make the application easy to maintain and extend.
+
+---
+
+# 3. GAME DATA MODEL
+
+Each game must have its own structured database entry.
+
+### Required information
+
+- Game title (required).
+- Portrait cover image URL.
+- Optional wide banner image URL.
+- Platform (PC, PlayStation, Xbox, Nintendo Switch, Mobile or Custom).
+- Genre tags (multiple genres should be supported).
+- Release year.
+- Status:
+  - Completed
+  - Playing
+  - Dropped
+  - Replaying
+- Overall rating out of 10, in increments of 0.5.
+- Rating may be empty when a game is still being played.
+- Hours played (optional).
+- Date finished (optional).
+- What I liked (short bullet points).
+- What I didn't like (short bullet points).
+- Overall thoughts (a short paragraph).
+- Favourite flag.
+
+### Additional optional information
+
+Add the following fields to make the collection more like a personal gaming diary:
+
+- Developer / studio.
+- Game franchise or series.
+- Date started.
+- Date finished.
+- Number of playthroughs (first playthrough, second playthrough, etc.).
+- Favourite moment or memorable scene.
+- Personal tags such as Atmospheric, Emotional, Challenging, Relaxing, Story-driven, Open World, Replayable, etc.
+- Replay value: Low, Medium or High.
+- Optional screenshots gallery (2–5 images).
+
+Keep these additional fields optional. Do not make the game submission form unnecessarily complicated.
+
+### Optional category ratings
+
+Allow me to rate individual aspects of a game:
+
+- Story
+- Gameplay
+- Graphics / visuals
+- Soundtrack
+- World-building
+
+Each rating should be out of 10, in increments of 0.5.
+
+These category ratings must be optional.
+
+The overall rating must remain a manually entered score. Do not automatically calculate or overwrite it using the category ratings.
+
+### Data organisation
+
+Use a proper Firestore document structure.
+
+Each game should have:
+- A unique ID.
+- A creation timestamp.
+- A last-updated timestamp.
+- A stable URL-friendly slug or route identifier.
+- All the game information described above.
+- An `isSample` boolean to identify demo entries.
+
+Support missing optional fields gracefully.
+
+Use appropriate validation for all user-submitted information.
+
+---
+
+# 4. COVER ARTWORK AND IMAGE MANAGEMENT
+
+This is one of the most important parts of the website.
+
+Every game I add must display its actual video game cover artwork wherever that game appears.
+
+I do not want generic game-controller icons, initial-based placeholders or text-only cards replacing available game artwork.
+
+### Cover artwork requirements
+
+Allow me to:
+
+1. Enter a portrait cover image URL manually.
+2. Upload a cover image.
+3. Look up game cover artwork by entering the game title, using a suitable game metadata or artwork service if configured.
+4. Replace an automatically retrieved image manually.
+5. Add an optional wide banner image.
+6. Add screenshots to the game's individual page.
+
+Use proper portrait cover artwork consistently in:
+- Home page game cards.
+- Journal entries.
+- Ranked lists.
+- Individual game detail pages.
+- Search results.
+
+Use wide banner artwork on the individual game detail page when available.
+
+Allow the cover and banner to be different images.
+
+Use lazy loading for images.
+
+Provide a tasteful fallback when an image URL is missing, invalid or broken. The fallback should match the website's design.
+
+Keep the actual cover artwork sharp. Do not apply excessive blur, overlays or filters to the cover itself.
+
+If using an external artwork API, explain any API keys or configuration required. Never pretend artwork lookup works automatically without implementing the integration.
+
+---
+
+# 5. WEBSITE PAGES AND NAVIGATION
+
+The main navigation should contain four primary sections:
+
+**Home · Journal · Rankings · Stats**
+
+Keep the navigation compact and elegant.
+
+The owner management controls should appear separately when I am signed in.
+
+## PAGE 1: HOME
+
+The Home page is the visual entrance to my gaming collection.
+
+### Featured favourite game
+
+- Show a featured favourite game as a large cinematic banner near the top.
+- Use its wide banner artwork when available.
+- Show its title, rating, platform and a short excerpt from my review.
+- Provide a link to its individual game page.
+- If multiple games are marked as favourites, choose a featured game consistently and allow the owner to select or change the featured game.
+- Create soft background colour glows that pick up the tones of the featured cover where possible.
+- Avoid generic purple-to-blue gradients.
+
+### Game collection grid
+
+Display games in a responsive cover-art grid.
+
+Each game card should show:
+- Actual portrait cover artwork.
+- Game title.
+- Overall rating.
+- Current status.
+- A small favourite indicator when applicable.
+
+Cards should be visually attractive, with enough space for their artwork.
+
+Clicking a card should open that game's individual detail page.
+
+### Search and filtering
+
+Implement:
+
+- Search by game title.
+- Filter by platform.
+- Filter by genre.
+- Filter by status.
+- Sorting by rating.
+- Sorting by date finished.
+- Sorting alphabetically by title.
+
+Allow filters to work together.
+
+Include an option to clear all filters.
+
+Show a useful empty state when no games match the selected filters.
+
+### Grid and ranked-list views
+
+Provide two ways to view the home collection:
+
+1. Grid view: visual cover-art collection.
+2. Ranked list view: a clean numbered list of games, including their cover artwork, title, rating and status.
+
+Remember the selected view during browsing when practical.
+
+---
+
+## PAGE 2: JOURNAL
+
+This should be one of the most important sections of the website.
+
+I want a dedicated Journal view that makes my written reviews as important as the cover artwork.
+
+Each game should appear as a journal entry with:
+
+**Left side:**
+- Prominent portrait game cover.
+- The actual game artwork, not a generic icon.
+
+**Right side:**
+- Game title.
+- Rating out of 10.
+- Status.
+- Platform.
+- Date finished.
+- Hours played, when available.
+- Short introduction or excerpt from my overall thoughts.
+
+Below this, display:
+
+- What I liked.
+- What I didn't like.
+- Overall thoughts.
+- Favourite moment, if provided.
+- Personal tags, if provided.
+
+The liked and disliked sections should be displayed side by side on desktop and stacked on mobile.
+
+On desktop, maintain an elegant cover-left, review-right layout.
+
+On mobile, preserve a compact side-by-side cover and summary layout where practical, with the remaining review sections below.
+
+The Journal should feel like browsing someone's personal gaming diary.
+
+Allow visitors to open any journal entry's individual detail page.
+
+---
+
+## PAGE 3: RANKINGS
+
+Create a dedicated page for my personal game rankings.
+
+Include:
+
+- Top 10 highest-rated games.
+- Complete ranking of all rated games.
+- Ranking numbers.
+- Portrait cover artwork beside every game.
+- Game title and rating.
+- Platform and status.
+
+Order games by my overall rating, highest first.
+
+Handle ties properly. Do not randomly assign different ranks to games with identical ratings.
+
+Games without a rating must not appear in rating rankings.
+
+Include a way to browse the complete ranking beyond the Top 10.
+
+The ranked page should be visually attractive and feel like a personal list rather than a generic spreadsheet.
+
+---
+
+## PAGE 4: STATS
+
+Create a statistics page based on my actual game collection.
+
+Include:
+
+- Total games played.
+- Average rating.
+- Total hours played.
+- Total completed games.
+- Currently playing games.
+- Dropped games.
+- Replayed games.
+- Rating distribution.
+- Top genres.
+- Most-played platform.
+- Most common genre.
+- Average rating by genre.
+- Average rating by platform.
+- Games completed per year.
+- Highest-rated game.
+- Number of games without ratings.
+
+Use clear charts and visualisations.
+
+Make the statistics dynamic. They must automatically update whenever I add, edit or delete a game.
+
+Do not hardcode numbers or generate fake statistics.
+
+If the collection is empty or contains insufficient information, show appropriate empty states rather than invented figures.
+
+---
+
+## PAGE 5: INDIVIDUAL GAME DETAIL PAGE
+
+Every game must have its own shareable URL.
+
+For example:
+
+`ronaks-game-log.web.app/games/red-dead-redemption-2`
+
+Use a stable unique identifier or slug.
+
+The detail page should contain:
+
+### Header
+- Optional wide banner artwork.
+- Portrait cover artwork.
+- Game title.
+- Overall rating out of 10.
+- Favourite indicator.
+- Status.
+
+### Game facts
+Display:
+- Platform.
+- Release year.
+- Genre.
+- Developer / studio.
+- Franchise.
+- Hours played.
+- Date started.
+- Date finished.
+- Number of playthroughs.
+- Replay value.
+
+Hide fields that have not been filled in.
+
+### Review sections
+
+Create distinct sections for:
+
+- Overall thoughts.
+- What I liked.
+- What I didn't like.
+- Favourite moment.
+- Category ratings.
+- Personal tags.
+
+The liked and disliked sections should be side by side on desktop and stacked on mobile.
+
+### Screenshots gallery
+
+If screenshots are available, display them in an attractive image gallery.
+
+Allow visitors to view larger versions of screenshots.
+
+### Sharing
+
+Provide a simple copy-link or share option for each individual game.
+
+The individual game URL should be publicly accessible without requiring authentication.
+
+Include suitable page titles and social-sharing metadata where practical.
+
+---
+
+# 6. FAVOURITE MOMENTS AND SPOILER HANDLING
+
+Allow me to save a memorable moment, mission, character or scene from a game.
+
+This should be optional.
+
+Sometimes a particular moment is more memorable than the overall gameplay, and I want to preserve it in my journal.
+
+### Spoiler protection
+
+Allow me to mark an entire review or an individual review section as containing spoilers.
+
+When a visitor encounters spoiler content:
+- Display a clear spoiler warning.
+- Hide the protected content initially.
+- Require the visitor to explicitly reveal it.
+- Keep non-spoiler content visible.
+
+As the owner, I should be able to edit spoiler settings.
+
+---
+
+# 7. OWNER TOOLS
+
+These features must only be available when I sign in with my authorised Google account.
+
+### Google sign-in
+
+Provide an unobtrusive sign-in option.
+
+After successful authentication with my authorised, verified Google account:
+- Display owner controls.
+- Allow me to add games.
+- Allow me to edit existing games.
+- Allow me to delete games.
+- Allow me to manage images and screenshots.
+- Allow me to import and export the collection.
+
+For any other account:
+- Do not show owner controls.
+- Do not allow any write operations.
+- Keep all public browsing features available.
+
+### Add game form
+
+Create a clean form for adding a game.
+
+Include all fields from the data model, grouped logically into sections:
+
+1. Basic information.
+2. Cover and banner artwork.
+3. Platform and genre.
+4. Playing information.
+5. Ratings.
+6. Review.
+7. Favourite moment.
+8. Screenshots.
+9. Additional details.
+
+Keep optional fields clearly marked as optional.
+
+Use sensible validation.
+
+Allow me to add multiple genre tags and multiple bullet points to liked and disliked sections.
+
+Provide a live preview of how the game card will look while I am filling out the form.
+
+### Edit game
+
+Allow me to open an existing game and modify any field.
+
+The edited entry should automatically update throughout the website.
+
+Warn me if I attempt to leave the form with unsaved changes.
+
+### Delete game
+
+Allow me to delete an entry.
+
+Always show a confirmation step before deletion.
+
+Do not delete anything without explicit confirmation.
+
+### Duplicate game
+
+Allow me to duplicate an existing entry as a starting point for another entry.
+
+### Import and export
+
+Allow me to:
+- Export the complete game collection as JSON.
+- Import a previously exported JSON backup.
+- Validate the imported file before writing anything to Firestore.
+- Detect invalid data.
+- Warn about duplicate IDs or conflicting entries.
+- Offer a safe import strategy.
+- Avoid accidentally overwriting or deleting existing games.
+
+The JSON export should include all game information.
+
+---
+
+# 8. DESIGN SYSTEM: DARK GLASSMORPHISM
+
+The visual design is extremely important.
+
+The website should look like a carefully designed personal digital collection.
+
+Use a dark, cinematic, editorial aesthetic.
+
+### Background
+
+- Near-black background.
+- Soft, slow-moving colour glows.
+- Background colours should subtly respond to the featured cover artwork where possible.
+- Avoid a purple-to-blue gradient hero.
+- Maintain sufficient contrast and legibility.
+
+### Glass panels
+
+Use tasteful frosted glass panels with:
+
+- Backdrop blur.
+- Thin light borders.
+- Subtle inner highlights.
+- Soft shadows.
+- Translucent backgrounds.
+
+Use glass effects for:
+- Navigation.
+- Filters.
+- Modals.
+- Information panels.
+- Review sections.
+- Statistics panels.
+
+Do not put glass effects over every element. Use them selectively so the interface does not become visually cluttered.
+
+Keep cover art sharp.
+
+### Typography
+
+Use two complementary fonts:
+
+- A characterful display font for large titles and headings.
+- A very readable body font for reviews, descriptions and general text.
+
+Maintain a clear typographic hierarchy.
+
+Text should remain easy to read over every background.
+
+### Colour
+
+Use one primary accent colour.
+
+Use it consistently for:
+- Ratings.
+- Active navigation states.
+- Important interactive elements.
+- Selected filters.
+- Small highlights.
+
+Do not introduce multiple competing accent colours.
+
+### Overall visual direction
+
+The website should feel like:
+- A personal gaming collection.
+- A digital library.
+- An editorial review journal.
+- A carefully maintained archive.
+
+It should not look like:
+- A generic admin dashboard.
+- A SaaS landing page.
+- A startup website.
+- A template with identical feature cards.
+
+Do not use:
+- Marketing slogans.
+- Fake testimonials.
+- Fake statistics.
+- Emoji as icons.
+- Unnecessary decorative elements.
+- Three identical feature boxes in a row.
+
+Use one consistent icon set throughout the application.
+
+Vary layouts, typography and spacing to create a natural visual hierarchy.
+
+---
+
+# 9. ANIMATIONS AND INTERACTIONS
+
+Use Framer Motion for carefully designed animations.
+
+### Game card interactions
+
+- Cards should tilt slightly towards the cursor.
+- Add a subtle light reflection that follows cursor movement.
+- Use a soft hover elevation effect.
+- Include good hover, focus and press states.
+- Avoid excessive movement.
+
+### Page transitions
+
+Create a smooth shared-element transition when navigating from a game card to its detail page.
+
+The cover artwork should feel as though it expands into the individual game's page.
+
+### Rating ring
+
+Display ratings using an animated circular rating ring.
+
+Animate the ring when:
+- A game card appears.
+- The detail page loads.
+- A rating is changed.
+
+### Filtering and sorting
+
+When filters or sorting options change:
+- Cards should rearrange smoothly.
+- Use Framer Motion layout animations.
+- Avoid jarring transitions.
+
+### Accessibility
+
+- Respect the user's operating-system reduced-motion setting.
+- Disable or significantly reduce unnecessary animations when reduced motion is enabled.
+- On touch devices, disable cursor-dependent tilt and hover-only effects.
+- Make all interactive features keyboard accessible.
+
+Do not sacrifice usability for animation.
+
+---
+
+# 10. RESPONSIVENESS AND PERFORMANCE
+
+The website must work properly across:
+
+- 360px mobile phones.
+- Larger smartphones.
+- Tablets.
+- Laptops.
+- Wide desktop monitors.
+
+Do not simply shrink the desktop layout.
+
+Design proper mobile layouts.
+
+Ensure:
+- Navigation remains usable on mobile.
+- The game grid adapts to smaller widths.
+- The journal layout works on mobile.
+- The review sections stack properly.
+- Modals and forms fit phone screens.
+- Cover artwork retains its aspect ratio.
+- Text does not overflow.
+- Buttons have comfortable touch targets.
+
+### Performance
+
+- Lazy-load cover images and screenshots.
+- Use sensible image dimensions and compression.
+- Keep background blur effects light enough for mid-range phones.
+- Avoid unnecessary re-rendering.
+- Load only the data needed.
+- Use appropriate Firestore queries and indexing.
+- Avoid excessive animation or expensive visual effects.
+
+---
+
+# 11. LOADING, ERROR AND EMPTY STATES
+
+Handle the following properly:
+
+### Loading
+Show tasteful loading placeholders while game information is being retrieved.
+
+### Empty collection
+If no games have been added, show a simple empty state.
+
+### Empty search results
+If a search or filter returns no matching games, explain that no games were found and provide an option to clear filters.
+
+### Missing artwork
+Show a designed fallback instead of a broken-image icon.
+
+### Database errors
+Display a helpful error message if Firestore cannot be reached.
+
+### Authentication errors
+Provide useful feedback if Google sign-in fails or the user is not authorised.
+
+### Invalid forms
+Show validation messages next to the relevant fields.
+
+### Unsaved changes
+Warn me before leaving a form with unsaved changes.
+
+Never leave the website in a blank or broken-looking state.
+
+---
+
+# 12. FIREBASE SECURITY REQUIREMENTS
+
+Security must be enforced at the database level.
+
+Hiding owner buttons in React is NOT sufficient.
+
+### Firestore security rules
+
+Implement actual Firestore security rules with:
+
+- Public read access.
+- Write access only to the exact owner email specified in `YOUR_EMAIL`.
+- The authenticated user's email must be verified.
+- All unauthorised create, update and delete operations must be rejected by Firestore.
+
+Conceptually, the write permission must check both:
+
+1. `request.auth.token.email == "YOUR_EMAIL"`
+2. `request.auth.token.email_verified == true`
+
+Use proper Firestore rules for the actual collection and its documents.
+
+Do not rely on frontend checks alone.
+
+### Firebase Authentication
+
+Use Google sign-in.
+
+Only my authorised Google account should be able to access owner functionality.
+
+Unauthorised users must remain read-only.
+
+### Firebase Storage
+
+If image uploads are implemented, configure Firebase Storage security rules too.
+
+Public visitors should be able to view publicly displayed artwork and screenshots.
+
+Only the authorised, verified owner should be able to upload, modify or delete stored images.
+
+### Security verification
+
+After implementation, independently verify that:
+- Public visitors can read game data.
+- Public visitors cannot create games.
+- Public visitors cannot edit games.
+- Public visitors cannot delete games.
+- A different Google account cannot modify Firestore directly.
+- An unverified account cannot modify Firestore.
+- The authorised, verified owner can perform all required operations.
+
+Do not claim security is complete just because the owner buttons are hidden.
+
+---
+
+# 13. THREE SAMPLE GAMES
+
+Add exactly three clearly marked sample games so I can see how the completed website looks with actual entries.
+
+Use recognisable games with genuine cover artwork.
+
+Give the sample games:
+- Titles.
+- Cover artwork.
+- Platform.
+- Genre.
+- Release year.
+- Status.
+- Ratings.
+- Example liked and disliked points.
+- Overall thoughts.
+- Hours played.
+- Completion dates where appropriate.
+
+Clearly mark these as sample/demo entries.
+
+Use an `isSample` field in the data model.
+
+Allow me to delete the sample entries individually or all together.
+
+Do not present sample reviews or statistics as my actual personal gaming history.
+
+The sample games should demonstrate the visual layout of:
+- Home grid.
+- Journal.
+- Ranked list.
+- Detail page.
+- Statistics.
+
+---
+
+# 14. DEVELOPMENT AND IMPLEMENTATION REQUIREMENTS
+
+Build this as a real, maintainable application, not a static UI mockup.
+
+Before implementation, show the architecture, data model, component structure, visual system and security design.
+
+Then implement the application in logical stages without omitting requested features.
+
+Use modular, reusable React components and a properly structured TypeScript codebase.
+
+Suggested structure:
+
+- `src/components/`
+- `src/pages/`
+- `src/hooks/`
+- `src/types/`
+- `src/utils/`
+- `src/lib/`
+- `src/context/`
+- `src/styles/`
+- `firebase/`
+
+Adjust the structure where necessary, but keep responsibilities separated.
+
+Implement:
+- Firebase initialisation.
+- Firestore database functions.
+- Authentication context.
+- Owner permission checks.
+- Game CRUD operations.
+- Search and filters.
+- Sorting and rankings.
+- Statistics calculations.
+- Image handling.
+- Data import/export.
+- URL routing.
+
+Do not put all database logic inside UI components.
+
+Keep Firebase configuration in environment variables where appropriate.
+
+Provide an `.env.example` file listing all required environment variables.
+
+Never commit actual private credentials, service-account keys or secrets.
+
+Firebase client configuration should be handled appropriately, with actual security enforced through Firebase Rules.
+
+### Testing and final verification
+
+After implementation:
+
+1. Run the application and fix build errors.
+2. Check TypeScript errors.
+3. Test all CRUD operations.
+4. Test Google Authentication.
+5. Test owner permissions.
+6. Test unauthorised direct Firestore writes.
+7. Test that visitors can browse without signing in.
+8. Test search and every filter.
+9. Test sorting and ranking calculations.
+10. Test statistics calculations.
+11. Test JSON export and import.
+12. Test broken-image fallbacks.
+13. Test mobile responsiveness at 360px.
+14. Test tablet and desktop layouts.
+15. Test loading, empty and error states.
+16. Test keyboard navigation.
+17. Test reduced-motion behaviour.
+18. Test individual shareable game URLs.
+
+Preserve the existing architecture and data when making subsequent changes.
+
+Do not replace working functionality just to implement a visual modification.
+
+Do not silently remove features when fixing bugs.
+
+If a feature requires manual configuration in Firebase or an external API, clearly explain what needs to be configured.
+
+Do not claim that something has been implemented or tested if it has not actually been done.
+
+---
+
+# 15. FINAL DELIVERY AND DEPLOYMENT INSTRUCTIONS
+
+When the application is finished, provide:
+
+### A. Project overview
+Explain the final folder structure and important files.
+
+### B. Firebase setup
+Give me straightforward instructions to:
+- Create a Firebase project.
+- Register the web application.
+- Enable Firestore.
+- Enable Google Authentication.
+- Configure the authorised owner email.
+- Create and deploy Firestore security rules.
+- Configure Storage if image uploads are used.
+- Connect the website to Firebase.
+
+### C. Running locally
+Give me the exact terminal commands to:
+- Install dependencies.
+- Configure environment variables.
+- Start the development server.
+- Build the production application.
+
+### D. GitHub
+Explain how to push the project to a GitHub repository.
+
+### E. Deployment
+Explain how to publish the website using Firebase Hosting and obtain its public URL.
+
+### F. Security confirmation
+Explain how I can test that nobody except my authorised, verified Google account can edit the collection.
+
+### G. Remaining work
+Provide a clear list of:
+- Features that are fully working.
+- Features that require manual configuration.
+- Features that could not be completed.
+- Any external API dependencies.
+
+---
+
+# FINAL DESIGN AND PRODUCT DIRECTION
+
+The most important thing to remember:
+
+**This is my personal gaming collection and review journal.**
+
+The cover artwork should be the visual identity of the website.
+
+The written reviews should feel personal and enjoyable to read.
+
+The website should be something I can keep updating over several years as I play more games.
+
+I should be able to add a new game by signing in, clicking Add Game, entering its information and saving it. The website must automatically display that game using the same established design, typography, spacing, animations and layout as every other entry.
+
+I should never need to modify React components or write code just to add another game after the website is deployed.
+
+Keep the interface clean, cinematic, personal and easy to navigate.
+
+Do not overcomplicate it. Prioritise the visual collection, the review-reading experience, reliable functionality and security.
+
+Build the complete working website, not merely a prototype or screenshot.
