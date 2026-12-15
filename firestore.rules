@@ -38,11 +38,19 @@ service cloud.firestore {
         && userEmail() == 'ronaksingh3024@gmail.com';
     }
 
+    // Parameterized path segment lookup (avoids function calls inside $(...) path interpolation)
+    function isActiveContributorDoc(emailKey) {
+      return exists(/databases/$(database)/documents/contributors/$(emailKey))
+        && get(/databases/$(database)/documents/contributors/$(emailKey)).data.status == 'active';
+    }
+
     // Master Gate: instant synchronous revocation if contributor doc is missing or status != 'active'
     function isApprovedContributor() {
       return isVerifiedUser()
-        && exists(/databases/$(database)/documents/contributors/$(userEmail()))
-        && get(/databases/$(database)/documents/contributors/$(userEmail())).data.status == 'active';
+        && (
+          isActiveContributorDoc(request.auth.token.email.lower())
+          || isActiveContributorDoc(request.auth.token.email)
+        );
     }
 
     function isDocCreator(data) {
@@ -93,11 +101,11 @@ service cloud.firestore {
         && data.id == gameId
         && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
         && (!('createdByUid' in data) || (data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128))
-        && (!('authorDisplayName' in data) || (data.authorDisplayName is string && data.authorDisplayName.size() <= 80 && !data.authorDisplayName.matches('.*@.*')))
+        && (!('authorDisplayName' in data) || data.authorDisplayName == null || (data.authorDisplayName is string && data.authorDisplayName.size() <= 80 && !data.authorDisplayName.matches('.*@.*')))
         && isValidSlug(data.slug)
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
-        && data.coverUrl is string && data.coverUrl.size() <= 1000
-        && (!('bannerUrl' in data) || data.bannerUrl == null || (data.bannerUrl is string && data.bannerUrl.size() <= 1000))
+        && data.coverUrl is string && data.coverUrl.size() <= 2000
+        && (!('bannerUrl' in data) || data.bannerUrl == null || (data.bannerUrl is string && data.bannerUrl.size() <= 2000))
         && data.platform in ['PC', 'PlayStation', 'Xbox', 'Nintendo Switch', 'Mobile', 'Custom']
         && (!('customPlatform' in data) || data.customPlatform == null || (data.customPlatform is string && data.customPlatform.size() <= 60))
         && data.genres is list && data.genres.size() <= 10 && (data.genres.size() == 0 || (data.genres[0] is string && data.genres[0].size() <= 500))
@@ -117,7 +125,7 @@ service cloud.firestore {
         && (!('favoriteMoment' in data) || data.favoriteMoment == null || (data.favoriteMoment is string && data.favoriteMoment.size() <= 2000))
         && (!('personalTags' in data) || data.personalTags == null || (data.personalTags is list && data.personalTags.size() <= 15 && (data.personalTags.size() == 0 || (data.personalTags[0] is string && data.personalTags[0].size() <= 500))))
         && (!('replayValue' in data) || data.replayValue == null || data.replayValue in ['', 'Low', 'Medium', 'High'])
-        && (!('screenshots' in data) || data.screenshots == null || (data.screenshots is list && data.screenshots.size() <= 5 && (data.screenshots.size() == 0 || (data.screenshots[0] is string && data.screenshots[0].size() <= 1000))))
+        && (!('screenshots' in data) || data.screenshots == null || (data.screenshots is list && data.screenshots.size() <= 5 && (data.screenshots.size() == 0 || (data.screenshots[0] is string && data.screenshots[0].size() <= 2000))))
         && (!('categoryRatings' in data) || data.categoryRatings == null || (data.categoryRatings is map && data.categoryRatings.keys().hasOnly(['story', 'gameplay', 'graphics', 'soundtrack', 'worldBuilding'])))
         && (!('spoilers' in data) || data.spoilers == null || (data.spoilers is map && data.spoilers.keys().hasOnly(['wholeReview', 'overallThoughts', 'liked', 'disliked', 'favoriteMoment'])))
         && data.isSample is bool
@@ -208,7 +216,7 @@ service cloud.firestore {
         && data.id == itemId
         && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
-        && data.coverUrl is string && data.coverUrl.size() <= 1000
+        && data.coverUrl is string && data.coverUrl.size() <= 2000
         && (!('developer' in data) || data.developer == null || (data.developer is string && data.developer.size() <= 120))
         && data.genres is list && data.genres.size() <= 10 && (data.genres.size() == 0 || (data.genres[0] is string && data.genres[0].size() <= 500))
         && (!('releaseYear' in data) || data.releaseYear == null || (data.releaseYear is number && data.releaseYear >= 1970 && data.releaseYear <= 2035))

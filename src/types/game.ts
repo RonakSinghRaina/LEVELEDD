@@ -221,7 +221,7 @@ export const BLUEPRINT_LIMITS = {
   titleMaxLength: 160,
   authorDisplayNameMaxLength: 80,
   emailMaxLength: 128,
-  urlMaxLength: 1000,
+  urlMaxLength: 2000,
   customPlatformMaxLength: 60,
   developerMaxLength: 120,
   franchiseMaxLength: 120,

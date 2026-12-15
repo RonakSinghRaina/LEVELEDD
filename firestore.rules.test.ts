@@ -135,7 +135,7 @@ test('owner check enforces verified email and contributor check enforces active 
   assert.match(rules, /userEmail\(\) == 'ronaksingh3024@gmail\.com'/);
   assert.match(
     rules,
-    /get\(\/databases\/\$\(database\)\/documents\/contributors\/\$\(userEmail\(\)\)\)\.data\.status == 'active'/
+    /get\(\/databases\/\$\(database\)\/documents\/contributors\/\$\(emailKey\)\)\.data\.status == 'active'/
   );
 });
 

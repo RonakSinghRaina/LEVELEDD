@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import {
   BookmarkPlus,
   Database,
@@ -21,6 +21,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useIntroReveal } from '../context/IntroRevealContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { EASE_EDITORIAL, SPRING_NAV_INDICATOR } from '../lib/motion';
+import { prefetchRoute } from '../lib/routePrefetch';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
@@ -129,49 +130,55 @@ export function Navbar() {
           </Link>
 
           {/* Primary 6-Section Minimalist Navigation */}
-          <nav
-            aria-label="Primary navigation"
-            onMouseLeave={() => setHoveredNav(null)}
-            className="hidden lg:flex items-center gap-6 text-[11px] font-medium uppercase tracking-[0.18em]"
-          >
-            {NAV_ITEMS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onMouseEnter={() => setHoveredNav(item.to)}
-                className={({ isActive }) =>
-                  `relative py-2 whitespace-nowrap shrink-0 transition-colors duration-200 ${
-                    isActive
-                      ? 'text-[#A6B49A]'
-                      : 'text-[#A7A29E] hover:text-[#F1EEE8]'
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <span className="relative z-10">{item.label}</span>
-                    {!isActive && hoveredNav === item.to && (
-                      <motion.span
-                        layoutId={prefersReducedMotion ? undefined : 'navbar-hover-indicator'}
-                        transition={SPRING_NAV_INDICATOR}
-                        aria-hidden="true"
-                        className="absolute right-0 bottom-0 left-0 h-px bg-[#F1EEE8]/30"
-                      />
-                    )}
-                    {isActive && (
-                      <motion.span
-                        layoutId={prefersReducedMotion ? undefined : 'navbar-active-indicator'}
-                        transition={SPRING_NAV_INDICATOR}
-                        aria-hidden="true"
-                        className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-[#A6B49A]"
-                      />
-                    )}
-                  </>
-                )}
-              </NavLink>
-            ))}
-          </nav>
+          <LayoutGroup id="navbar-primary-links">
+            <nav
+              aria-label="Primary navigation"
+              onMouseLeave={() => setHoveredNav(null)}
+              className="hidden lg:flex items-center gap-6 text-[11px] font-medium uppercase tracking-[0.18em]"
+            >
+              {NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onMouseEnter={() => {
+                    setHoveredNav(item.to);
+                    prefetchRoute(item.to);
+                  }}
+                  onFocus={() => prefetchRoute(item.to)}
+                  className={({ isActive }) =>
+                    `relative py-2 whitespace-nowrap shrink-0 transition-colors duration-200 ${
+                      isActive
+                        ? 'text-[#A6B49A]'
+                        : 'text-[#A7A29E] hover:text-[#F1EEE8]'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span className="relative z-10">{item.label}</span>
+                      {!isActive && hoveredNav === item.to && (
+                        <motion.span
+                          layoutId={prefersReducedMotion ? undefined : 'navbar-hover-indicator'}
+                          transition={SPRING_NAV_INDICATOR}
+                          aria-hidden="true"
+                          className="absolute right-0 bottom-0 left-0 h-px bg-[#F1EEE8]/30"
+                        />
+                      )}
+                      {isActive && (
+                        <motion.span
+                          layoutId={prefersReducedMotion ? undefined : 'navbar-active-indicator'}
+                          transition={SPRING_NAV_INDICATOR}
+                          aria-hidden="true"
+                          className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-[#A6B49A]"
+                        />
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </nav>
+          </LayoutGroup>
 
           {/* Right Action */}
           <div className="hidden lg:flex items-center shrink-0">
@@ -239,6 +246,8 @@ export function Navbar() {
                     key={item.to}
                     to={item.to}
                     end={item.end}
+                    onTouchStart={() => prefetchRoute(item.to)}
+                    onFocus={() => prefetchRoute(item.to)}
                     onClick={() => setMobileMenuOpen(false)}
                     className={({ isActive }) =>
                       `flex min-h-[44px] items-center border px-3.5 text-xs font-medium uppercase tracking-[0.16em] transition-colors ${

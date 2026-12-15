@@ -292,10 +292,22 @@ export function GameEditorModal() {
       closeEditor();
       navigate(`/games/${saved.slug}`);
     } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : 'Failed to save game to Firestore.',
-        'error'
-      );
+      let toastMessage = 'Failed to save game to Firestore.';
+      if (err instanceof Error) {
+        try {
+          const parsed = JSON.parse(err.message) as { error?: string };
+          const rawErr = parsed?.error || err.message;
+          if (rawErr.toLowerCase().includes('insufficient permissions')) {
+            toastMessage =
+              'Missing or insufficient permissions. Ensure your Google account is an Active contributor and try signing out and back in.';
+          } else {
+            toastMessage = rawErr;
+          }
+        } catch {
+          toastMessage = err.message;
+        }
+      }
+      showToast(toastMessage, 'error');
     } finally {
       setSubmitting(false);
     }

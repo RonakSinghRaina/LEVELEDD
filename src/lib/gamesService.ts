@@ -323,6 +323,31 @@ export function subscribeFeaturedSetting(
   );
 }
 
+async function commitWithTokenRetry<T>(operation: () => Promise<T>): Promise<T> {
+  if (auth.currentUser) {
+    await auth.currentUser.getIdToken();
+  }
+  try {
+    return await operation();
+  } catch (error) {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String((error as { code: string }).code)
+        : '';
+    const msg = error instanceof Error ? error.message : String(error);
+    const isPermissionDenied =
+      code === 'permission-denied' ||
+      msg.toLowerCase().includes('insufficient permissions') ||
+      msg.includes('PERMISSION_DENIED');
+
+    if (isPermissionDenied && auth.currentUser) {
+      await auth.currentUser.getIdToken(true);
+      return await operation();
+    }
+    throw error;
+  }
+}
+
 export async function createGameDoc(
   id: string,
   slug: string,
@@ -332,10 +357,7 @@ export async function createGameDoc(
   const path = `${GAMES_COLLECTION}/${id}`;
   const payload = buildFirestorePayload(id, slug, values, true, options);
   try {
-    if (auth.currentUser) {
-      await auth.currentUser.getIdToken();
-    }
-    await setDoc(doc(db, GAMES_COLLECTION, id), payload);
+    await commitWithTokenRetry(() => setDoc(doc(db, GAMES_COLLECTION, id), payload));
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -378,11 +400,12 @@ export async function updateGameDocWithRevision(
   };
 
   try {
-    await auth.currentUser?.getIdToken();
-    const batch = writeBatch(db);
-    batch.update(doc(db, GAMES_COLLECTION, existingGame.id), updatePayload);
-    batch.set(doc(db, REVISIONS_COLLECTION, revisionId), revisionPayload);
-    await batch.commit();
+    await commitWithTokenRetry(async () => {
+      const batch = writeBatch(db);
+      batch.update(doc(db, GAMES_COLLECTION, existingGame.id), updatePayload);
+      batch.set(doc(db, REVISIONS_COLLECTION, revisionId), revisionPayload);
+      await batch.commit();
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -419,11 +442,12 @@ export async function deleteGameDocWithRevision(
   };
 
   try {
-    await auth.currentUser?.getIdToken();
-    const batch = writeBatch(db);
-    batch.set(doc(db, REVISIONS_COLLECTION, revisionId), revisionPayload);
-    batch.delete(doc(db, GAMES_COLLECTION, existingGame.id));
-    await batch.commit();
+    await commitWithTokenRetry(async () => {
+      const batch = writeBatch(db);
+      batch.set(doc(db, REVISIONS_COLLECTION, revisionId), revisionPayload);
+      batch.delete(doc(db, GAMES_COLLECTION, existingGame.id));
+      await batch.commit();
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }

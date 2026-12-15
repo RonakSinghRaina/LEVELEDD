@@ -39,17 +39,16 @@ import {
 import { CoverArtwork } from '../components/CoverArtwork';
 import { GameCard } from '../components/GameCard';
 import { ScrollProgressBar } from '../components/ScrollProgressBar';
+import { ScrollReveal } from '../components/ScrollReveal';
 import { HeroSpotlight } from '../components/home/HeroSpotlight';
 import { EditorialHighlights } from '../components/home/EditorialHighlights';
 import { HorizontalGameShelf } from '../components/home/HorizontalGameShelf';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import {
-  computeStaggerDelay,
   EASE_EDITORIAL,
-  getCoverLayoutId,
+  EASE_SMOOTH,
   SPRING_NAV_INDICATOR,
-  SPRING_SHARED_COVER,
 } from '../lib/motion';
 
 const VIEW_MODE_KEY = 'ronak_gamelog_home_view';
@@ -258,58 +257,61 @@ export function HomePage() {
           aria-label="Game collection"
           className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8"
         >
-          <div className="flex flex-col gap-5 border-b border-[#373936] pb-6 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-2">
-              <p className="editorial-kicker text-[#A6B49A]">04 · Complete Catalogue</p>
-              <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#F1EEE8]">
-                Full Archive
-              </h2>
-              <p className="text-sm text-[#A7A29E] tabular-nums">
-                {loading
-                  ? 'Loading archive...'
-                  : `${filteredGames.length} of ${games.length} ${games.length === 1 ? 'title' : 'titles'} shown`}
-              </p>
-            </div>
+          <ScrollReveal y={18} duration={0.54}>
+            <div className="flex flex-col gap-5 border-b border-[#373936] pb-6 sm:flex-row sm:items-end sm:justify-between">
+              <div className="space-y-2">
+                <p className="editorial-kicker text-[#A6B49A]">04 · Complete Catalogue</p>
+                <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#F1EEE8]">
+                  Full Archive
+                </h2>
+                <p className="text-sm text-[#A7A29E] tabular-nums">
+                  {loading
+                    ? 'Loading archive...'
+                    : `${filteredGames.length} of ${games.length} ${games.length === 1 ? 'title' : 'titles'} shown`}
+                </p>
+              </div>
 
-            <div
-              role="group"
-              aria-label="Collection view mode"
-              className="inline-flex self-start border border-[#373936] bg-[#222222] p-0.5"
-            >
-              {(
-                [
-                  { id: 'grid', label: 'Cover Grid', Icon: LayoutGrid },
-                  { id: 'list', label: 'Ranked List', Icon: ListOrdered },
-                ] as const
-              ).map(({ id, label, Icon }) => {
-                const active = viewMode === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setViewMode(id)}
-                    aria-pressed={active}
-                    className={`btn-tactile relative inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors whitespace-nowrap cursor-pointer ${
-                      active ? 'text-[#171717]' : 'text-[#A7A29E] hover:text-[#F1EEE8]'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId={prefersReducedMotion ? undefined : 'home-view-mode-bg'}
-                        transition={SPRING_NAV_INDICATOR}
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-[#D9DCD0]"
-                      />
-                    )}
-                    <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="relative z-10">{label}</span>
-                  </button>
-                );
-              })}
+              <div
+                role="group"
+                aria-label="Collection view mode"
+                className="inline-flex self-start border border-[#373936] bg-[#222222] p-0.5"
+              >
+                {(
+                  [
+                    { id: 'grid', label: 'Cover Grid', Icon: LayoutGrid },
+                    { id: 'list', label: 'Ranked List', Icon: ListOrdered },
+                  ] as const
+                ).map(({ id, label, Icon }) => {
+                  const active = viewMode === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setViewMode(id)}
+                      aria-pressed={active}
+                      className={`btn-tactile relative inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors whitespace-nowrap cursor-pointer ${
+                        active ? 'text-[#171717]' : 'text-[#A7A29E] hover:text-[#F1EEE8]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId={prefersReducedMotion ? undefined : 'home-view-mode-bg'}
+                          transition={SPRING_NAV_INDICATOR}
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-[#D9DCD0]"
+                        />
+                      )}
+                      <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="relative z-10">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="border border-[#373936] bg-[#222222] p-4 sm:p-5 space-y-4">
+          <ScrollReveal y={16} delay={0.06} duration={0.52}>
+            <div className="border border-[#373936] bg-[#222222] p-4 sm:p-5 space-y-4">
             {!loading && games.length > 0 && (
               <div
                 role="group"
@@ -506,6 +508,7 @@ export function HomePage() {
               )}
             </AnimatePresence>
           </div>
+          </ScrollReveal>
 
           {loading ? (
             <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
@@ -558,99 +561,90 @@ export function HomePage() {
             </div>
           ) : viewMode === 'grid' ? (
             <div className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-              <AnimatePresence mode="popLayout">
-                {filteredGames.map((game, index) => (
-                  <GameCard key={game.id} game={game} index={index} />
-                ))}
-              </AnimatePresence>
+              {filteredGames.map((game, index) => (
+                <GameCard key={game.id} game={game} index={index} />
+              ))}
             </div>
           ) : (
             <div className="divide-y divide-[#373936] border border-[#373936] bg-[#222222]">
-              <AnimatePresence mode="popLayout">
-                {filteredGames.map((game, index) => (
-                  <motion.div
-                    key={game.id}
-                    layout={!prefersReducedMotion ? 'position' : false}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{
-                      duration: 0.24,
-                      delay: computeStaggerDelay(index, 0.03, 0.2),
-                      ease: EASE_EDITORIAL,
-                    }}
+              {filteredGames.map((game, index) => (
+                <motion.div
+                  key={game.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1, margin: '0px 0px -20px 0px' }}
+                  transition={{
+                    duration: 0.45,
+                    delay: (index % 6) * 0.035,
+                    ease: EASE_SMOOTH,
+                  }}
+                >
+                  <Link
+                    to={`/games/${game.slug}`}
+                    state={{ coverSource: 'card', from: '/' }}
+                    className="group flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6 hover:bg-[#1C1D1B] transition-colors"
                   >
-                    <Link
-                      to={`/games/${game.slug}`}
-                      state={{ coverSource: 'card', from: '/' }}
-                      className="group flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6 hover:bg-[#1C1D1B] transition-colors"
+                    <span
+                      className={`w-7 shrink-0 font-mono text-xs tabular-nums transition-colors ${
+                        index === 0
+                          ? 'text-[#BDA36C] font-semibold'
+                          : 'text-[#7E7B76] group-hover:text-[#A6B49A]'
+                      }`}
                     >
-                      <span
-                        className={`w-7 shrink-0 font-mono text-xs tabular-nums transition-colors ${
-                          index === 0
-                            ? 'text-[#BDA36C] font-semibold'
-                            : 'text-[#7E7B76] group-hover:text-[#A6B49A]'
-                        }`}
-                      >
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
 
-                      <motion.div
-                        layoutId={getCoverLayoutId(game.id, 'card', !prefersReducedMotion)}
-                        transition={SPRING_SHARED_COVER}
-                        className="aspect-[3/4] w-12 sm:w-14 shrink-0 overflow-hidden bg-[#171717]"
-                      >
-                        <CoverArtwork
-                          src={game.coverUrl}
-                          alt={`${game.title} cover artwork`}
-                          title={game.title}
-                          aspect="portrait"
-                          className="h-full w-full group-hover:[&_img]:scale-[1.04]"
-                        />
-                      </motion.div>
+                    <div className="aspect-[3/4] w-12 sm:w-14 shrink-0 overflow-hidden bg-[#171717]">
+                      <CoverArtwork
+                        src={game.coverUrl}
+                        alt={`${game.title} cover artwork`}
+                        title={game.title}
+                        aspect="portrait"
+                        className="h-full w-full group-hover:[&_img]:scale-[1.04]"
+                      />
+                    </div>
 
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-display text-base sm:text-lg font-bold text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors truncate">
-                            {game.title}
-                          </h3>
-                          {game.isFavorite && (
-                            <Star
-                              className="h-3.5 w-3.5 shrink-0 fill-[#BDA36C] text-[#BDA36C]"
-                              aria-label="Favourite"
-                            />
-                          )}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#A7A29E]">
-                          <span>{game.status}</span>
-                          <span aria-hidden="true" className="text-[#373936]">
-                            /
-                          </span>
-                          <span>{getDisplayPlatform(game)}</span>
-                          <span aria-hidden="true" className="text-[#373936]">
-                            /
-                          </span>
-                          <span className="text-[#D9DCD0]/80">By {getGameAuthorLabel(game)}</span>
-                          {game.dateFinished && (
-                            <>
-                              <span aria-hidden="true" className="text-[#373936] hidden sm:inline">
-                                /
-                              </span>
-                              <span className="hidden sm:inline">
-                                Finished {formatDateReadable(game.dateFinished)}
-                              </span>
-                            </>
-                          )}
-                        </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-display text-base sm:text-lg font-bold text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors truncate">
+                          {game.title}
+                        </h3>
+                        {game.isFavorite && (
+                          <Star
+                            className="h-3.5 w-3.5 shrink-0 fill-[#BDA36C] text-[#BDA36C]"
+                            aria-label="Favourite"
+                          />
+                        )}
                       </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#A7A29E]">
+                        <span>{game.status}</span>
+                        <span aria-hidden="true" className="text-[#373936]">
+                          /
+                        </span>
+                        <span>{getDisplayPlatform(game)}</span>
+                        <span aria-hidden="true" className="text-[#373936]">
+                          /
+                        </span>
+                        <span className="text-[#D9DCD0]/80">By {getGameAuthorLabel(game)}</span>
+                        {game.dateFinished && (
+                          <>
+                            <span aria-hidden="true" className="text-[#373936] hidden sm:inline">
+                              /
+                            </span>
+                            <span className="hidden sm:inline">
+                              Finished {formatDateReadable(game.dateFinished)}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
 
-                      <span className="font-mono text-sm font-semibold tabular-nums text-[#A6B49A]">
-                        {game.rating !== null ? formatRating(game.rating) : '—'}
-                      </span>
-                    </Link>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+                    <span className="font-mono text-sm font-semibold tabular-nums text-[#A6B49A]">
+                      {game.rating !== null ? formatRating(game.rating) : '—'}
+                    </span>
+                  </Link>
+                </motion.div>
+              ))}
             </div>
           )}
         </section>

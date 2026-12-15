@@ -8,10 +8,8 @@ import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import {
   EASE_EDITORIAL,
+  EASE_SMOOTH,
   SPRING_NAV_INDICATOR,
-  SPRING_SHARED_COVER,
-  computeStaggerDelay,
-  getCoverLayoutId,
 } from '../lib/motion';
 import {
   filterAndSortGames,
@@ -23,6 +21,7 @@ import { getAuthorFilterOptions, getGameAuthorLabel } from '../utils/contributor
 import { CoverArtwork } from '../components/CoverArtwork';
 import { RatingRing } from '../components/RatingRing';
 import { SpoilerGuard } from '../components/SpoilerGuard';
+import { RevealOnMount } from '../components/ScrollReveal';
 
 export function JournalPage() {
   const { games, loading, dbError } = useGames();
@@ -72,29 +71,38 @@ export function JournalPage() {
       <header className="space-y-8 border-b border-[#373936] pb-10">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-[#BDA36C]/70" aria-hidden="true" />
-              <p className="editorial-kicker text-[#A6B49A]">Editorial Diary</p>
-            </div>
-            <h1
-              className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
-              style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
-            >
-              The Review Journal
-            </h1>
-            <p className="text-sm sm:text-base text-[#A7A29E] max-w-xl leading-relaxed">
-              Long-form reflections, highlights, frustrations, and moments that lingered long after the credits.
-            </p>
+            <RevealOnMount delay={0.03} y={10} duration={0.44}>
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-[#BDA36C]/70" aria-hidden="true" />
+                <p className="editorial-kicker text-[#A6B49A]">Editorial Diary</p>
+              </div>
+            </RevealOnMount>
+            <RevealOnMount delay={0.09} y={16} duration={0.52}>
+              <h1
+                className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
+                style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
+              >
+                The Review Journal
+              </h1>
+            </RevealOnMount>
+            <RevealOnMount delay={0.14} y={12} duration={0.5}>
+              <p className="text-sm sm:text-base text-[#A7A29E] max-w-xl leading-relaxed">
+                Long-form reflections, highlights, frustrations, and moments that lingered long after the credits.
+              </p>
+            </RevealOnMount>
           </div>
           {!loading && (
-            <p className="font-mono text-xs uppercase tracking-[0.14em] tabular-nums text-[#A7A29E] shrink-0">
-              {String(entries.length).padStart(2, '0')}{' '}
-              {entries.length === 1 ? 'Entry' : 'Entries'}
-            </p>
+            <RevealOnMount delay={0.16} y={10} duration={0.46}>
+              <p className="font-mono text-xs uppercase tracking-[0.14em] tabular-nums text-[#A7A29E] shrink-0">
+                {String(entries.length).padStart(2, '0')}{' '}
+                {entries.length === 1 ? 'Entry' : 'Entries'}
+              </p>
+            </RevealOnMount>
           )}
         </div>
 
         {/* Minimal Filter Row */}
+        <RevealOnMount delay={0.2} y={14} duration={0.5}>
         <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:flex-wrap">
           <div className="relative flex-1 min-w-[220px] max-w-sm">
             <Search
@@ -185,6 +193,7 @@ export function JournalPage() {
             )}
           </AnimatePresence>
         </div>
+        </RevealOnMount>
       </header>
 
       {dbError ? (
@@ -218,42 +227,39 @@ export function JournalPage() {
         </motion.div>
       ) : (
         <div className="space-y-14">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {entries.map((game, index) => {
-              const isLeadSpread = index === 0;
-              const isReversedSpread = !isLeadSpread && index % 2 === 1;
-              const platformLabel = getDisplayPlatform(game);
-              const ratingTier = getRatingTier(game.rating);
-              const readingMins = estimateReadingMinutes(game);
-              const excerpt =
-                game.overallThoughts.length > 240
-                  ? `${game.overallThoughts.slice(0, 240).trimEnd()}...`
-                  : game.overallThoughts;
-              const expanded = isEntryExpanded(game.id, index);
-              const hasExpandableBody = Boolean(
-                game.overallThoughts ||
-                  game.liked.length > 0 ||
-                  game.disliked.length > 0 ||
-                  game.favoriteMoment ||
-                  game.personalTags.length > 0
-              );
+          {entries.map((game, index) => {
+            const isLeadSpread = index === 0;
+            const isReversedSpread = !isLeadSpread && index % 2 === 1;
+            const platformLabel = getDisplayPlatform(game);
+            const ratingTier = getRatingTier(game.rating);
+            const readingMins = estimateReadingMinutes(game);
+            const excerpt =
+              game.overallThoughts.length > 240
+                ? `${game.overallThoughts.slice(0, 240).trimEnd()}...`
+                : game.overallThoughts;
+            const expanded = isEntryExpanded(game.id, index);
+            const hasExpandableBody = Boolean(
+              game.overallThoughts ||
+                game.liked.length > 0 ||
+                game.disliked.length > 0 ||
+                game.favoriteMoment ||
+                game.personalTags.length > 0
+            );
 
-              return (
-                <motion.article
-                  key={game.id}
-                  layout={prefersReducedMotion ? false : 'position'}
-                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                  viewport={{ once: true, amount: 0.06 }}
-                  transition={{
-                    duration: prefersReducedMotion ? 0.14 : 0.4,
-                    delay: prefersReducedMotion ? 0 : computeStaggerDelay(index, 0.05, 0.2),
-                    ease: EASE_EDITORIAL,
-                    layout: { duration: 0.28, ease: EASE_EDITORIAL },
-                  }}
-                  className="editorial-panel"
-                >
+            return (
+              <motion.article
+                key={game.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                animate={isLeadSpread ? { opacity: 1, y: 0 } : undefined}
+                whileInView={isLeadSpread ? undefined : { opacity: 1, y: 0 }}
+                viewport={isLeadSpread ? undefined : { once: true, amount: 0.08, margin: '0px 0px -36px 0px' }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.58,
+                  delay: prefersReducedMotion ? 0 : isLeadSpread ? 0.25 : 0.04,
+                  ease: EASE_SMOOTH,
+                }}
+                className="editorial-panel"
+              >
                   {isLeadSpread && (game.bannerUrl || game.coverUrl) && (
                     <div className="relative h-40 sm:h-52 w-full overflow-hidden border-b border-[#373936] bg-[#171717]">
                       <img
@@ -309,11 +315,7 @@ export function JournalPage() {
                           isReversedSpread ? 'sm:order-2' : ''
                         }`}
                       >
-                        <motion.div
-                          layoutId={getCoverLayoutId(game.id, 'card', !prefersReducedMotion)}
-                          transition={SPRING_SHARED_COVER}
-                          className="overflow-hidden border border-[#373936] bg-[#171717] transition-colors duration-300 group-hover:border-[#A6B49A]"
-                        >
+                        <div className="overflow-hidden border border-[#373936] bg-[#171717] transition-colors duration-300 group-hover:border-[#A6B49A]">
                           <CoverArtwork
                             src={game.coverUrl}
                             alt={`${game.title} cover artwork`}
@@ -322,7 +324,7 @@ export function JournalPage() {
                             aspect="portrait"
                             className="group-hover:[&_img]:scale-[1.03]"
                           />
-                        </motion.div>
+                        </div>
                       </Link>
 
                       <div
@@ -581,10 +583,9 @@ export function JournalPage() {
                       )}
                     </AnimatePresence>
                   </div>
-                </motion.article>
-              );
-            })}
-          </AnimatePresence>
+              </motion.article>
+            );
+          })}
         </div>
       )}
     </div>

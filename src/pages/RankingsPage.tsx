@@ -6,9 +6,7 @@ import { useGames } from '../context/GamesContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import {
   EASE_EDITORIAL,
-  SPRING_SHARED_COVER,
-  computeStaggerDelay,
-  getCoverLayoutId,
+  EASE_SMOOTH,
 } from '../lib/motion';
 import {
   computeRankings,
@@ -23,6 +21,7 @@ import {
 } from '../utils/contributorHelpers';
 import { CoverArtwork } from '../components/CoverArtwork';
 import { RatingRing } from '../components/RatingRing';
+import { RevealOnMount, ScrollReveal } from '../components/ScrollReveal';
 
 export function RankingsPage() {
   const { games, loading, dbError } = useGames();
@@ -54,50 +53,58 @@ export function RankingsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 lg:px-8 space-y-14">
       <header className="space-y-4 border-b border-[#373936] pb-10">
-        <div className="flex items-center gap-3">
-          <span className="h-px w-8 bg-[#BDA36C]/70" aria-hidden="true" />
-          <p className="editorial-kicker text-[#A6B49A]">Curated Order</p>
-        </div>
+        <RevealOnMount delay={0.03} y={10} duration={0.44}>
+          <div className="flex items-center gap-3">
+            <span className="h-px w-8 bg-[#BDA36C]/70" aria-hidden="true" />
+            <p className="editorial-kicker text-[#A6B49A]">Curated Order</p>
+          </div>
+        </RevealOnMount>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2.5">
-            <h1
-              className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
-              style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
-            >
-              Personal Rankings
-            </h1>
-            <p className="text-sm sm:text-base text-[#A7A29E] max-w-xl leading-relaxed">
-              Every rated title ordered by personal score. Identical ratings share the exact same rank; unrated and wishlist titles remain excluded.
-            </p>
+            <RevealOnMount delay={0.09} y={16} duration={0.52}>
+              <h1
+                className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
+                style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
+              >
+                Personal Rankings
+              </h1>
+            </RevealOnMount>
+            <RevealOnMount delay={0.14} y={12} duration={0.5}>
+              <p className="text-sm sm:text-base text-[#A7A29E] max-w-xl leading-relaxed">
+                Every rated title ordered by personal score. Identical ratings share the exact same rank; unrated and wishlist titles remain excluded.
+              </p>
+            </RevealOnMount>
           </div>
           {!loading && (
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <select
-                aria-label="Filter rankings by contributor"
-                value={authorFilter}
-                onChange={(e) => setAuthorFilter(e.target.value)}
-                className={`min-h-[38px] border bg-[#222222] px-3 font-mono text-[11px] uppercase tracking-[0.12em] focus:border-[#A6B49A] focus:outline-none cursor-pointer ${
-                  authorFilter !== 'All'
-                    ? 'border-[#A6B49A] text-[#A6B49A]'
-                    : 'border-[#373936] text-[#F1EEE8]'
-                }`}
-              >
-                <option value="All">All Contributors</option>
-                {authorOptions.map((author) => (
-                  <option
-                    key={author.value}
-                    value={author.value}
-                    className="bg-[#171717] text-[#F1EEE8]"
-                  >
-                    By {author.label} ({author.count})
-                  </option>
-                ))}
-              </select>
-              <p className="font-mono text-xs uppercase tracking-[0.14em] tabular-nums text-[#A7A29E]">
-                {String(rankedGames.length).padStart(2, '0')} Rated
-                {unratedCount > 0 ? ` · ${unratedCount} unrated excluded` : ''}
-              </p>
-            </div>
+            <RevealOnMount delay={0.18} y={10} duration={0.48}>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <select
+                  aria-label="Filter rankings by contributor"
+                  value={authorFilter}
+                  onChange={(e) => setAuthorFilter(e.target.value)}
+                  className={`min-h-[38px] border bg-[#222222] px-3 font-mono text-[11px] uppercase tracking-[0.12em] focus:border-[#A6B49A] focus:outline-none cursor-pointer ${
+                    authorFilter !== 'All'
+                      ? 'border-[#A6B49A] text-[#A6B49A]'
+                      : 'border-[#373936] text-[#F1EEE8]'
+                  }`}
+                >
+                  <option value="All">All Contributors</option>
+                  {authorOptions.map((author) => (
+                    <option
+                      key={author.value}
+                      value={author.value}
+                      className="bg-[#171717] text-[#F1EEE8]"
+                    >
+                      By {author.label} ({author.count})
+                    </option>
+                  ))}
+                </select>
+                <p className="font-mono text-xs uppercase tracking-[0.14em] tabular-nums text-[#A7A29E]">
+                  {String(rankedGames.length).padStart(2, '0')} Rated
+                  {unratedCount > 0 ? ` · ${unratedCount} unrated excluded` : ''}
+                </p>
+              </div>
+            </RevealOnMount>
           )}
         </div>
       </header>
@@ -138,9 +145,9 @@ export function RankingsPage() {
               </div>
 
               <motion.div
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.58, delay: 0.22, ease: EASE_SMOOTH }}
                 className="group relative overflow-hidden border border-[#373936] bg-[#222222]"
               >
                 {/* Oversized ghost rank numeral */}
@@ -160,15 +167,7 @@ export function RankingsPage() {
                       state={{ coverSource: 'spotlight', from: '/rankings' }}
                       className="w-44 sm:w-56 lg:w-full max-w-[240px] block outline-none"
                     >
-                      <motion.div
-                        layoutId={getCoverLayoutId(
-                          topOne.game.id,
-                          'spotlight',
-                          !prefersReducedMotion
-                        )}
-                        transition={SPRING_SHARED_COVER}
-                        className="aspect-[3/4] overflow-hidden border border-[#373936] transition-colors group-hover:border-[#A6B49A]"
-                      >
+                      <div className="aspect-[3/4] overflow-hidden border border-[#373936] transition-colors group-hover:border-[#A6B49A]">
                         <CoverArtwork
                           src={topOne.game.coverUrl}
                           alt={`${topOne.game.title} cover artwork`}
@@ -177,7 +176,7 @@ export function RankingsPage() {
                           className="h-full w-full group-hover:[&_img]:scale-[1.03]"
                           priority
                         />
-                      </motion.div>
+                      </div>
                     </Link>
                   </div>
 
@@ -288,12 +287,13 @@ export function RankingsPage() {
                 {podiumSecondThird.map(({ game, rank, isTied }, idx) => (
                   <motion.div
                     key={game.id}
-                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.12, margin: '0px 0px -30px 0px' }}
                     transition={{
-                      duration: prefersReducedMotion ? 0.14 : 0.38,
-                      delay: prefersReducedMotion ? 0 : 0.08 + idx * 0.07,
-                      ease: EASE_EDITORIAL,
+                      duration: prefersReducedMotion ? 0 : 0.56,
+                      delay: prefersReducedMotion ? 0 : idx * 0.1,
+                      ease: EASE_SMOOTH,
                     }}
                   >
                     <Link
@@ -302,11 +302,7 @@ export function RankingsPage() {
                       className="group editorial-panel block h-full p-5 sm:p-6 transition-colors hover:border-[#A6B49A]"
                     >
                       <div className="flex items-start gap-5">
-                        <motion.div
-                          layoutId={getCoverLayoutId(game.id, 'card', !prefersReducedMotion)}
-                          transition={SPRING_SHARED_COVER}
-                          className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#A6B49A] transition-colors"
-                        >
+                        <div className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#A6B49A] transition-colors">
                           <CoverArtwork
                             src={game.coverUrl}
                             alt={`${game.title} cover artwork`}
@@ -314,7 +310,7 @@ export function RankingsPage() {
                             aspect="portrait"
                             className="h-full w-full group-hover:[&_img]:scale-[1.03]"
                           />
-                        </motion.div>
+                        </div>
 
                         <div className="min-w-0 flex-1 space-y-3">
                           <div className="flex items-start justify-between gap-2">
@@ -358,29 +354,30 @@ export function RankingsPage() {
           {/* Ranks 04–10 */}
           {ranksFourToTen.length > 0 && (
             <section aria-label="Top 10 remaining titles" className="space-y-5">
-              <div className="flex items-baseline justify-between border-b border-[#373936] pb-4">
-                <h2 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
-                  Top 10 Standouts
-                </h2>
-                <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#A7A29E] tabular-nums">
-                  {ranksFourToTen.length === 1
-                    ? 'Rank 04'
-                    : `Ranks 04 — ${String(Math.min(10, rankedGames.length)).padStart(2, '0')}`}
-                </span>
-              </div>
+              <ScrollReveal y={16} duration={0.5}>
+                <div className="flex items-baseline justify-between border-b border-[#373936] pb-4">
+                  <h2 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                    Top 10 Standouts
+                  </h2>
+                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#A7A29E] tabular-nums">
+                    {ranksFourToTen.length === 1
+                      ? 'Rank 04'
+                      : `Ranks 04 — ${String(Math.min(10, rankedGames.length)).padStart(2, '0')}`}
+                  </span>
+                </div>
+              </ScrollReveal>
 
               <ol className="divide-y divide-[#373936] border border-[#373936] bg-[#222222]">
                 {ranksFourToTen.map(({ game, rank, isTied }, index) => (
                   <motion.li
                     key={game.id}
-                    layout={prefersReducedMotion ? false : 'position'}
-                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
+                    viewport={{ once: true, amount: 0.12, margin: '0px 0px -24px 0px' }}
                     transition={{
-                      duration: prefersReducedMotion ? 0.14 : 0.32,
-                      delay: prefersReducedMotion ? 0 : computeStaggerDelay(index, 0.04, 0.24),
-                      ease: EASE_EDITORIAL,
+                      duration: prefersReducedMotion ? 0 : 0.48,
+                      delay: prefersReducedMotion ? 0 : (index % 4) * 0.05,
+                      ease: EASE_SMOOTH,
                     }}
                   >
                     <Link
@@ -399,11 +396,7 @@ export function RankingsPage() {
                         )}
                       </div>
 
-                      <motion.div
-                        layoutId={getCoverLayoutId(game.id, 'card', !prefersReducedMotion)}
-                        transition={SPRING_SHARED_COVER}
-                        className="w-12 sm:w-14 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#A6B49A] transition-colors"
-                      >
+                      <div className="w-12 sm:w-14 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#A6B49A] transition-colors">
                         <CoverArtwork
                           src={game.coverUrl}
                           alt={`${game.title} cover artwork`}
@@ -411,7 +404,7 @@ export function RankingsPage() {
                           aspect="portrait"
                           className="group-hover:[&_img]:scale-[1.03]"
                         />
-                      </motion.div>
+                      </div>
 
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center gap-2">
@@ -500,11 +493,7 @@ export function RankingsPage() {
                               <span className="block text-[10px] text-[#7E7B76]">Tied</span>
                             )}
                           </div>
-                          <motion.div
-                            layoutId={getCoverLayoutId(game.id, 'card', !prefersReducedMotion)}
-                            transition={SPRING_SHARED_COVER}
-                            className="w-11 shrink-0 overflow-hidden border border-[#373936]"
-                          >
+                          <div className="w-11 shrink-0 overflow-hidden border border-[#373936]">
                             <CoverArtwork
                               src={game.coverUrl}
                               alt={`${game.title} cover artwork`}
@@ -512,7 +501,7 @@ export function RankingsPage() {
                               aspect="portrait"
                               className="group-hover:[&_img]:scale-[1.03]"
                             />
-                          </motion.div>
+                          </div>
                           <div className="min-w-0 flex-1">
                             <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors truncate">
                               {game.title}

@@ -47,8 +47,13 @@ export const SPRING_SCROLL_BAR: Transition = {
 };
 
 export const PAGE_TRANSITION: Transition = {
-  duration: 0.23,
+  duration: 0.24,
   ease: EASE_SMOOTH,
+};
+
+export const PAGE_EXIT_TRANSITION: Transition = {
+  duration: 0.14,
+  ease: [0.4, 0, 1, 1],
 };
 
 export const INTRO_SESSION_KEY = 'leveled_intro_seen_v1';
@@ -79,22 +84,11 @@ export function shouldShowIntro(
 }
 
 export function getCoverLayoutId(
-  gameId: string,
-  source: CoverSource = 'card',
-  enabled = true
+  _gameId: string,
+  _source: CoverSource = 'card',
+  _enabled = true
 ): string | undefined {
-  if (!enabled || !gameId) return undefined;
-  switch (source) {
-    case 'featured':
-      return `featured-cover-${gameId}`;
-    case 'shelf':
-      return `shelf-cover-${gameId}`;
-    case 'recent':
-      return `recent-cover-${gameId}`;
-    case 'spotlight':
-      return `spotlight-cover-${gameId}`;
-    case 'card':
-    default:
-      return `game-cover-${gameId}`;
-  }
+  // Cross-route shared-element FLIP across dozens of covers causes layout thrash on tab switches.
+  // Keeping route transitions purely GPU-composited ensures silky, consistent 60fps navigation.
+  return undefined;
 }

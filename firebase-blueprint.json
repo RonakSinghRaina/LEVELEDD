@@ -44,12 +44,12 @@
         },
         "coverUrl": {
           "type": "string",
-          "maxLength": 1000,
+          "maxLength": 2000,
           "description": "Portrait cover image URL (3:4 recommended)."
         },
         "bannerUrl": {
           "type": "string",
-          "maxLength": 1000,
+          "maxLength": 2000,
           "description": "Optional wide banner artwork URL (16:9 recommended)."
         },
         "platform": {
@@ -341,7 +341,7 @@
         },
         "coverUrl": {
           "type": "string",
-          "maxLength": 1000,
+          "maxLength": 2000,
           "description": "Optional portrait cover artwork URL."
         },
         "developer": {

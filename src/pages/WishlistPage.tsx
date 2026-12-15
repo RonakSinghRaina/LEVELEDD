@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowRight,
@@ -24,13 +24,14 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { CoverArtwork } from '../components/CoverArtwork';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ScrollProgressBar } from '../components/ScrollProgressBar';
+import { RevealOnMount } from '../components/ScrollReveal';
 import {
   filterWishlistItems,
   getDisplayWishlistPlatform,
   type WishlistSortMode,
 } from '../utils/wishlistHelpers';
 import { formatDateReadable } from '../utils/gameCalculations';
-import { EASE_EDITORIAL, SPRING_NAV_INDICATOR } from '../lib/motion';
+import { EASE_SMOOTH, SPRING_NAV_INDICATOR } from '../lib/motion';
 
 const WISHLIST_VIEW_KEY = 'leveled_wishlist_view';
 
@@ -120,55 +121,65 @@ export function WishlistPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-4">
-              <p className="editorial-kicker text-[#A6B49A]">Separate Watchlist</p>
-              <div className="flex items-center">
-                <span
-                  aria-hidden="true"
-                  className="mr-4 hidden h-px w-10 bg-[#BDA36C]/70 sm:inline-block"
-                />
-                <h1 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-[#F1EEE8]">
-                  Want to Play
-                </h1>
-              </div>
-              <p className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#A7A29E]">
-                Upcoming releases and planned titles waiting in the wings. Kept strictly separate
-                from played games—entries here never affect ratings, hours played, or rankings.
-              </p>
+              <RevealOnMount delay={0.03} y={10} duration={0.44}>
+                <p className="editorial-kicker text-[#A6B49A]">Separate Watchlist</p>
+              </RevealOnMount>
+              <RevealOnMount delay={0.09} y={16} duration={0.52}>
+                <div className="flex items-center">
+                  <span
+                    aria-hidden="true"
+                    className="mr-4 hidden h-px w-10 bg-[#BDA36C]/70 sm:inline-block"
+                  />
+                  <h1 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-[#F1EEE8]">
+                    Want to Play
+                  </h1>
+                </div>
+              </RevealOnMount>
+              <RevealOnMount delay={0.14} y={12} duration={0.5}>
+                <p className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#A7A29E]">
+                  Upcoming releases and planned titles waiting in the wings. Kept strictly separate
+                  from played games—entries here never affect ratings, hours played, or rankings.
+                </p>
+              </RevealOnMount>
             </div>
 
             {isOwner && (
-              <button
-                type="button"
-                onClick={openAddWishlist}
-                className="btn-tactile inline-flex min-h-[44px] self-start items-center gap-2 bg-[#A6B49A] px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] cursor-pointer sm:self-auto"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Add to Wishlist</span>
-              </button>
+              <RevealOnMount delay={0.18} y={10} duration={0.48}>
+                <button
+                  type="button"
+                  onClick={openAddWishlist}
+                  className="btn-tactile inline-flex min-h-[44px] self-start items-center gap-2 bg-[#A6B49A] px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] cursor-pointer sm:self-auto"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Add to Wishlist</span>
+                </button>
+              </RevealOnMount>
             )}
           </div>
 
           {/* Minimalist Hairline Metadata Bar */}
-          <div className="grid grid-cols-2 gap-6 border-t border-[#373936] pt-6 sm:grid-cols-3">
-            <div>
-              <p className="editorial-kicker text-[#A7A29E]">Titles Queued</p>
-              <p className="mt-1.5 font-display text-3xl font-extrabold tabular-nums text-[#F1EEE8]">
-                {items.length}
-              </p>
+          <RevealOnMount delay={0.2} y={14} duration={0.5}>
+            <div className="grid grid-cols-2 gap-6 border-t border-[#373936] pt-6 sm:grid-cols-3">
+              <div>
+                <p className="editorial-kicker text-[#A7A29E]">Titles Queued</p>
+                <p className="mt-1.5 font-display text-3xl font-extrabold tabular-nums text-[#F1EEE8]">
+                  {items.length}
+                </p>
+              </div>
+              <div>
+                <p className="editorial-kicker text-[#A7A29E]">High Priority</p>
+                <p className="mt-1.5 font-display text-3xl font-extrabold tabular-nums text-[#A6B49A]">
+                  {highCount}
+                </p>
+              </div>
+              <div className="col-span-2 sm:col-span-1">
+                <p className="editorial-kicker text-[#A7A29E]">Stats Isolation</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#A7A29E]">
+                  Excluded from played totals, ratings &amp; rankings until transferred.
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="editorial-kicker text-[#A7A29E]">High Priority</p>
-              <p className="mt-1.5 font-display text-3xl font-extrabold tabular-nums text-[#A6B49A]">
-                {highCount}
-              </p>
-            </div>
-            <div className="col-span-2 sm:col-span-1">
-              <p className="editorial-kicker text-[#A7A29E]">Stats Isolation</p>
-              <p className="mt-2 text-xs leading-relaxed text-[#A7A29E]">
-                Excluded from played totals, ratings &amp; rankings until transferred.
-              </p>
-            </div>
-          </div>
+          </RevealOnMount>
         </div>
       </section>
 
@@ -184,6 +195,7 @@ export function WishlistPage() {
         ) : (
           <>
             {/* Filter & View Strip */}
+            <RevealOnMount delay={0.24} y={14} duration={0.5}>
             <div className="flex flex-col gap-4 border border-[#373936] bg-[#222222] p-4 sm:p-5">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by priority">
@@ -276,6 +288,7 @@ export function WishlistPage() {
                 </div>
               </div>
             </div>
+            </RevealOnMount>
 
             {/* Content */}
             {loading ? (
@@ -329,19 +342,21 @@ export function WishlistPage() {
               </div>
             ) : viewMode === 'grid' ? (
               <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                <AnimatePresence mode="popLayout">
-                  {filteredItems.map((item, idx) => {
-                    const displayPlatform = getDisplayWishlistPlatform(item);
-                    return (
-                      <motion.article
-                        key={item.id}
-                        layout={!prefersReducedMotion}
-                        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
-                        className="group flex flex-col border border-[#373936] bg-[#222222]"
-                      >
+                {filteredItems.map((item, idx) => {
+                  const displayPlatform = getDisplayWishlistPlatform(item);
+                  return (
+                    <motion.article
+                      key={item.id}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.08, margin: '0px 0px -24px 0px' }}
+                      transition={{
+                        duration: 0.52,
+                        delay: (idx % 4) * 0.06,
+                        ease: EASE_SMOOTH,
+                      }}
+                      className="group flex flex-col border border-[#373936] bg-[#222222]"
+                    >
                         <div className="relative overflow-hidden bg-[#171717]">
                           <CoverArtwork
                             src={item.coverUrl}
@@ -464,27 +479,28 @@ export function WishlistPage() {
                             )}
                           </div>
                         </div>
-                      </motion.article>
-                    );
-                  })}
-                </AnimatePresence>
+                    </motion.article>
+                  );
+                })}
               </div>
             ) : (
               /* Compact List View */
               <div className="divide-y divide-[#373936] border border-[#373936] bg-[#222222]">
-                <AnimatePresence mode="popLayout">
-                  {filteredItems.map((item, idx) => {
-                    const displayPlatform = getDisplayWishlistPlatform(item);
-                    return (
-                      <motion.div
-                        key={item.id}
-                        layout={!prefersReducedMotion ? 'position' : false}
-                        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
-                        className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:px-6"
-                      >
+                {filteredItems.map((item, idx) => {
+                  const displayPlatform = getDisplayWishlistPlatform(item);
+                  return (
+                    <motion.div
+                      key={item.id}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.1, margin: '0px 0px -20px 0px' }}
+                      transition={{
+                        duration: 0.45,
+                        delay: (idx % 6) * 0.04,
+                        ease: EASE_SMOOTH,
+                      }}
+                      className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:px-6"
+                    >
                         <div className="flex items-center gap-4 min-w-0 flex-1">
                           <span className="w-6 shrink-0 font-mono text-xs text-[#7E7B76] tabular-nums">
                             {String(idx + 1).padStart(2, '0')}
@@ -575,10 +591,9 @@ export function WishlistPage() {
                             </button>
                           </div>
                         )}
-                      </motion.div>
-                    );
-                  })}
-                </AnimatePresence>
+                    </motion.div>
+                  );
+                })}
               </div>
             )}
           </>

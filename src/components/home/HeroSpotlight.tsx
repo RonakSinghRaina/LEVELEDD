@@ -6,7 +6,7 @@ import type { GameEntry } from '../../types/game';
 import { CoverArtwork } from '../CoverArtwork';
 import { useIntroReveal } from '../../context/IntroRevealContext';
 import { useMotionPreferences } from '../../hooks/useMotionPreferences';
-import { EASE_EDITORIAL } from '../../lib/motion';
+import { EASE_EDITORIAL, EASE_SMOOTH } from '../../lib/motion';
 import { formatRating, getDisplayPlatform } from '../../utils/gameCalculations';
 import { getRatingTier } from '../../utils/editorialHelpers';
 import { extractUniqueSpotlightImages } from '../../utils/spotlightMedia';
@@ -60,16 +60,19 @@ export function HeroSpotlight({
     if (target) target.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Coordinated post-intro choreography (never replays on internal navigation once settled)
+  // Coordinated post-intro choreography OR refined tab-entry cascade when returning to Home
   const isWaitingForIntro = !prefersReducedMotion && revealStage === 'intro';
   const isChoreographedReveal = !prefersReducedMotion && revealStage === 'revealing';
+  const isTabReturnReveal = !prefersReducedMotion && revealStage === 'settled';
 
   const curtainTransition = isChoreographedReveal
     ? { duration: 0.62, delay: 0.12, ease: EASE_EDITORIAL }
-    : { duration: 0 };
+    : isTabReturnReveal
+      ? { duration: 0.42, ease: EASE_SMOOTH }
+      : { duration: 0 };
 
-  const artDelay = isChoreographedReveal ? 0.24 : 0;
-  const metaDelay = isChoreographedReveal ? 0.36 : 0;
+  const artDelay = isChoreographedReveal ? 0.24 : isTabReturnReveal ? 0.16 : 0;
+  const metaDelay = isChoreographedReveal ? 0.36 : isTabReturnReveal ? 0.26 : 0;
 
   return (
     <section
@@ -79,7 +82,7 @@ export function HeroSpotlight({
     >
       {/* UPPER CHARCOAL BLACK BAND (#171717) */}
       <motion.div
-        initial={false}
+        initial={isTabReturnReveal ? { opacity: 0 } : false}
         animate={
           isWaitingForIntro
             ? { opacity: 0, clipPath: 'inset(0% 0% 18% 0%)' }
@@ -124,12 +127,12 @@ export function HeroSpotlight({
         {/* Centered Editorial Heading: THE COLLECTION */}
         <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
           <motion.p
-            initial={false}
+            initial={isTabReturnReveal ? { opacity: 0, y: 10 } : false}
             animate={isWaitingForIntro ? { opacity: 0, y: 6 } : { opacity: 1, y: 0 }}
             transition={{
-              duration: prefersReducedMotion ? 0 : 0.42,
-              delay: isChoreographedReveal ? 0.16 : 0,
-              ease: EASE_EDITORIAL,
+              duration: prefersReducedMotion ? 0 : 0.46,
+              delay: isChoreographedReveal ? 0.16 : isTabReturnReveal ? 0.04 : 0,
+              ease: EASE_SMOOTH,
             }}
             className="editorial-kicker text-[#A7A29E]"
           >
@@ -137,12 +140,12 @@ export function HeroSpotlight({
           </motion.p>
 
           <motion.div
-            initial={false}
+            initial={isTabReturnReveal ? { opacity: 0, y: 14 } : false}
             animate={isWaitingForIntro ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }}
             transition={{
-              duration: prefersReducedMotion ? 0 : 0.48,
-              delay: isChoreographedReveal ? 0.2 : 0,
-              ease: EASE_EDITORIAL,
+              duration: prefersReducedMotion ? 0 : 0.52,
+              delay: isChoreographedReveal ? 0.2 : isTabReturnReveal ? 0.1 : 0,
+              ease: EASE_SMOOTH,
             }}
             className="relative mt-4 inline-flex items-center justify-center"
           >
@@ -161,12 +164,12 @@ export function HeroSpotlight({
           />
 
           <motion.p
-            initial={false}
+            initial={isTabReturnReveal ? { opacity: 0, y: 10 } : false}
             animate={isWaitingForIntro ? { opacity: 0, y: 6 } : { opacity: 1, y: 0 }}
             transition={{
-              duration: prefersReducedMotion ? 0 : 0.44,
-              delay: isChoreographedReveal ? 0.28 : 0,
-              ease: EASE_EDITORIAL,
+              duration: prefersReducedMotion ? 0 : 0.48,
+              delay: isChoreographedReveal ? 0.28 : isTabReturnReveal ? 0.15 : 0,
+              ease: EASE_SMOOTH,
             }}
             className="mt-4 text-[11px] uppercase tracking-[0.32em] text-[#A7A29E]"
           >
@@ -190,16 +193,16 @@ export function HeroSpotlight({
 
       {/* LOWER SAGE GREEN EDITORIAL BAND (#A6B49A) WITH OVERLAPPING MONOCHROME COLLAGE */}
       <motion.div
-        initial={false}
+        initial={isTabReturnReveal ? { opacity: 0, y: 16 } : false}
         animate={
           isWaitingForIntro
             ? { opacity: 0, y: 20 }
             : { opacity: 1, y: 0 }
         }
         transition={{
-          duration: prefersReducedMotion ? 0 : 0.56,
-          delay: isChoreographedReveal ? 0.16 : 0,
-          ease: EASE_EDITORIAL,
+          duration: prefersReducedMotion ? 0 : 0.54,
+          delay: isChoreographedReveal ? 0.16 : isTabReturnReveal ? 0.08 : 0,
+          ease: EASE_SMOOTH,
         }}
         className="editorial-surface-sage relative pb-16 sm:pb-24"
       >
@@ -212,12 +215,12 @@ export function HeroSpotlight({
                 <motion.div
                   aria-hidden="true"
                   data-testid="spotlight-rating-numeral"
-                  initial={false}
+                  initial={isTabReturnReveal ? { opacity: 0, y: 12 } : false}
                   animate={isWaitingForIntro ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }}
                   transition={{
                     duration: prefersReducedMotion ? 0 : 0.5,
                     delay: metaDelay,
-                    ease: EASE_EDITORIAL,
+                    ease: EASE_SMOOTH,
                   }}
                   className="pointer-events-none absolute -bottom-[46px] right-[5%] z-0 hidden select-none font-display text-[6.75rem] font-extrabold leading-[0.82] tracking-tight text-[#F1EEE8] sm:block md:text-[7.75rem] md:-bottom-[54px] lg:right-[7%] lg:-bottom-[66px] lg:text-[9.25rem] tabular-nums"
                 >
@@ -229,7 +232,7 @@ export function HeroSpotlight({
               <motion.div
                 data-testid="spotlight-primary-frame"
                 style={disableParallax ? undefined : { y: centerArtY }}
-                initial={false}
+                initial={isTabReturnReveal ? { opacity: 0, y: 18, scale: 1.015 } : false}
                 animate={
                   isWaitingForIntro
                     ? { opacity: 0, y: 20, scale: 1.03 }
@@ -238,7 +241,7 @@ export function HeroSpotlight({
                 transition={{
                   duration: prefersReducedMotion ? 0 : 0.58,
                   delay: artDelay,
-                  ease: EASE_EDITORIAL,
+                  ease: EASE_SMOOTH,
                 }}
                 className="relative z-10 mx-auto w-full sm:w-[74%] bg-[#171717] shadow-[0_32px_64px_-20px_rgba(0,0,0,0.68)]"
               >
@@ -269,7 +272,7 @@ export function HeroSpotlight({
                     {spotlightMedia.left && (
                       <motion.div
                         style={disableParallax ? undefined : { y: leftCoverY }}
-                        initial={false}
+                        initial={isTabReturnReveal ? { opacity: 0, y: 20 } : false}
                         animate={
                           isWaitingForIntro
                             ? { opacity: 0, y: 22 }
@@ -277,8 +280,8 @@ export function HeroSpotlight({
                         }
                         transition={{
                           duration: prefersReducedMotion ? 0 : 0.58,
-                          delay: isChoreographedReveal ? artDelay + 0.08 : 0,
-                          ease: EASE_EDITORIAL,
+                          delay: isChoreographedReveal || isTabReturnReveal ? artDelay + 0.08 : 0,
+                          ease: EASE_SMOOTH,
                         }}
                         className="w-[84px] shrink-0 sm:absolute sm:-bottom-10 sm:left-0 sm:z-20 sm:w-[178px] lg:w-[206px] bg-[#171717] shadow-lg sm:shadow-[0_28px_56px_-14px_rgba(0,0,0,0.72)]"
                       >
@@ -306,7 +309,7 @@ export function HeroSpotlight({
                     {spotlightMedia.right && (
                       <motion.div
                         style={disableParallax ? undefined : { y: rightInsetY }}
-                        initial={false}
+                        initial={isTabReturnReveal ? { opacity: 0, y: 16 } : false}
                         animate={
                           isWaitingForIntro
                             ? { opacity: 0, y: 18 }
@@ -314,8 +317,8 @@ export function HeroSpotlight({
                         }
                         transition={{
                           duration: prefersReducedMotion ? 0 : 0.58,
-                          delay: isChoreographedReveal ? artDelay + 0.14 : 0,
-                          ease: EASE_EDITORIAL,
+                          delay: isChoreographedReveal || isTabReturnReveal ? artDelay + 0.14 : 0,
+                          ease: EASE_SMOOTH,
                         }}
                         className="w-[84px] shrink-0 sm:absolute sm:top-6 sm:right-0 sm:z-20 sm:w-[138px] lg:top-8 lg:w-[164px] bg-[#171717] shadow-lg sm:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.65)]"
                       >
@@ -356,12 +359,12 @@ export function HeroSpotlight({
 
           {/* Editorial Feature Copy on Sage Green Band (High-Contrast #171717 Ink) */}
           <motion.div
-            initial={false}
+            initial={isTabReturnReveal ? { opacity: 0, y: 18 } : false}
             animate={isWaitingForIntro ? { opacity: 0, y: 14 } : { opacity: 1, y: 0 }}
             transition={{
-              duration: prefersReducedMotion ? 0 : 0.48,
+              duration: prefersReducedMotion ? 0 : 0.52,
               delay: metaDelay,
-              ease: EASE_EDITORIAL,
+              ease: EASE_SMOOTH,
             }}
             className="mx-auto mt-10 max-w-2xl sm:mt-24 space-y-6 text-left sm:text-center"
           >

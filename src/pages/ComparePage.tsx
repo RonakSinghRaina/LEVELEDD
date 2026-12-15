@@ -26,7 +26,8 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { CoverArtwork } from '../components/CoverArtwork';
 import { SpoilerGuard } from '../components/SpoilerGuard';
 import { ScrollProgressBar } from '../components/ScrollProgressBar';
-import { EASE_EDITORIAL } from '../lib/motion';
+import { RevealOnMount, ScrollReveal } from '../components/ScrollReveal';
+import { EASE_EDITORIAL, EASE_SMOOTH } from '../lib/motion';
 import {
   buildAllScoreComparisonRows,
   buildRadarComparisonData,
@@ -168,50 +169,59 @@ export function ComparePage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-4">
-              <p className="editorial-kicker text-[#A6B49A]">Side-by-Side Study</p>
-              <div className="relative inline-flex items-center">
-                <span
-                  aria-hidden="true"
-                  className="mr-4 hidden h-px w-10 bg-[#BDA36C]/70 sm:inline-block"
-                />
-                <h1 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-[#F1EEE8]">
-                  Compare
-                </h1>
-              </div>
-              <p className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#A7A29E]">
-                Select two to four titles from your played archive to examine scores, play
-                habits, and written reflections side by side—without reducing personal taste to
-                an automatic winner.
-              </p>
+              <RevealOnMount delay={0.03} y={10} duration={0.44}>
+                <p className="editorial-kicker text-[#A6B49A]">Side-by-Side Study</p>
+              </RevealOnMount>
+              <RevealOnMount delay={0.09} y={16} duration={0.52}>
+                <div className="relative inline-flex items-center">
+                  <span
+                    aria-hidden="true"
+                    className="mr-4 hidden h-px w-10 bg-[#BDA36C]/70 sm:inline-block"
+                  />
+                  <h1 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-[#F1EEE8]">
+                    Compare
+                  </h1>
+                </div>
+              </RevealOnMount>
+              <RevealOnMount delay={0.14} y={12} duration={0.5}>
+                <p className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#A7A29E]">
+                  Select two to four titles from your played archive to examine scores, play
+                  habits, and written reflections side by side—without reducing personal taste to
+                  an automatic winner.
+                </p>
+              </RevealOnMount>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setPickerOpen((v) => !v)}
-                className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-[#373936] bg-[#222222] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{pickerOpen ? 'Hide Selector' : 'Select Games'}</span>
-                <span className="font-mono text-[#A7A29E] tabular-nums">
-                  ({selectedGames.length}/{MAX_COMPARE})
-                </span>
-              </button>
-
-              {selectedGames.length > 0 && (
+            <RevealOnMount delay={0.18} y={10} duration={0.48}>
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={resetComparison}
-                  className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-[#373936] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#A7A29E] hover:border-[#A6B49A]/60 hover:text-[#F1EEE8] cursor-pointer"
+                  onClick={() => setPickerOpen((v) => !v)}
+                  className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-[#373936] bg-[#222222] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] cursor-pointer"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Reset</span>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{pickerOpen ? 'Hide Selector' : 'Select Games'}</span>
+                  <span className="font-mono text-[#A7A29E] tabular-nums">
+                    ({selectedGames.length}/{MAX_COMPARE})
+                  </span>
                 </button>
-              )}
-            </div>
+
+                {selectedGames.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={resetComparison}
+                    className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-[#373936] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#A7A29E] hover:border-[#A6B49A]/60 hover:text-[#F1EEE8] cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Reset</span>
+                  </button>
+                )}
+              </div>
+            </RevealOnMount>
           </div>
 
           {/* Selected Strip (Always prominent before comparison) */}
+          <RevealOnMount delay={0.22} y={14} duration={0.52}>
           <div className="mt-10 border-t border-[#373936] pt-6">
             <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#A7A29E]">
               <span>Selected for Comparison</span>
@@ -224,11 +234,9 @@ export function ComparePage() {
               {selectedGames.map((game, idx) => (
                 <motion.div
                   key={game.id}
-                  layout={!prefersReducedMotion}
-                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+                  transition={{ duration: 0.28, ease: EASE_SMOOTH }}
                   className="flex items-center gap-3 border border-[#373936] bg-[#222222] p-2.5"
                 >
                   <span
@@ -277,6 +285,7 @@ export function ComparePage() {
               )}
             </div>
           </div>
+          </RevealOnMount>
 
           {/* Search & Selection Drawer */}
           <AnimatePresence initial={false}>
@@ -411,14 +420,12 @@ export function ComparePage() {
             </p>
           </div>
         ) : (
-          <motion.div
+          <div
             key={selectedGames.map((g) => g.id).join('|')}
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
             className="space-y-16"
           >
             {/* 1. Portrait Cover Header Row */}
+            <RevealOnMount delay={0.26} y={20} duration={0.56}>
             <section aria-label="Selected games artwork" className="space-y-4">
               <div className="flex items-baseline justify-between border-b border-[#373936] pb-3">
                 <p className="editorial-kicker text-[#A7A29E]">01 · Titles Under Review</p>
@@ -499,8 +506,10 @@ export function ComparePage() {
                 </div>
               </div>
             </section>
+            </RevealOnMount>
 
             {/* 2. Score Comparison Bars + Optional Radar Chart */}
+            <ScrollReveal y={24} duration={0.58}>
             <section aria-label="Rating breakdown comparison" className="space-y-8">
               <div className="flex flex-col gap-2 border-b border-[#373936] pb-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
@@ -667,8 +676,10 @@ export function ComparePage() {
                 )}
               </div>
             </section>
+            </ScrollReveal>
 
             {/* 3. Structured Metadata Comparison Table */}
+            <ScrollReveal y={24} duration={0.58}>
             <section aria-label="Metadata comparison table" className="space-y-5">
               <div className="border-b border-[#373936] pb-4">
                 <p className="editorial-kicker text-[#A7A29E]">03 · Archival Specs</p>
@@ -755,8 +766,10 @@ export function ComparePage() {
                 </table>
               </div>
             </section>
+            </ScrollReveal>
 
             {/* 4. Written Opinion Comparison */}
+            <ScrollReveal y={24} duration={0.58}>
             <section aria-label="Written review comparison" className="space-y-6">
               <div className="border-b border-[#373936] pb-4">
                 <p className="editorial-kicker text-[#A6B49A]">04 · Critical Notes</p>
@@ -880,7 +893,8 @@ export function ComparePage() {
                 ))}
               </div>
             </section>
-          </motion.div>
+            </ScrollReveal>
+          </div>
         )}
       </div>
     </div>

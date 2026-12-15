@@ -4,8 +4,8 @@ import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/rea
 import { ArrowUpRight, Star } from 'lucide-react';
 import type { GameEntry } from '../../types/game';
 import { CoverArtwork } from '../CoverArtwork';
+import { ScrollReveal } from '../ScrollReveal';
 import { useMotionPreferences } from '../../hooks/useMotionPreferences';
-import { getCoverLayoutId, SPRING_SHARED_COVER } from '../../lib/motion';
 import { formatRating, getDisplayPlatform } from '../../utils/gameCalculations';
 
 interface HorizontalGameShelfProps {
@@ -78,37 +78,39 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
           }
         >
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#373936] pb-6">
-              <div className="space-y-1.5">
-                <p className="editorial-kicker text-[#A6B49A]">Curated Shelf</p>
-                <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#F1EEE8]">
-                  Favourites &amp; Highest-Rated
-                </h2>
-              </div>
+            <ScrollReveal y={18} duration={0.54}>
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#373936] pb-6">
+                <div className="space-y-1.5">
+                  <p className="editorial-kicker text-[#A6B49A]">Curated Shelf</p>
+                  <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#F1EEE8]">
+                    Favourites &amp; Highest-Rated
+                  </h2>
+                </div>
 
-              <div className="flex items-center gap-4">
-                {enableStickyScroll && (
-                  <div className="hidden items-center gap-3 lg:flex">
-                    <span className="font-mono text-xs text-[#A6B49A] tabular-nums">
-                      {String(activeIndex + 1).padStart(2, '0')} / {String(games.length).padStart(2, '0')}
-                    </span>
-                    <div className="h-[2px] w-24 overflow-hidden bg-[#373936]">
-                      <motion.div
-                        style={{ scaleX: scrollYProgress, transformOrigin: '0% 50%' }}
-                        className="h-full w-full bg-[#A6B49A]"
-                      />
+                <div className="flex items-center gap-4">
+                  {enableStickyScroll && (
+                    <div className="hidden items-center gap-3 lg:flex">
+                      <span className="font-mono text-xs text-[#A6B49A] tabular-nums">
+                        {String(activeIndex + 1).padStart(2, '0')} / {String(games.length).padStart(2, '0')}
+                      </span>
+                      <div className="h-[2px] w-24 overflow-hidden bg-[#373936]">
+                        <motion.div
+                          style={{ scaleX: scrollYProgress, transformOrigin: '0% 50%' }}
+                          className="h-full w-full bg-[#A6B49A]"
+                        />
+                      </div>
                     </div>
-                  </div>
-                )}
-                <Link
-                  to="/rankings"
-                  className="group inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#A7A29E] hover:text-[#A6B49A] transition-colors"
-                >
-                  <span>Full Rankings</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+                  )}
+                  <Link
+                    to="/rankings"
+                    className="group inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#A7A29E] hover:text-[#A6B49A] transition-colors"
+                  >
+                    <span>Full Rankings</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
 
           <div
@@ -132,11 +134,7 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
                   state={{ coverSource: 'shelf', from: '/' }}
                   className="group relative flex w-[230px] sm:w-[260px] shrink-0 flex-col space-y-3.5"
                 >
-                  <motion.div
-                    layoutId={getCoverLayoutId(game.id, 'shelf', !prefersReducedMotion)}
-                    transition={SPRING_SHARED_COVER}
-                    className="relative aspect-[3/4] w-full overflow-hidden border border-[#373936] bg-[#222222] transition-colors duration-200 group-hover:border-[#A6B49A]"
-                  >
+                  <div className="relative aspect-[3/4] w-full overflow-hidden border border-[#373936] bg-[#222222] transition-colors duration-200 group-hover:border-[#A6B49A]">
                     <CoverArtwork
                       src={game.coverUrl}
                       alt={`${game.title} cover artwork`}
@@ -156,7 +154,7 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
                         {formatRating(game.rating)}
                       </span>
                     )}
-                  </motion.div>
+                  </div>
 
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5">

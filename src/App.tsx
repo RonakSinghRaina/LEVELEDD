@@ -1,6 +1,6 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useCallback, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AnimatePresence, LayoutGroup, MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
 import { GamesProvider } from './context/GamesContext';
 import { WishlistProvider } from './context/WishlistContext';
@@ -13,25 +13,18 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ToastContainer } from './components/ToastContainer';
 import { HomePage } from './pages/HomePage';
+import { JournalPage } from './pages/JournalPage';
+import { WishlistPage } from './pages/WishlistPage';
+import { RankingsPage } from './pages/RankingsPage';
+import { GameDetailPage } from './pages/GameDetailPage';
+import {
+  loadComparePage,
+  loadStatsPage,
+  prefetchPrimaryRoutesOnIdle,
+} from './lib/routePrefetch';
 
-const JournalPage = lazy(() =>
-  import('./pages/JournalPage').then((m) => ({ default: m.JournalPage }))
-);
-const ComparePage = lazy(() =>
-  import('./pages/ComparePage').then((m) => ({ default: m.ComparePage }))
-);
-const WishlistPage = lazy(() =>
-  import('./pages/WishlistPage').then((m) => ({ default: m.WishlistPage }))
-);
-const RankingsPage = lazy(() =>
-  import('./pages/RankingsPage').then((m) => ({ default: m.RankingsPage }))
-);
-const StatsPage = lazy(() =>
-  import('./pages/StatsPage').then((m) => ({ default: m.StatsPage }))
-);
-const GameDetailPage = lazy(() =>
-  import('./pages/GameDetailPage').then((m) => ({ default: m.GameDetailPage }))
-);
+const ComparePage = lazy(loadComparePage);
+const StatsPage = lazy(loadStatsPage);
 const GameEditorModal = lazy(() =>
   import('./components/GameEditorModal').then((m) => ({ default: m.GameEditorModal }))
 );
@@ -52,61 +45,65 @@ const MoveToCollectionModal = lazy(() =>
 
 function RouteFallback() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-6">
-      <div className="skeleton-shimmer h-12 w-64 border border-[#373936]" />
-      <div className="skeleton-shimmer h-72 w-full border border-[#373936]" />
+    <div
+      aria-busy="true"
+      aria-label="Loading section"
+      className="mx-auto min-h-[82vh] max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
+    >
+      <div className="h-3 w-28 bg-[#222222]/80" />
+      <div className="mt-4 h-10 w-64 bg-[#222222]/70" />
+      <div className="mt-8 h-px w-full bg-[#373936]/50" />
     </div>
   );
-}
-
-function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [pathname]);
-  return null;
 }
 
 function AppShell() {
   const location = useLocation();
 
+  useEffect(() => prefetchPrimaryRoutesOnIdle(), []);
+
+  const handleRouteExitComplete = useCallback(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
   return (
     <>
       <OpeningIntro />
-      <LayoutGroup>
-        <div className="relative flex min-h-screen flex-col bg-[#171717] text-[#F1EEE8]">
-          <ScrollToTop />
-          <AmbientBackdrop />
-          <Navbar />
-          <main className="relative flex-1">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <PageTransition key={location.pathname}>
-                <Suspense fallback={<RouteFallback />}>
-                  <Routes location={location}>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/journal" element={<JournalPage />} />
-                    <Route path="/compare" element={<ComparePage />} />
-                    <Route path="/want-to-play" element={<WishlistPage />} />
-                    <Route path="/rankings" element={<RankingsPage />} />
-                    <Route path="/stats" element={<StatsPage />} />
-                    <Route path="/games/:slug" element={<GameDetailPage />} />
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                  </Routes>
-                </Suspense>
-              </PageTransition>
-            </AnimatePresence>
-          </main>
-          <Footer />
-          <Suspense fallback={null}>
-            <GameEditorModal />
-            <ImportExportModal />
-            <ManageContributorsModal />
-            <WishlistEditorModal />
-            <MoveToCollectionModal />
-          </Suspense>
-          <ToastContainer />
-        </div>
-      </LayoutGroup>
+      <div className="relative flex min-h-screen flex-col bg-[#171717] text-[#F1EEE8]">
+        <AmbientBackdrop />
+        <Navbar />
+        <main className="relative flex-1">
+          <AnimatePresence
+            mode="wait"
+            initial={false}
+            onExitComplete={handleRouteExitComplete}
+          >
+            <PageTransition key={location.pathname}>
+              <Suspense fallback={<RouteFallback />}>
+                <Routes location={location}>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/journal" element={<JournalPage />} />
+                  <Route path="/compare" element={<ComparePage />} />
+                  <Route path="/want-to-play" element={<WishlistPage />} />
+                  <Route path="/rankings" element={<RankingsPage />} />
+                  <Route path="/stats" element={<StatsPage />} />
+                  <Route path="/games/:slug" element={<GameDetailPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
+            </PageTransition>
+          </AnimatePresence>
+        </main>
+        <Footer />
+        <Suspense fallback={null}>
+          <GameEditorModal />
+          <ImportExportModal />
+          <ManageContributorsModal />
+          <WishlistEditorModal />
+          <MoveToCollectionModal />
+        </Suspense>
+        <ToastContainer />
+      </div>
     </>
   );
 }

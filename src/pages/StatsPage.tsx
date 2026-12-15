@@ -15,10 +15,9 @@ import { useGames } from '../context/GamesContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import {
   EASE_EDITORIAL,
+  EASE_SMOOTH,
   SPRING_NAV_INDICATOR,
-  SPRING_SHARED_COVER,
   computeStaggerDelay,
-  getCoverLayoutId,
 } from '../lib/motion';
 import {
   computeCollectionStats,
@@ -30,6 +29,7 @@ import { filterGamesByAuthor, getAuthorFilterOptions } from '../utils/contributo
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { CoverArtwork } from '../components/CoverArtwork';
 import { RatingRing } from '../components/RatingRing';
+import { RevealOnMount } from '../components/ScrollReveal';
 
 export function StatsPage() {
   const { games, loading, dbError, hasSampleEntries } = useGames();
@@ -55,72 +55,80 @@ export function StatsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 lg:px-8 space-y-12">
       <header className="space-y-4 border-b border-[#373936] pb-10">
-        <div className="flex items-center gap-3">
-          <span className="h-px w-8 bg-[#BDA36C]/70" aria-hidden="true" />
-          <p className="editorial-kicker text-[#A6B49A]">Archive Report</p>
-        </div>
+        <RevealOnMount delay={0.03} y={10} duration={0.44}>
+          <div className="flex items-center gap-3">
+            <span className="h-px w-8 bg-[#BDA36C]/70" aria-hidden="true" />
+            <p className="editorial-kicker text-[#A6B49A]">Archive Report</p>
+          </div>
+        </RevealOnMount>
 
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2.5">
-            <h1
-              className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
-              style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
-            >
-              Collection Statistics
-            </h1>
-            <p className="text-sm sm:text-base text-[#A7A29E] max-w-xl leading-relaxed">
-              Computed strictly from your played game archive. Titles saved in Want to Play remain completely isolated from every figure below.
-            </p>
+            <RevealOnMount delay={0.09} y={16} duration={0.52}>
+              <h1
+                className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
+                style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
+              >
+                Collection Statistics
+              </h1>
+            </RevealOnMount>
+            <RevealOnMount delay={0.14} y={12} duration={0.5}>
+              <p className="text-sm sm:text-base text-[#A7A29E] max-w-xl leading-relaxed">
+                Computed strictly from your played game archive. Titles saved in Want to Play remain completely isolated from every figure below.
+              </p>
+            </RevealOnMount>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 shrink-0">
-            {!loading && (
-              <select
-                aria-label="Filter statistics by contributor"
-                value={authorFilter}
-                onChange={(e) => setAuthorFilter(e.target.value)}
-                className={`min-h-[38px] border bg-[#222222] px-3 font-mono text-[11px] uppercase tracking-[0.12em] focus:border-[#A6B49A] focus:outline-none cursor-pointer ${
-                  authorFilter !== 'All'
-                    ? 'border-[#A6B49A] text-[#A6B49A]'
-                    : 'border-[#373936] text-[#F1EEE8]'
-                }`}
-              >
-                <option value="All">All Contributors</option>
-                {authorOptions.map((author) => (
-                  <option
-                    key={author.value}
-                    value={author.value}
-                    className="bg-[#171717] text-[#F1EEE8]"
-                  >
-                    By {author.label} ({author.count})
-                  </option>
-                ))}
-              </select>
-            )}
-
-            {hasSampleEntries && (
-              <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7A29E]">
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={includeSamples}
-                  onClick={() => setIncludeSamples((v) => !v)}
-                  className={`relative inline-flex h-6 w-11 shrink-0 items-center border transition-colors duration-200 cursor-pointer ${
-                    includeSamples
-                      ? 'border-[#A6B49A] bg-[#A6B49A]/20'
-                      : 'border-[#373936] bg-[#222222]'
+          <RevealOnMount delay={0.18} y={10} duration={0.48}>
+            <div className="flex flex-wrap items-center gap-4 shrink-0">
+              {!loading && (
+                <select
+                  aria-label="Filter statistics by contributor"
+                  value={authorFilter}
+                  onChange={(e) => setAuthorFilter(e.target.value)}
+                  className={`min-h-[38px] border bg-[#222222] px-3 font-mono text-[11px] uppercase tracking-[0.12em] focus:border-[#A6B49A] focus:outline-none cursor-pointer ${
+                    authorFilter !== 'All'
+                      ? 'border-[#A6B49A] text-[#A6B49A]'
+                      : 'border-[#373936] text-[#F1EEE8]'
                   }`}
                 >
-                  <motion.span
-                    animate={{ x: includeSamples ? 22 : 4 }}
-                    transition={prefersReducedMotion ? { duration: 0.08 } : SPRING_NAV_INDICATOR}
-                    className="inline-block h-3.5 w-3.5 bg-[#A6B49A]"
-                  />
-                </button>
-                <span>Include sample entries</span>
-              </div>
-            )}
-          </div>
+                  <option value="All">All Contributors</option>
+                  {authorOptions.map((author) => (
+                    <option
+                      key={author.value}
+                      value={author.value}
+                      className="bg-[#171717] text-[#F1EEE8]"
+                    >
+                      By {author.label} ({author.count})
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {hasSampleEntries && (
+                <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7A29E]">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={includeSamples}
+                    onClick={() => setIncludeSamples((v) => !v)}
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center border transition-colors duration-200 cursor-pointer ${
+                      includeSamples
+                        ? 'border-[#A6B49A] bg-[#A6B49A]/20'
+                        : 'border-[#373936] bg-[#222222]'
+                    }`}
+                  >
+                    <motion.span
+                      animate={{ x: includeSamples ? 22 : 4 }}
+                      transition={prefersReducedMotion ? { duration: 0.08 } : SPRING_NAV_INDICATOR}
+                      className="inline-block h-3.5 w-3.5 bg-[#A6B49A]"
+                    />
+                  </button>
+                  <span>Include sample entries</span>
+                </div>
+              )}
+            </div>
+          </RevealOnMount>
         </div>
 
         <AnimatePresence>
@@ -191,62 +199,64 @@ export function StatsPage() {
               className="space-y-10"
             >
               {/* Pale Sage Primary KPI Band (#D9DCD0) */}
-              <section aria-label="Core statistics">
-                <div className="editorial-surface-pale-sage p-7 sm:p-10">
-                  <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
-                    <div className="space-y-2">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/65">
-                        Total Games Logged
-                      </p>
-                      <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#171717] leading-none">
-                        <AnimatedNumber value={stats.totalGames} duration={0.65} />
-                      </p>
-                      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#171717]/70 tabular-nums">
-                        {stats.ratedCount} rated · {stats.unratedCount} unrated
-                      </p>
-                    </div>
+              <RevealOnMount delay={0.22} y={20} duration={0.56}>
+                <section aria-label="Core statistics">
+                  <div className="editorial-surface-pale-sage p-7 sm:p-10">
+                    <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+                      <div className="space-y-2">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/65">
+                          Total Games Logged
+                        </p>
+                        <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#171717] leading-none">
+                          <AnimatedNumber value={stats.totalGames} duration={0.65} />
+                        </p>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#171717]/70 tabular-nums">
+                          {stats.ratedCount} rated · {stats.unratedCount} unrated
+                        </p>
+                      </div>
 
-                    <div className="space-y-2 sm:border-l sm:border-[#171717]/15 sm:pl-8">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/65">
-                        Average Rating
-                      </p>
-                      <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#171717] leading-none">
-                        {stats.averageRating !== null ? (
+                      <div className="space-y-2 sm:border-l sm:border-[#171717]/15 sm:pl-8">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/65">
+                          Average Rating
+                        </p>
+                        <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#171717] leading-none">
+                          {stats.averageRating !== null ? (
+                            <AnimatedNumber
+                              value={stats.averageRating}
+                              decimals={2}
+                              duration={0.72}
+                            />
+                          ) : (
+                            '—'
+                          )}
+                        </p>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#171717]/70">
+                          {stats.ratedCount > 0
+                            ? `${getRatingTier(stats.averageRating).label} · out of 10`
+                            : 'No ratings recorded yet'}
+                        </p>
+                      </div>
+
+                      <div className="space-y-2 sm:border-l sm:border-[#171717]/15 sm:pl-8">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/65">
+                          Total Hours Played
+                        </p>
+                        <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#171717] leading-none">
                           <AnimatedNumber
-                            value={stats.averageRating}
-                            decimals={2}
-                            duration={0.72}
+                            value={stats.totalHoursPlayed}
+                            formatLocale
+                            duration={0.78}
                           />
-                        ) : (
-                          '—'
-                        )}
-                      </p>
-                      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#171717]/70">
-                        {stats.ratedCount > 0
-                          ? `${getRatingTier(stats.averageRating).label} · out of 10`
-                          : 'No ratings recorded yet'}
-                      </p>
-                    </div>
-
-                    <div className="space-y-2 sm:border-l sm:border-[#171717]/15 sm:pl-8">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/65">
-                        Total Hours Played
-                      </p>
-                      <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#171717] leading-none">
-                        <AnimatedNumber
-                          value={stats.totalHoursPlayed}
-                          formatLocale
-                          duration={0.78}
-                        />
-                        <span className="ml-1 text-2xl text-[#171717]/60">h</span>
-                      </p>
-                      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#171717]/70">
-                        Across entries with hours logged
-                      </p>
+                          <span className="ml-1 text-2xl text-[#171717]/60">h</span>
+                        </p>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#171717]/70">
+                          Across entries with hours logged
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </section>
+                </section>
+              </RevealOnMount>
 
               {/* Progress + Highest-Rated Spotlight */}
               <section
@@ -254,10 +264,10 @@ export function StatsPage() {
                 className="grid grid-cols-1 gap-6 lg:grid-cols-12"
               >
                 <motion.div
-                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: prefersReducedMotion ? 0.14 : 0.36, ease: EASE_EDITORIAL }}
+                  viewport={{ once: true, amount: 0.12, margin: '0px 0px -32px 0px' }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.56, ease: EASE_SMOOTH }}
                   className="lg:col-span-7 editorial-panel p-6 sm:p-8"
                 >
                   <div className="space-y-6">
@@ -323,13 +333,13 @@ export function StatsPage() {
                 </motion.div>
 
                 <motion.div
-                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  viewport={{ once: true, amount: 0.12, margin: '0px 0px -32px 0px' }}
                   transition={{
-                    duration: prefersReducedMotion ? 0.14 : 0.36,
-                    delay: prefersReducedMotion ? 0 : 0.06,
-                    ease: EASE_EDITORIAL,
+                    duration: prefersReducedMotion ? 0 : 0.56,
+                    delay: prefersReducedMotion ? 0 : 0.1,
+                    ease: EASE_SMOOTH,
                   }}
                   className="lg:col-span-5"
                 >
@@ -340,15 +350,7 @@ export function StatsPage() {
                       className="group editorial-panel block h-full p-6 sm:p-8 transition-colors hover:border-[#A6B49A]"
                     >
                       <div className="flex h-full items-center gap-5">
-                        <motion.div
-                          layoutId={getCoverLayoutId(
-                            topSpotlight.id,
-                            'spotlight',
-                            !prefersReducedMotion
-                          )}
-                          transition={SPRING_SHARED_COVER}
-                          className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#A6B49A] transition-colors"
-                        >
+                        <div className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#A6B49A] transition-colors">
                           <CoverArtwork
                             src={topSpotlight.coverUrl}
                             alt={`${topSpotlight.title} cover artwork`}
@@ -356,7 +358,7 @@ export function StatsPage() {
                             aspect="portrait"
                             className="h-full w-full group-hover:[&_img]:scale-[1.03]"
                           />
-                        </motion.div>
+                        </div>
 
                         <div className="min-w-0 flex-1 space-y-2.5">
                           <p className="editorial-kicker text-[#BDA36C]">Highest-Rated Title</p>
@@ -399,10 +401,10 @@ export function StatsPage() {
               {/* Charts Row */}
               <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <motion.div
-                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: prefersReducedMotion ? 0.14 : 0.38, ease: EASE_EDITORIAL }}
+                  viewport={{ once: true, amount: 0.12, margin: '0px 0px -36px 0px' }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.58, ease: EASE_SMOOTH }}
                   className="editorial-panel p-6 sm:p-8 space-y-6"
                 >
                   <div className="border-b border-[#373936] pb-4">
@@ -464,13 +466,13 @@ export function StatsPage() {
                 </motion.div>
 
                 <motion.div
-                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  viewport={{ once: true, amount: 0.12, margin: '0px 0px -36px 0px' }}
                   transition={{
-                    duration: prefersReducedMotion ? 0.14 : 0.38,
-                    delay: prefersReducedMotion ? 0 : 0.07,
-                    ease: EASE_EDITORIAL,
+                    duration: prefersReducedMotion ? 0 : 0.58,
+                    delay: prefersReducedMotion ? 0 : 0.1,
+                    ease: EASE_SMOOTH,
                   }}
                   className="editorial-panel p-6 sm:p-8 space-y-6"
                 >
@@ -536,10 +538,10 @@ export function StatsPage() {
               {/* Genre & Platform Breakdown */}
               <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <motion.div
-                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: prefersReducedMotion ? 0.14 : 0.38, ease: EASE_EDITORIAL }}
+                  viewport={{ once: true, amount: 0.12, margin: '0px 0px -36px 0px' }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.58, ease: EASE_SMOOTH }}
                   className="editorial-panel p-6 sm:p-8 space-y-6"
                 >
                   <div className="flex items-baseline justify-between gap-2 border-b border-[#373936] pb-4">
@@ -603,13 +605,13 @@ export function StatsPage() {
                 </motion.div>
 
                 <motion.div
-                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  viewport={{ once: true, amount: 0.12, margin: '0px 0px -36px 0px' }}
                   transition={{
-                    duration: prefersReducedMotion ? 0.14 : 0.38,
-                    delay: prefersReducedMotion ? 0 : 0.07,
-                    ease: EASE_EDITORIAL,
+                    duration: prefersReducedMotion ? 0 : 0.58,
+                    delay: prefersReducedMotion ? 0 : 0.1,
+                    ease: EASE_SMOOTH,
                   }}
                   className="editorial-panel p-6 sm:p-8 space-y-6"
                 >

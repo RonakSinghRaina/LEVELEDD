@@ -21,12 +21,10 @@ import { useGames } from '../context/GamesContext';
 import { useAuth } from '../context/AuthContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import {
-  type CoverSource,
   EASE_EDITORIAL,
+  EASE_SMOOTH,
   SPRING_FAVORITE,
-  SPRING_SHARED_COVER,
   computeStaggerDelay,
-  getCoverLayoutId,
 } from '../lib/motion';
 import {
   formatDateReadable,
@@ -56,7 +54,7 @@ const CATEGORY_LABELS: { key: keyof import('../types/game').CategoryRatings; lab
 ];
 
 interface DetailRouteState {
-  coverSource?: CoverSource;
+  coverSource?: string;
   from?: string;
 }
 
@@ -84,7 +82,6 @@ export function GameDetailPage() {
   const { isOwner, canContribute } = useAuth();
 
   const routeState = (location.state as DetailRouteState | null) ?? null;
-  const coverSource: CoverSource = routeState?.coverSource ?? 'card';
   const backPath =
     routeState?.from === '/journal' ||
     routeState?.from === '/rankings' ||
@@ -380,8 +377,9 @@ export function GameDetailPage() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <header className="relative -mt-28 sm:-mt-36 grid grid-cols-1 gap-6 sm:grid-cols-[195px_1fr] md:grid-cols-[235px_1fr] sm:gap-10 items-end pb-10 border-b border-[#373936]">
           <motion.div
-            layoutId={getCoverLayoutId(game.id, coverSource, !prefersReducedMotion)}
-            transition={SPRING_SHARED_COVER}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.54, delay: 0.05, ease: EASE_SMOOTH }}
             className="w-40 sm:w-full overflow-hidden border border-[#373936] bg-[#222222] shadow-[0_28px_60px_-20px_rgba(0,0,0,0.9)]"
           >
             <CoverArtwork
@@ -395,12 +393,12 @@ export function GameDetailPage() {
           </motion.div>
 
           <motion.div
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: prefersReducedMotion ? 0.14 : 0.36,
-              delay: prefersReducedMotion ? 0 : 0.06,
-              ease: EASE_EDITORIAL,
+              duration: prefersReducedMotion ? 0 : 0.54,
+              delay: prefersReducedMotion ? 0 : 0.14,
+              ease: EASE_SMOOTH,
             }}
             className="space-y-4"
           >
@@ -584,10 +582,10 @@ export function GameDetailPage() {
               <div className="space-y-12">
                 {game.overallThoughts && (
                   <motion.section
-                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: prefersReducedMotion ? 0.14 : 0.4, ease: EASE_EDITORIAL }}
+                    viewport={{ once: true, amount: 0.12, margin: '0px 0px -30px 0px' }}
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.56, ease: EASE_SMOOTH }}
                     className="space-y-4"
                   >
                     <div className="flex items-center justify-between gap-4 border-b border-[#373936] pb-3.5">
@@ -617,12 +615,12 @@ export function GameDetailPage() {
                   <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
                     {game.liked.length > 0 && (
                       <motion.div
-                        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
                         whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.15 }}
+                        viewport={{ once: true, amount: 0.12, margin: '0px 0px -30px 0px' }}
                         transition={{
-                          duration: prefersReducedMotion ? 0.14 : 0.36,
-                          ease: EASE_EDITORIAL,
+                          duration: prefersReducedMotion ? 0 : 0.56,
+                          ease: EASE_SMOOTH,
                         }}
                         className="editorial-panel h-full p-6 sm:p-7"
                       >
@@ -659,13 +657,13 @@ export function GameDetailPage() {
 
                     {game.disliked.length > 0 && (
                       <motion.div
-                        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
                         whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.15 }}
+                        viewport={{ once: true, amount: 0.12, margin: '0px 0px -30px 0px' }}
                         transition={{
-                          duration: prefersReducedMotion ? 0.14 : 0.36,
-                          delay: prefersReducedMotion ? 0 : 0.08,
-                          ease: EASE_EDITORIAL,
+                          duration: prefersReducedMotion ? 0 : 0.56,
+                          delay: prefersReducedMotion ? 0 : 0.1,
+                          ease: EASE_SMOOTH,
                         }}
                         className="editorial-panel h-full p-6 sm:p-7"
                       >
@@ -704,10 +702,10 @@ export function GameDetailPage() {
 
                 {game.favoriteMoment && (
                   <motion.section
-                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: prefersReducedMotion ? 0.14 : 0.4, ease: EASE_EDITORIAL }}
+                    viewport={{ once: true, amount: 0.12, margin: '0px 0px -30px 0px' }}
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.58, ease: EASE_SMOOTH }}
                     className="editorial-surface-pale-sage border border-[#373936]/30 p-7 sm:p-9 space-y-3"
                   >
                     <div className="flex items-center justify-between gap-3 border-b border-[#171717]/15 pb-3">
@@ -734,10 +732,10 @@ export function GameDetailPage() {
 
                 {activeCategoryRatings.length > 0 && (
                   <motion.section
-                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: prefersReducedMotion ? 0.14 : 0.36, ease: EASE_EDITORIAL }}
+                    viewport={{ once: true, amount: 0.12, margin: '0px 0px -30px 0px' }}
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.56, ease: EASE_SMOOTH }}
                     className="editorial-panel p-6 sm:p-8 space-y-6"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#373936] pb-4">
@@ -801,13 +799,13 @@ export function GameDetailPage() {
 
           <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
             <motion.div
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              viewport={{ once: true, amount: 0.12, margin: '0px 0px -30px 0px' }}
               transition={{
-                duration: prefersReducedMotion ? 0.14 : 0.36,
-                delay: prefersReducedMotion ? 0 : 0.08,
-                ease: EASE_EDITORIAL,
+                duration: prefersReducedMotion ? 0 : 0.56,
+                delay: prefersReducedMotion ? 0 : 0.1,
+                ease: EASE_SMOOTH,
               }}
               className="editorial-panel p-6 space-y-4"
             >
