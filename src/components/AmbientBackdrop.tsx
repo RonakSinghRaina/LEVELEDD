@@ -4,14 +4,23 @@ export function AmbientBackdrop() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#171717]"
     >
-      {/* Subtle static vignette — zero per-frame SVG filter or blend-mode repaint cost */}
+      {/* Subtle layered charcoal-olive radial vignette */}
       <div
-        className="absolute inset-0 opacity-60"
+        className="absolute inset-0 opacity-80"
         style={{
           background:
-            'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(166, 180, 154, 0.035), transparent 70%)',
+            'radial-gradient(ellipse 85% 55% at 50% 0%, rgba(143, 161, 132, 0.055), transparent 72%)',
         }}
       />
+      <div
+        className="absolute inset-0 opacity-65"
+        style={{
+          background:
+            'radial-gradient(ellipse 60% 45% at 85% 100%, rgba(189, 163, 108, 0.03), transparent 70%)',
+        }}
+      />
+      {/* Whisper-light static archival film grain (composited, zero animation cost) */}
+      <div className="editorial-grain absolute inset-0 opacity-[0.03]" />
     </div>
   );
 }

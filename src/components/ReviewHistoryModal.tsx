@@ -72,7 +72,7 @@ export function ReviewHistoryModal({ open, game, onClose }: ReviewHistoryModalPr
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#373936] px-5 py-4 sm:px-7">
               <div className="space-y-1 min-w-0">
-                <p className="editorial-kicker text-[#A6B49A] inline-flex items-center gap-1.5">
+                <p className="editorial-kicker text-[#8FA184] inline-flex items-center gap-1.5">
                   <History className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Immutable Revision History</span>
                 </p>
@@ -96,7 +96,7 @@ export function ReviewHistoryModal({ open, game, onClose }: ReviewHistoryModalPr
             <div className="max-h-[70vh] overflow-y-auto px-5 py-6 sm:px-7 space-y-4">
               {loading ? (
                 <div className="flex items-center justify-center py-12 text-xs text-[#A7A29E] gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#A6B49A]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#8FA184]" />
                   <span>Loading revisions...</span>
                 </div>
               ) : error ? (
@@ -132,7 +132,7 @@ export function ReviewHistoryModal({ open, game, onClose }: ReviewHistoryModalPr
                         className="border border-[#373936] bg-[#222222] p-4 space-y-2.5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#373936] pb-2">
-                          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A6B49A]">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8FA184]">
                             Snapshot #{revisions.length - idx} · Edited by {rev.editorDisplayName}
                           </span>
                           <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#A7A29E]">
@@ -140,7 +140,7 @@ export function ReviewHistoryModal({ open, game, onClose }: ReviewHistoryModalPr
                             {dateLabel}
                           </span>
                         </div>
-                        <p className="text-xs text-[#D9DCD0]">{summary.join(' · ')}</p>
+                        <p className="text-xs text-[#C8D0C1]">{summary.join(' · ')}</p>
                         <div className="border border-[#373936] bg-[#171717] p-3 space-y-1.5 text-xs">
                           <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E]">
                             Previous: {rev.previousData.status} · Score{' '}

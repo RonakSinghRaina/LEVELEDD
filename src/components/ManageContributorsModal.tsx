@@ -59,7 +59,7 @@ function formatIsoTimestampFull(iso: string): string {
 }
 
 export function ManageContributorsModal() {
-  const { isOwner } = useAuth();
+  const { isOwner, canContribute } = useAuth();
   const {
     games,
     manageContributorsOpen,
@@ -87,26 +87,29 @@ export function ManageContributorsModal() {
 
   useEffect(() => {
     if (manageContributorsOpen) {
-      setActiveTab(manageContributorsInitialTab);
+      setActiveTab(isOwner ? manageContributorsInitialTab : 'activity');
       setFormError(null);
     }
-  }, [manageContributorsOpen, manageContributorsInitialTab]);
+  }, [manageContributorsOpen, manageContributorsInitialTab, isOwner]);
 
   useEffect(() => {
-    if (!manageContributorsOpen || !isOwner) return;
+    if (!manageContributorsOpen || !canContribute) return;
 
-    setLoadingContributors(true);
-    setContributorsError(null);
-    const unsubContributors = subscribeContributors(
-      (list) => {
-        setContributors(list);
-        setLoadingContributors(false);
-      },
-      (err) => {
-        setContributorsError(err.message);
-        setLoadingContributors(false);
-      }
-    );
+    let unsubContributors: (() => void) | null = null;
+    if (isOwner) {
+      setLoadingContributors(true);
+      setContributorsError(null);
+      unsubContributors = subscribeContributors(
+        (list) => {
+          setContributors(list);
+          setLoadingContributors(false);
+        },
+        (err) => {
+          setContributorsError(err.message);
+          setLoadingContributors(false);
+        }
+      );
+    }
 
     setLoadingRevisions(true);
     setRevisionsError(null);
@@ -122,10 +125,10 @@ export function ManageContributorsModal() {
     );
 
     return () => {
-      unsubContributors();
+      if (unsubContributors) unsubContributors();
       unsubRevisions();
     };
-  }, [manageContributorsOpen, isOwner]);
+  }, [manageContributorsOpen, canContribute, isOwner]);
 
   useEffect(() => {
     if (!manageContributorsOpen) return;
@@ -143,7 +146,7 @@ export function ManageContributorsModal() {
     [contributors]
   );
 
-  if (!isOwner) return null;
+  if (!canContribute) return null;
 
   const handleInviteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -234,12 +237,14 @@ export function ManageContributorsModal() {
             {/* Header */}
             <div className="flex items-start justify-between gap-4 border-b border-[#373936] px-5 py-4 sm:px-7">
               <div className="space-y-1">
-                <p className="editorial-kicker text-[#A6B49A]">Owner Administration</p>
+                <p className="editorial-kicker text-[#8FA184]">
+                  {isOwner ? 'Owner Administration' : 'Archive Activity'}
+                </p>
                 <h2
                   id="manage-contributors-title"
                   className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]"
                 >
-                  Contributors &amp; Activity
+                  {isOwner ? 'Contributors & Activity' : 'Recent Revision Activity'}
                 </h2>
               </div>
               <button
@@ -253,25 +258,27 @@ export function ManageContributorsModal() {
             </div>
 
             {/* Tabs */}
-            <div className="flex border-b border-[#373936] bg-[#1D1E1C] px-5 sm:px-7">
-              <button
-                type="button"
-                onClick={() => setActiveTab('contributors')}
-                className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                  activeTab === 'contributors'
-                    ? 'border-[#A6B49A] text-[#A6B49A]'
-                    : 'border-transparent text-[#A7A29E] hover:text-[#F1EEE8]'
-                }`}
-              >
-                <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Manage Contributors ({activeCount})</span>
-              </button>
+            <div className="flex border-b border-[#373936] bg-[#1B1C1A] px-5 sm:px-7">
+              {isOwner && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('contributors')}
+                  className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                    activeTab === 'contributors'
+                      ? 'border-[#8FA184] text-[#8FA184]'
+                      : 'border-transparent text-[#A7A29E] hover:text-[#F1EEE8]'
+                  }`}
+                >
+                  <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Manage Contributors ({activeCount})</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setActiveTab('activity')}
                 className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                  activeTab === 'activity'
-                    ? 'border-[#A6B49A] text-[#A6B49A]'
+                  activeTab === 'activity' || !isOwner
+                    ? 'border-[#8FA184] text-[#8FA184]'
                     : 'border-transparent text-[#A7A29E] hover:text-[#F1EEE8]'
                 }`}
               >
@@ -282,7 +289,7 @@ export function ManageContributorsModal() {
 
             {/* Body */}
             <div className="max-h-[72vh] overflow-y-auto px-5 py-6 sm:px-7 space-y-6">
-              {activeTab === 'contributors' ? (
+              {isOwner && activeTab === 'contributors' ? (
                 <>
                   {/* Invite Form */}
                   <form
@@ -306,7 +313,7 @@ export function ManageContributorsModal() {
                           htmlFor="contributor-email"
                           className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]"
                         >
-                          Google Email <span className="text-[#A6B49A]">*</span>
+                          Google Email <span className="text-[#8FA184]">*</span>
                         </label>
                         <input
                           id="contributor-email"
@@ -315,7 +322,7 @@ export function ManageContributorsModal() {
                           value={emailInput}
                           onChange={(e) => setEmailInput(e.target.value)}
                           placeholder="friend@gmail.com"
-                          className="min-h-[40px] w-full border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#A6B49A] focus:outline-none"
+                          className="min-h-[40px] w-full border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
                         />
                       </div>
 
@@ -333,7 +340,7 @@ export function ManageContributorsModal() {
                           value={displayNameInput}
                           onChange={(e) => setDisplayNameInput(e.target.value)}
                           placeholder="e.g. Alex"
-                          className="min-h-[40px] w-full border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#A6B49A] focus:outline-none"
+                          className="min-h-[40px] w-full border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -342,14 +349,14 @@ export function ManageContributorsModal() {
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                       <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E]">
-                        <ShieldCheck className="h-3.5 w-3.5 text-[#A6B49A]" aria-hidden="true" />
+                        <ShieldCheck className="h-3.5 w-3.5 text-[#8FA184]" aria-hidden="true" />
                         <span>Enforced server-side in Firestore Security Rules</span>
                       </span>
 
                       <button
                         type="submit"
                         disabled={submittingInvite}
-                        className="btn-tactile inline-flex min-h-[38px] items-center gap-2 bg-[#A6B49A] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] disabled:opacity-50 cursor-pointer"
+                        className="btn-tactile inline-flex min-h-[38px] items-center gap-2 bg-[#8FA184] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] disabled:opacity-50 cursor-pointer"
                       >
                         {submittingInvite ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -409,7 +416,7 @@ export function ManageContributorsModal() {
                                   <span
                                     className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
                                       isActive
-                                        ? 'border-[#A6B49A]/60 bg-[#A6B49A]/12 text-[#A6B49A]'
+                                        ? 'border-[#8FA184]/60 bg-[#8FA184]/12 text-[#8FA184]'
                                         : 'border-[#373936] bg-[#171717] text-[#A7A29E]'
                                     }`}
                                   >
@@ -436,7 +443,7 @@ export function ManageContributorsModal() {
                                   className={`btn-tactile inline-flex min-h-[34px] items-center gap-1.5 border px-3 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-50 ${
                                     isActive
                                       ? 'border-[#373936] text-[#A7A29E] hover:border-amber-400/50 hover:text-amber-200'
-                                      : 'border-[#A6B49A]/60 text-[#A6B49A] hover:bg-[#A6B49A]/15'
+                                      : 'border-[#8FA184]/60 text-[#8FA184] hover:bg-[#8FA184]/15'
                                   }`}
                                 >
                                   {isBusy ? (
@@ -471,8 +478,8 @@ export function ManageContributorsModal() {
                 <div className="space-y-4">
                   <p className="text-xs text-[#A7A29E] leading-relaxed">
                     Every edit or deletion automatically records an immutable snapshot before the
-                    change is applied. Revision history is read-only and visible strictly to the
-                    archive owner.
+                    change is applied. Revision history is read-only and visible to the archive
+                    owner and active contributors.
                   </p>
 
                   {revisionsError ? (
@@ -510,7 +517,7 @@ export function ManageContributorsModal() {
                                     className={`border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
                                       rev.action === 'delete'
                                         ? 'border-rose-500/40 bg-rose-950/40 text-rose-200'
-                                        : 'border-[#A6B49A]/50 bg-[#A6B49A]/12 text-[#A6B49A]'
+                                        : 'border-[#8FA184]/50 bg-[#8FA184]/12 text-[#8FA184]'
                                     }`}
                                   >
                                     {rev.action === 'delete' ? 'Deleted' : 'Edited'}
@@ -519,7 +526,7 @@ export function ManageContributorsModal() {
                                     <Link
                                       to={`/games/${currentGame.slug}`}
                                       onClick={closeManageContributors}
-                                      className="font-display text-sm font-bold text-[#F1EEE8] hover:text-[#A6B49A] transition-colors"
+                                      className="font-display text-sm font-bold text-[#F1EEE8] hover:text-[#8FA184] transition-colors"
                                     >
                                       {rev.reviewTitle}
                                     </Link>
@@ -544,7 +551,7 @@ export function ManageContributorsModal() {
                                 type="button"
                                 onClick={() => setExpandedRevId(isExpanded ? null : rev.id)}
                                 aria-expanded={isExpanded}
-                                className="inline-flex items-center gap-1 border border-[#373936] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E] hover:border-[#A6B49A] hover:text-[#F1EEE8] cursor-pointer"
+                                className="inline-flex items-center gap-1 border border-[#373936] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] cursor-pointer"
                               >
                                 <span>{isExpanded ? 'Hide Snapshot' : 'Previous Version'}</span>
                                 <ChevronDown
@@ -553,7 +560,7 @@ export function ManageContributorsModal() {
                               </button>
                             </div>
 
-                            <p className="text-xs text-[#D9DCD0]/85">{changes.join(' · ')}</p>
+                            <p className="text-xs text-[#C8D0C1]/85">{changes.join(' · ')}</p>
 
                             {isExpanded && (
                               <div className="border border-[#373936] bg-[#171717] p-3.5 space-y-2 text-xs">

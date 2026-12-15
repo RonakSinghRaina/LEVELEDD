@@ -72,7 +72,7 @@ export function CoverArtwork({
             referrerPolicy="no-referrer"
             onLoad={() => setLoaded(true)}
             onError={() => setFailed(true)}
-            className={`relative z-[1] h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`relative z-[1] h-full w-full object-cover object-center transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
               monochrome ? 'spotlight-monochrome' : ''
             }`}
           />
@@ -84,9 +84,9 @@ export function CoverArtwork({
           )}
         </>
       ) : (
-        <div className="flex h-full w-full flex-col justify-between bg-[#222222] p-5 border border-[#373936]">
+        <div className="flex h-full w-full flex-col justify-between bg-[#20211F] p-5 border border-[#373936]">
           <div className="flex items-center justify-between">
-            <span className="h-px w-8 bg-[#A6B49A]" />
+            <span className="h-px w-8 bg-[#8FA184]" />
             <span className="font-mono text-[10px] tracking-[0.2em] text-[#A7A29E] uppercase">
               Archive
             </span>

@@ -76,7 +76,7 @@ export function ConfirmDialog({
                 onClick={onCancel}
                 disabled={busy}
                 aria-label="Close dialog"
-                className="btn-tactile border border-[#373936] p-1.5 text-[#A7A29E] hover:border-[#A6B49A] hover:text-[#F1EEE8] transition-colors cursor-pointer disabled:opacity-40"
+                className="btn-tactile border border-[#373936] p-1.5 text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] transition-colors cursor-pointer disabled:opacity-40"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -89,7 +89,7 @@ export function ConfirmDialog({
                 type="button"
                 disabled={busy}
                 onClick={onCancel}
-                className="btn-tactile min-h-[40px] border border-[#373936] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#A6B49A] transition-colors cursor-pointer disabled:opacity-50"
+                className="btn-tactile min-h-[40px] border border-[#373936] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#8FA184] transition-colors cursor-pointer disabled:opacity-50"
               >
                 {cancelLabel}
               </button>
@@ -100,7 +100,7 @@ export function ConfirmDialog({
                 className={`btn-tactile inline-flex min-h-[40px] items-center justify-center gap-2 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-50 ${
                   destructive
                     ? 'bg-rose-600 text-white hover:bg-rose-500'
-                    : 'bg-[#A6B49A] text-[#171717] hover:bg-[#B9C5AE]'
+                    : 'bg-[#8FA184] text-[#171717] hover:bg-[#A4B59A]'
                 }`}
               >
                 {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}

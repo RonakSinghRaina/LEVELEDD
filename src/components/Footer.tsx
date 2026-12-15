@@ -21,7 +21,7 @@ export function Footer() {
               href="https://rawg.io/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#A7A29E] underline decoration-[#373936] underline-offset-4 hover:text-[#A6B49A] transition-colors"
+              className="text-[#A7A29E] underline decoration-[#373936] underline-offset-4 hover:text-[#8FA184] transition-colors"
             >
               RAWG
             </a>
@@ -54,7 +54,7 @@ export function Footer() {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event(REPLAY_INTRO_EVENT))}
-            className="hover:text-[#A6B49A] transition-colors cursor-pointer"
+            className="hover:text-[#8FA184] transition-colors cursor-pointer"
           >
             Replay Intro
           </button>
@@ -73,7 +73,7 @@ export function Footer() {
             <button
               type="button"
               onClick={() => void signInWithGoogle()}
-              className="hover:text-[#A6B49A] transition-colors cursor-pointer"
+              className="hover:text-[#8FA184] transition-colors cursor-pointer"
             >
               Sign In
             </button>

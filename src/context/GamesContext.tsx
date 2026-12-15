@@ -263,11 +263,12 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
 
   const openManageContributors = useCallback(
     (tab: 'contributors' | 'activity' = 'contributors') => {
-      if (!isOwner) return;
-      setManageContributorsInitialTab(tab);
+      if (!canContribute) return;
+      const safeTab = isOwner ? tab : 'activity';
+      setManageContributorsInitialTab(safeTab);
       setManageContributorsOpen(true);
     },
-    [isOwner]
+    [canContribute, isOwner]
   );
 
   const closeManageContributors = useCallback(() => {
@@ -382,7 +383,7 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
         await deleteGameDocWithRevision(game, {
           editorDisplayName: authorDisplayName || DEFAULT_OWNER_DISPLAY_NAME,
         });
-        if (isOwner && featuredGameId === game.id) {
+        if (canContribute && featuredGameId === game.id) {
           await saveFeaturedGameId('');
         }
         showToast(`Deleted "${game.title}"`, 'success');
@@ -450,28 +451,42 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
 
   const chooseFeaturedGame = useCallback(
     async (gameId: string) => {
-      if (!isOwner) return;
+      if (!canContribute) return;
       await saveFeaturedGameId(gameId);
       showToast('Updated featured favourite game.', 'success');
     },
-    [isOwner, showToast]
+    [canContribute, showToast]
   );
 
   const importGamesBatch = useCallback(
     async (
       items: { id: string; slug: string; values: GameFormValues; mode: 'create' | 'update' }[]
     ) => {
-      if (!isOwner) return;
-      await batchImportGames(items, authorDisplayName || DEFAULT_OWNER_DISPLAY_NAME);
+      if (!canContribute) return;
+      const safeItems = isOwner
+        ? items
+        : items.filter((item) => {
+            if (item.mode === 'create') return true;
+            const target = firestoreGames.find((g) => g.id === item.id);
+            return Boolean(target && canEditGame(role, user?.uid, target));
+          });
+      if (safeItems.length === 0) {
+        showToast('No permitted entries to import.', 'neutral');
+        return;
+      }
+      await batchImportGames(safeItems, authorDisplayName || DEFAULT_OWNER_DISPLAY_NAME, role);
       try {
         localStorage.setItem(PREVIEW_DISMISSED_KEY, 'true');
       } catch {
         // ignore
       }
       setPreviewDismissed(true);
-      showToast(`Imported ${items.length} ${items.length === 1 ? 'game' : 'games'} successfully.`, 'success');
+      showToast(
+        `Imported ${safeItems.length} ${safeItems.length === 1 ? 'game' : 'games'} successfully.`,
+        'success'
+      );
     },
-    [isOwner, authorDisplayName, showToast]
+    [canContribute, isOwner, role, user?.uid, firestoreGames, authorDisplayName, showToast]
   );
 
   return (

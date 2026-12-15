@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight, ChevronDown, RotateCcw, Search, Star } from 'lucide-react';
 import { GAME_STATUSES } from '../types/game';
 import { useGames } from '../context/GamesContext';
@@ -21,11 +21,60 @@ import { getAuthorFilterOptions, getGameAuthorLabel } from '../utils/contributor
 import { CoverArtwork } from '../components/CoverArtwork';
 import { RatingRing } from '../components/RatingRing';
 import { SpoilerGuard } from '../components/SpoilerGuard';
-import { RevealOnMount } from '../components/ScrollReveal';
+import { DrawingDivider, MaskedHeading, RevealOnMount } from '../components/ScrollReveal';
+
+interface LeadReviewBannerProps {
+  src: string;
+  entryNumber: string;
+  readingMins: number;
+  disableParallax: boolean;
+}
+
+function LeadReviewBanner({
+  src,
+  entryNumber,
+  readingMins,
+  disableParallax,
+}: LeadReviewBannerProps) {
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: bannerRef,
+    offset: ['start end', 'end start'],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], [-14, 24]);
+
+  return (
+    <div
+      ref={bannerRef}
+      className="relative h-40 sm:h-52 w-full overflow-hidden border-b border-[#373936] bg-[#171717]"
+    >
+      <motion.img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        style={disableParallax ? undefined : { y, scale: 1.08 }}
+        className={`h-full w-full object-cover object-center opacity-50 ${
+          disableParallax ? '' : 'will-change-transform'
+        }`}
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#20211F] via-[#20211F]/55 to-transparent" />
+      <div className="absolute top-4 left-6 right-6 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-[#A7A29E]">
+        <span className="tabular-nums text-[#8FA184]">
+          Entry {entryNumber} · Lead Review
+        </span>
+        {readingMins > 0 && <span>{readingMins} min read</span>}
+      </div>
+    </div>
+  );
+}
 
 export function JournalPage() {
   const { games, loading, dbError } = useGames();
-  const { prefersReducedMotion } = useMotionPreferences();
+  const { prefersReducedMotion, isTouchDevice } = useMotionPreferences();
+  const disableParallax = prefersReducedMotion || isTouchDevice;
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 150);
   const [statusFilter, setStatusFilter] = useState('All');
@@ -68,23 +117,23 @@ export function JournalPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 lg:px-8 space-y-14">
       {/* Editorial Header */}
-      <header className="space-y-8 border-b border-[#373936] pb-10">
+      <header className="space-y-8 pb-2">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-3">
             <RevealOnMount delay={0.03} y={10} duration={0.44}>
               <div className="flex items-center gap-3">
                 <span className="h-px w-8 bg-[#BDA36C]/70" aria-hidden="true" />
-                <p className="editorial-kicker text-[#A6B49A]">Editorial Diary</p>
+                <p className="editorial-kicker text-[#8FA184]">Editorial Diary</p>
               </div>
             </RevealOnMount>
-            <RevealOnMount delay={0.09} y={16} duration={0.52}>
+            <MaskedHeading delay={0.08}>
               <h1
                 className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
                 style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
               >
                 The Review Journal
               </h1>
-            </RevealOnMount>
+            </MaskedHeading>
             <RevealOnMount delay={0.14} y={12} duration={0.5}>
               <p className="text-sm sm:text-base text-[#A7A29E] max-w-xl leading-relaxed">
                 Long-form reflections, highlights, frustrations, and moments that lingered long after the credits.
@@ -115,14 +164,14 @@ export function JournalPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search journal entries..."
               aria-label="Search journal entries"
-              className="min-h-[42px] w-full border border-[#373936] bg-[#222222] pr-3 pl-10 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] transition-colors focus:border-[#A6B49A] focus:outline-none"
+              className="min-h-[42px] w-full border border-[#373936] bg-[#20211F] pr-3 pl-10 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] transition-colors focus:border-[#8FA184] focus:outline-none"
             />
           </div>
 
           <div
             role="group"
             aria-label="Filter journal by status"
-            className="flex flex-wrap items-center gap-1 border border-[#373936] bg-[#222222] p-1"
+            className="flex flex-wrap items-center gap-1 border border-[#373936] bg-[#20211F] p-1"
           >
             {['All', ...GAME_STATUSES].map((status) => {
               const active = statusFilter === status;
@@ -141,7 +190,7 @@ export function JournalPage() {
                       layoutId="journal-status-bg"
                       transition={prefersReducedMotion ? { duration: 0.1 } : SPRING_NAV_INDICATOR}
                       aria-hidden="true"
-                      className="absolute inset-0 bg-[#A6B49A]"
+                      className="absolute inset-0 bg-[#8FA184]"
                     />
                   )}
                   <span className="relative z-10">{status}</span>
@@ -154,9 +203,9 @@ export function JournalPage() {
             aria-label="Filter journal by contributor"
             value={authorFilter}
             onChange={(e) => setAuthorFilter(e.target.value)}
-            className={`min-h-[42px] border bg-[#222222] px-3 font-mono text-[11px] uppercase tracking-[0.12em] focus:border-[#A6B49A] focus:outline-none cursor-pointer ${
+            className={`min-h-[42px] border bg-[#20211F] px-3 font-mono text-[11px] uppercase tracking-[0.12em] focus:border-[#8FA184] focus:outline-none cursor-pointer ${
               authorFilter !== 'All'
-                ? 'border-[#A6B49A] text-[#A6B49A]'
+                ? 'border-[#8FA184] text-[#8FA184]'
                 : 'border-[#373936] text-[#F1EEE8]'
             }`}
           >
@@ -185,7 +234,7 @@ export function JournalPage() {
                   setStatusFilter('All');
                   setAuthorFilter('All');
                 }}
-                className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 border border-[#373936] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7A29E] hover:border-[#A6B49A] hover:text-[#F1EEE8] transition-colors cursor-pointer"
+                className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 border border-[#373936] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Reset</span>
@@ -194,6 +243,7 @@ export function JournalPage() {
           </AnimatePresence>
         </div>
         </RevealOnMount>
+        <DrawingDivider trigger="mount" delay={0.22} />
       </header>
 
       {dbError ? (
@@ -261,30 +311,18 @@ export function JournalPage() {
                 className="editorial-panel"
               >
                   {isLeadSpread && (game.bannerUrl || game.coverUrl) && (
-                    <div className="relative h-40 sm:h-52 w-full overflow-hidden border-b border-[#373936] bg-[#171717]">
-                      <img
-                        src={game.bannerUrl || game.coverUrl}
-                        alt=""
-                        aria-hidden="true"
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover object-center opacity-50"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#222222] via-[#222222]/55 to-transparent" />
-                      <div className="absolute top-4 left-6 right-6 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-[#A7A29E]">
-                        <span className="tabular-nums text-[#A6B49A]">
-                          Entry {String(index + 1).padStart(2, '0')} · Lead Review
-                        </span>
-                        {readingMins > 0 && <span>{readingMins} min read</span>}
-                      </div>
-                    </div>
+                    <LeadReviewBanner
+                      src={game.bannerUrl || game.coverUrl}
+                      entryNumber={String(index + 1).padStart(2, '0')}
+                      readingMins={readingMins}
+                      disableParallax={disableParallax}
+                    />
                   )}
 
                   <div className="p-5 sm:p-8 lg:p-10 space-y-7">
                     {!isLeadSpread && (
                       <div className="flex items-center justify-between border-b border-[#373936] pb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A7A29E]">
-                        <span className="tabular-nums text-[#A6B49A]">
+                        <span className="tabular-nums text-[#8FA184]">
                           Entry {String(index + 1).padStart(2, '0')}
                         </span>
                         <div className="flex items-center gap-2">
@@ -315,14 +353,14 @@ export function JournalPage() {
                           isReversedSpread ? 'sm:order-2' : ''
                         }`}
                       >
-                        <div className="overflow-hidden border border-[#373936] bg-[#171717] transition-colors duration-300 group-hover:border-[#A6B49A]">
+                        <div className="overflow-hidden border border-[#373936] bg-[#171717] transition-all duration-300 group-hover:border-[#8FA184]/80 group-hover:shadow-[0_18px_36px_-22px_rgba(143,161,132,0.3)]">
                           <CoverArtwork
                             src={game.coverUrl}
                             alt={`${game.title} cover artwork`}
                             title={game.title}
                             subtitle={platformLabel}
                             aspect="portrait"
-                            className="group-hover:[&_img]:scale-[1.03]"
+                            className="group-hover:[&_img]:scale-[1.045]"
                           />
                         </div>
                       </Link>
@@ -343,7 +381,7 @@ export function JournalPage() {
                               <Link
                                 to={`/games/${game.slug}`}
                                 state={{ coverSource: 'card', from: '/journal' }}
-                                className={`font-display font-bold uppercase tracking-[-0.02em] text-[#F1EEE8] hover:text-[#A6B49A] transition-colors leading-[1.05] ${
+                                className={`font-display font-bold uppercase tracking-[-0.02em] text-[#F1EEE8] hover:text-[#A4B59A] transition-colors leading-[1.05] ${
                                   isLeadSpread ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-3xl'
                                 }`}
                               >
@@ -362,7 +400,7 @@ export function JournalPage() {
                               <span aria-hidden="true" className="text-[#373936]">/</span>
                               <span>{platformLabel}</span>
                               <span aria-hidden="true" className="text-[#373936]">/</span>
-                              <span className="text-[#D9DCD0]/85">By {getGameAuthorLabel(game)}</span>
+                              <span className="text-[#C8D0C1]/85">By {getGameAuthorLabel(game)}</span>
                               {game.dateFinished && (
                                 <>
                                   <span aria-hidden="true" className="text-[#373936]">/</span>
@@ -378,7 +416,7 @@ export function JournalPage() {
                               {game.isSample && (
                                 <>
                                   <span aria-hidden="true" className="text-[#373936]">/</span>
-                                  <span className="text-[#A6B49A]">Sample Entry</span>
+                                  <span className="text-[#8FA184]">Sample Entry</span>
                                 </>
                               )}
                             </div>
@@ -392,7 +430,7 @@ export function JournalPage() {
                               tooltipAlign="right"
                               tooltipPosition="bottom"
                             />
-                            <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.14em] text-[#A6B49A]">
+                            <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.14em] text-[#8FA184]">
                               {ratingTier.label}
                             </span>
                           </div>
@@ -419,7 +457,7 @@ export function JournalPage() {
                               type="button"
                               onClick={() => toggleExpanded(game.id, expanded)}
                               aria-expanded={expanded}
-                              className="btn-tactile inline-flex items-center gap-2 border border-[#373936] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer"
+                              className="btn-tactile inline-flex items-center gap-2 border border-[#373936] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer"
                             >
                               <span>{expanded ? 'Collapse Review' : 'Read Full Review'}</span>
                               <motion.span
@@ -435,11 +473,11 @@ export function JournalPage() {
                           <Link
                             to={`/games/${game.slug}`}
                             state={{ coverSource: 'card', from: '/journal' }}
-                            className="group inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A6B49A] hover:text-[#F1EEE8] transition-colors"
+                            className="group inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8FA184] hover:text-[#F1EEE8] transition-colors"
                           >
                             <span>Open full page</span>
                             <ArrowUpRight
-                              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                               aria-hidden="true"
                             />
                           </Link>
@@ -494,8 +532,8 @@ export function JournalPage() {
                                       isSpoiler={game.spoilers.liked}
                                       label="What I liked contains spoilers."
                                     >
-                                      <div className="space-y-3 border-t border-[#A6B49A]/65 pt-4">
-                                        <h3 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#A6B49A]">
+                                      <div className="space-y-3 border-t border-[#8FA184]/55 pt-4">
+                                        <h3 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#8FA184]">
                                           What I Liked
                                         </h3>
                                         <ul className="space-y-2.5 text-sm text-[#F1EEE8]/85 leading-relaxed">
@@ -503,7 +541,7 @@ export function JournalPage() {
                                             <li key={idx} className="flex items-start gap-2.5">
                                               <span
                                                 aria-hidden="true"
-                                                className="font-mono text-xs text-[#A6B49A] pt-0.5 shrink-0"
+                                                className="font-mono text-xs text-[#8FA184] pt-0.5 shrink-0"
                                               >
                                                 +
                                               </span>
@@ -548,14 +586,14 @@ export function JournalPage() {
                                   isSpoiler={game.spoilers.favoriteMoment}
                                   label="Memorable moment contains story spoilers."
                                 >
-                                  <div className="editorial-surface-pale-sage border border-[#373936]/30 px-6 py-6 sm:px-8 sm:py-7 space-y-2.5">
+                                  <div className="editorial-surface-pale-sage px-6 py-6 sm:px-8 sm:py-7 space-y-2.5">
                                     <div className="flex items-center gap-2.5">
-                                      <span className="h-px w-6 bg-[#171717]/40" aria-hidden="true" />
-                                      <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/70">
+                                      <span className="h-px w-6 bg-[#BDA36C]/60" aria-hidden="true" />
+                                      <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8FA184]">
                                         Favourite Moment
                                       </h3>
                                     </div>
-                                    <blockquote className="font-display text-lg sm:text-xl font-bold leading-[1.45] text-[#171717] max-w-[54ch]">
+                                    <blockquote className="font-display text-lg sm:text-xl font-bold leading-[1.45] text-[#F1EEE8] max-w-[54ch]">
                                       &ldquo;{game.favoriteMoment}&rdquo;
                                     </blockquote>
                                   </div>
@@ -564,7 +602,7 @@ export function JournalPage() {
 
                               {game.personalTags.length > 0 && (
                                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7A29E]">
-                                  <span className="text-[#A6B49A]">Notes:</span>
+                                  <span className="text-[#8FA184]">Notes:</span>
                                   {game.personalTags.map((tag, i) => (
                                     <span key={tag} className="inline-flex items-center gap-2.5">
                                       <span>{tag}</span>

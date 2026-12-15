@@ -34,7 +34,7 @@ export type WishlistViewMode = 'grid' | 'list';
 export const WISHLIST_LIMITS = {
   idMaxLength: 128,
   titleMaxLength: 160,
-  urlMaxLength: 1000,
+  urlMaxLength: 2000,
   developerMaxLength: 120,
   expectedReleaseDateMaxLength: 32,
   customPlatformMaxLength: 60,

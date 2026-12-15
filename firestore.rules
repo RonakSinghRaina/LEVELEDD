@@ -38,7 +38,7 @@ service cloud.firestore {
         && userEmail() == 'ronaksingh3024@gmail.com';
     }
 
-    // Parameterized path segment lookup (avoids function calls inside $(...) path interpolation)
+    // Parameterized path segment lookups (avoids function calls inside $(...) path interpolation)
     function isActiveContributorDoc(emailKey) {
       return exists(/databases/$(database)/documents/contributors/$(emailKey))
         && get(/databases/$(database)/documents/contributors/$(emailKey)).data.status == 'active';
@@ -53,12 +53,31 @@ service cloud.firestore {
         );
     }
 
+    function isOwnerOrContributor() {
+      return isOwner() || isApprovedContributor();
+    }
+
     function isDocCreator(data) {
       return isVerifiedUser()
         && (
           (('createdByUid' in data) && data.createdByUid is string && data.createdByUid == request.auth.uid)
           || (!('createdByUid' in data) && ('ownerId' in data) && data.ownerId is string && data.ownerId == request.auth.uid)
         );
+    }
+
+    function isValidRevisionTargetUpdate(reviewId) {
+      return exists(/databases/$(database)/documents/games/$(reviewId))
+        && getAfter(/databases/$(database)/documents/games/$(reviewId)).data.updatedAt == request.time;
+    }
+
+    function isValidRevisionTargetDelete(reviewId) {
+      return exists(/databases/$(database)/documents/games/$(reviewId))
+        && !existsAfter(/databases/$(database)/documents/games/$(reviewId));
+    }
+
+    function isRevisionTargetCreator(reviewId) {
+      return exists(/databases/$(database)/documents/games/$(reviewId))
+        && isDocCreator(get(/databases/$(database)/documents/games/$(reviewId)).data);
     }
 
     function isValidId(id) {
@@ -214,7 +233,7 @@ service cloud.firestore {
           'priority', 'note', 'dateAdded', 'order', 'createdAt', 'updatedAt'
         ])
         && data.id == itemId
-        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
         && data.coverUrl is string && data.coverUrl.size() <= 2000
         && (!('developer' in data) || data.developer == null || (data.developer is string && data.developer.size() <= 120))
@@ -234,7 +253,7 @@ service cloud.firestore {
     function isValidSiteSettings(data) {
       return data.keys().hasAll(['featuredGameId', 'ownerId', 'updatedAt'])
         && data.keys().hasOnly(['featuredGameId', 'ownerId', 'updatedAt'])
-        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
         && data.featuredGameId is string
         && data.featuredGameId.size() <= 128
         && (data.featuredGameId == '' || isValidId(data.featuredGameId))
@@ -243,7 +262,7 @@ service cloud.firestore {
 
     // 4. Collection: /games/{gameId}
     // Publicly browsable shared archive. Owner has full CRUD; active invited contributors can create
-    // and edit/delete only reviews they created.
+    // and edit/delete ONLY reviews they created (never another person's review).
     match /games/{gameId} {
       allow get: if isValidId(gameId);
       allow list: if true;
@@ -256,7 +275,7 @@ service cloud.firestore {
         && incoming().createdByUid == request.auth.uid
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
-        && (isOwner() || isApprovedContributor());
+        && isOwnerOrContributor();
 
       allow update: if isVerifiedUser()
         && isValidId(gameId)
@@ -356,25 +375,25 @@ service cloud.firestore {
     }
 
     // 6. Collection: /gameRevisions/{revisionId}
-    // Immutable append-only revision snapshots for review edits & deletions. Owner-readable only.
+    // Immutable append-only revision snapshots for review edits & deletions.
+    // Readable by owner & active contributors; append-only for own reviews (or any review for owner).
     match /gameRevisions/{revisionId} {
-      allow get: if isOwner() && isValidId(revisionId);
-      allow list: if isOwner();
+      allow get: if isOwnerOrContributor() && isValidId(revisionId);
+      allow list: if isOwnerOrContributor();
 
       allow create: if isVerifiedUser()
         && isValidId(revisionId)
         && isValidGameRevision(incoming(), revisionId)
         && incoming().revisedAt == request.time
-        && exists(/databases/$(database)/documents/games/$(incoming().reviewId))
         && (
-          (incoming().action == 'update' && getAfter(/databases/$(database)/documents/games/$(incoming().reviewId)).data.updatedAt == request.time)
-          || (incoming().action == 'delete' && !existsAfter(/databases/$(database)/documents/games/$(incoming().reviewId)))
+          (incoming().action == 'update' && isValidRevisionTargetUpdate(request.resource.data.reviewId))
+          || (incoming().action == 'delete' && isValidRevisionTargetDelete(request.resource.data.reviewId))
         )
         && (
           isOwner()
           || (
             isApprovedContributor()
-            && isDocCreator(get(/databases/$(database)/documents/games/$(incoming().reviewId)).data)
+            && isRevisionTargetCreator(request.resource.data.reviewId)
           )
         );
 
@@ -383,18 +402,19 @@ service cloud.firestore {
     }
 
     // 7. Collection: /wishlist/{itemId}
-    // Separate Want to Play collection: publicly browsable, strictly OWNER-ONLY writes.
+    // Separate Want to Play collection: publicly browsable; full CRUD for verified owner & active contributors.
     match /wishlist/{itemId} {
       allow get: if isValidId(itemId);
       allow list: if true;
 
-      allow create: if isOwner()
+      allow create: if isOwnerOrContributor()
         && isValidId(itemId)
         && isValidWishlistItem(incoming(), itemId)
+        && incoming().ownerId == request.auth.uid
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
-      allow update: if isOwner()
+      allow update: if isOwnerOrContributor()
         && isValidId(itemId)
         && isValidWishlistItem(incoming(), itemId)
         && incoming().id == existing().id
@@ -407,28 +427,29 @@ service cloud.firestore {
           'note', 'dateAdded', 'order', 'updatedAt'
         ]);
 
-      allow delete: if isOwner() && isValidId(itemId);
+      allow delete: if isOwnerOrContributor() && isValidId(itemId);
     }
 
     // 8. Collection: /settings/{settingId}
-    // Site-level preferences: publicly readable featured game, strictly OWNER-ONLY writes.
+    // Site-level preferences: publicly readable featured game; writable by verified owner & active contributors.
     match /settings/{settingId} {
       allow get: if settingId == 'featured';
       allow list: if false;
 
-      allow create: if isOwner()
+      allow create: if isOwnerOrContributor()
         && settingId == 'featured'
         && isValidSiteSettings(incoming())
+        && incoming().ownerId == request.auth.uid
         && incoming().updatedAt == request.time;
 
-      allow update: if isOwner()
+      allow update: if isOwnerOrContributor()
         && settingId == 'featured'
         && isValidSiteSettings(incoming())
-        && incoming().ownerId == existing().ownerId
+        && incoming().ownerId == request.auth.uid
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['featuredGameId', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['featuredGameId', 'ownerId', 'updatedAt']);
 
-      allow delete: if isOwner() && settingId == 'featured';
+      allow delete: if isOwnerOrContributor() && settingId == 'featured';
     }
   }
 }

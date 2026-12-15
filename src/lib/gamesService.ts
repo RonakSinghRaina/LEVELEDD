@@ -489,11 +489,13 @@ export async function saveFeaturedGameId(featuredGameId: string): Promise<void> 
     throw new Error('You must be signed in with a verified account to update site settings.');
   }
   try {
-    await setDoc(doc(db, SETTINGS_COLLECTION, FEATURED_DOC_ID), {
-      featuredGameId: clampString(featuredGameId, BLUEPRINT_LIMITS.idMaxLength),
-      ownerId: uid,
-      updatedAt: serverTimestamp(),
-    });
+    await commitWithTokenRetry(() =>
+      setDoc(doc(db, SETTINGS_COLLECTION, FEATURED_DOC_ID), {
+        featuredGameId: clampString(featuredGameId, BLUEPRINT_LIMITS.idMaxLength),
+        ownerId: uid,
+        updatedAt: serverTimestamp(),
+      })
+    );
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -501,34 +503,37 @@ export async function saveFeaturedGameId(featuredGameId: string): Promise<void> 
 
 export async function batchImportGames(
   items: { id: string; slug: string; values: GameFormValues; mode: 'create' | 'update' }[],
-  ownerDisplayName: string
+  authorDisplayName: string,
+  role: UserRole = 'owner'
 ): Promise<void> {
   if (items.length === 0) return;
   try {
     const chunkSize = 400;
     for (let i = 0; i < items.length; i += chunkSize) {
       const chunk = items.slice(i, i + chunkSize);
-      const batch = writeBatch(db);
-      for (const item of chunk) {
-        const ref = doc(db, GAMES_COLLECTION, item.id);
-        if (item.mode === 'update') {
-          batch.update(
-            ref,
-            buildFirestorePayload(item.id, item.slug, item.values, false, {
-              role: 'owner',
-            })
-          );
-        } else {
-          batch.set(
-            ref,
-            buildFirestorePayload(item.id, item.slug, item.values, true, {
-              authorDisplayName: ownerDisplayName,
-              role: 'owner',
-            })
-          );
+      await commitWithTokenRetry(async () => {
+        const batch = writeBatch(db);
+        for (const item of chunk) {
+          const ref = doc(db, GAMES_COLLECTION, item.id);
+          if (item.mode === 'update') {
+            batch.update(
+              ref,
+              buildFirestorePayload(item.id, item.slug, item.values, false, {
+                role,
+              })
+            );
+          } else {
+            batch.set(
+              ref,
+              buildFirestorePayload(item.id, item.slug, item.values, true, {
+                authorDisplayName,
+                role,
+              })
+            );
+          }
         }
-      }
-      await batch.commit();
+        await batch.commit();
+      });
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, GAMES_COLLECTION);

@@ -21,7 +21,7 @@ import {
 } from '../utils/contributorHelpers';
 import { CoverArtwork } from '../components/CoverArtwork';
 import { RatingRing } from '../components/RatingRing';
-import { RevealOnMount, ScrollReveal } from '../components/ScrollReveal';
+import { DrawingDivider, MaskedHeading, RevealOnMount, ScrollReveal } from '../components/ScrollReveal';
 
 export function RankingsPage() {
   const { games, loading, dbError } = useGames();
@@ -52,23 +52,23 @@ export function RankingsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 lg:px-8 space-y-14">
-      <header className="space-y-4 border-b border-[#373936] pb-10">
+      <header className="space-y-4 pb-2">
         <RevealOnMount delay={0.03} y={10} duration={0.44}>
           <div className="flex items-center gap-3">
             <span className="h-px w-8 bg-[#BDA36C]/70" aria-hidden="true" />
-            <p className="editorial-kicker text-[#A6B49A]">Curated Order</p>
+            <p className="editorial-kicker text-[#8FA184]">Curated Order</p>
           </div>
         </RevealOnMount>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2.5">
-            <RevealOnMount delay={0.09} y={16} duration={0.52}>
+            <MaskedHeading delay={0.08}>
               <h1
                 className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
                 style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
               >
                 Personal Rankings
               </h1>
-            </RevealOnMount>
+            </MaskedHeading>
             <RevealOnMount delay={0.14} y={12} duration={0.5}>
               <p className="text-sm sm:text-base text-[#A7A29E] max-w-xl leading-relaxed">
                 Every rated title ordered by personal score. Identical ratings share the exact same rank; unrated and wishlist titles remain excluded.
@@ -82,9 +82,9 @@ export function RankingsPage() {
                   aria-label="Filter rankings by contributor"
                   value={authorFilter}
                   onChange={(e) => setAuthorFilter(e.target.value)}
-                  className={`min-h-[38px] border bg-[#222222] px-3 font-mono text-[11px] uppercase tracking-[0.12em] focus:border-[#A6B49A] focus:outline-none cursor-pointer ${
+                  className={`min-h-[38px] border bg-[#20211F] px-3 font-mono text-[11px] uppercase tracking-[0.12em] focus:border-[#8FA184] focus:outline-none cursor-pointer ${
                     authorFilter !== 'All'
-                      ? 'border-[#A6B49A] text-[#A6B49A]'
+                      ? 'border-[#8FA184] text-[#8FA184]'
                       : 'border-[#373936] text-[#F1EEE8]'
                   }`}
                 >
@@ -107,6 +107,7 @@ export function RankingsPage() {
             </RevealOnMount>
           )}
         </div>
+        <DrawingDivider trigger="mount" delay={0.2} />
       </header>
 
       {dbError ? (
@@ -134,11 +135,11 @@ export function RankingsPage() {
         </motion.div>
       ) : (
         <div className="space-y-14">
-          {/* Rank #01 Feature Band (Charcoal Black + Sage Green Architectural Contrast) */}
+          {/* Rank #01 Feature Band (Charcoal Black + Smoked Charcoal-Olive Architectural Contrast) */}
           {topOne && (
             <section aria-label="Top ranked game" className="space-y-4">
               <div className="flex items-baseline justify-between">
-                <h2 className="editorial-kicker text-[#A6B49A]">Top of the Archive</h2>
+                <h2 className="editorial-kicker text-[#8FA184]">Top of the Archive</h2>
                 <span className="font-mono text-xs uppercase tracking-[0.14em] tabular-nums text-[#BDA36C]">
                   {topOne.isTied ? 'Tied for Rank 01' : 'Rank 01'}
                 </span>
@@ -148,7 +149,7 @@ export function RankingsPage() {
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.58, delay: 0.22, ease: EASE_SMOOTH }}
-                className="group relative overflow-hidden border border-[#373936] bg-[#222222]"
+                className="group relative overflow-hidden border border-[#8FA184]/30 bg-[#1E201D] transition-colors duration-300 hover:border-[#8FA184]/65"
               >
                 {/* Oversized ghost rank numeral */}
                 <span
@@ -167,28 +168,30 @@ export function RankingsPage() {
                       state={{ coverSource: 'spotlight', from: '/rankings' }}
                       className="w-44 sm:w-56 lg:w-full max-w-[240px] block outline-none"
                     >
-                      <div className="aspect-[3/4] overflow-hidden border border-[#373936] transition-colors group-hover:border-[#A6B49A]">
+                      <div className="aspect-[3/4] overflow-hidden border border-[#373936] transition-colors duration-300 group-hover:border-[#8FA184]/80">
                         <CoverArtwork
                           src={topOne.game.coverUrl}
                           alt={`${topOne.game.title} cover artwork`}
                           title={topOne.game.title}
                           aspect="portrait"
-                          className="h-full w-full group-hover:[&_img]:scale-[1.03]"
+                          className="h-full w-full group-hover:[&_img]:scale-[1.045]"
                           priority
                         />
                       </div>
                     </Link>
                   </div>
 
-                  {/* Right: High-Contrast Sage Green Feature Column */}
-                  <div className="lg:col-span-8 editorial-surface-sage p-6 sm:p-9 lg:p-11 flex flex-col justify-between gap-6">
+                  {/* Right: High-Contrast Smoked Charcoal-Olive Feature Column */}
+                  <div className="lg:col-span-8 editorial-surface-sage border-none p-6 sm:p-9 lg:p-11 flex flex-col justify-between gap-6">
                     <div className="space-y-5">
                       <div className="flex items-start justify-between gap-4">
                         <div className="space-y-2 min-w-0">
-                          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#171717]/75">
-                            <span>{getRatingTier(topOne.game.rating).label}</span>
-                            <span aria-hidden="true">/</span>
-                            <span>
+                          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A7A29E]">
+                            <span className="text-[#8FA184]">
+                              {getRatingTier(topOne.game.rating).label}
+                            </span>
+                            <span aria-hidden="true" className="text-[#373936]">/</span>
+                            <span className="text-[#C8D0C1]">
                               {topOne.game.developer || getDisplayPlatform(topOne.game)}
                             </span>
                           </div>
@@ -197,13 +200,13 @@ export function RankingsPage() {
                             <Link
                               to={`/games/${topOne.game.slug}`}
                               state={{ coverSource: 'spotlight', from: '/rankings' }}
-                              className="font-display text-2xl sm:text-3xl lg:text-[2.35rem] font-extrabold uppercase tracking-[-0.03em] text-[#171717] hover:opacity-75 transition-opacity leading-[1.02]"
+                              className="font-display text-2xl sm:text-3xl lg:text-[2.35rem] font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] hover:text-[#A4B59A] transition-colors leading-[1.02]"
                             >
                               {topOne.game.title}
                             </Link>
                             {topOne.game.isFavorite && (
                               <span
-                                className="inline-flex h-6 w-6 shrink-0 items-center justify-center bg-[#171717]"
+                                className="inline-flex h-6 w-6 shrink-0 items-center justify-center border border-[#BDA36C]/45 bg-[#171717]"
                                 aria-label="Favourite"
                               >
                                 <Star
@@ -224,19 +227,19 @@ export function RankingsPage() {
                         />
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#171717]/80 border-y border-[#171717]/20 py-3">
-                        <span className="font-semibold text-[#171717]">{topOne.game.status}</span>
-                        <span aria-hidden="true">/</span>
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7A29E] border-y border-[#373936] py-3">
+                        <span className="font-semibold text-[#F1EEE8]">{topOne.game.status}</span>
+                        <span aria-hidden="true" className="text-[#373936]">/</span>
                         <span>{getDisplayPlatform(topOne.game)}</span>
-                        <span aria-hidden="true">/</span>
+                        <span aria-hidden="true" className="text-[#373936]">/</span>
                         <span className="tabular-nums">{topOne.game.releaseYear}</span>
-                        <span aria-hidden="true">/</span>
-                        <span className="font-medium text-[#171717]">
+                        <span aria-hidden="true" className="text-[#373936]">/</span>
+                        <span className="font-medium text-[#C8D0C1]">
                           By {getGameAuthorLabel(topOne.game)}
                         </span>
                         {topOne.game.hoursPlayed !== null && (
                           <>
-                            <span aria-hidden="true">/</span>
+                            <span aria-hidden="true" className="text-[#373936]">/</span>
                             <span className="tabular-nums">
                               {topOne.game.hoursPlayed}h played
                             </span>
@@ -244,7 +247,7 @@ export function RankingsPage() {
                         )}
                         {topOne.game.dateFinished && (
                           <>
-                            <span aria-hidden="true" className="hidden sm:inline">/</span>
+                            <span aria-hidden="true" className="hidden sm:inline text-[#373936]">/</span>
                             <span className="hidden sm:inline">
                               Finished {formatDateReadable(topOne.game.dateFinished)}
                             </span>
@@ -255,7 +258,7 @@ export function RankingsPage() {
                       {topOne.game.overallThoughts &&
                         !topOne.game.spoilers.wholeReview &&
                         !topOne.game.spoilers.overallThoughts && (
-                          <p className="text-sm sm:text-[15px] text-[#171717]/88 leading-relaxed line-clamp-3 max-w-2xl">
+                          <p className="text-sm sm:text-[15px] text-[#D8D4CD] leading-relaxed line-clamp-3 max-w-2xl">
                             {topOne.game.overallThoughts}
                           </p>
                         )}
@@ -265,11 +268,11 @@ export function RankingsPage() {
                       <Link
                         to={`/games/${topOne.game.slug}`}
                         state={{ coverSource: 'spotlight', from: '/rankings' }}
-                        className="group/link inline-flex items-center gap-2 border border-[#171717] bg-[#171717] px-5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F1EEE8] hover:bg-transparent hover:text-[#171717] transition-colors"
+                        className="btn-tactile group/link inline-flex items-center gap-2 bg-[#8FA184] px-5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] transition-colors"
                       >
                         <span>Read complete entry</span>
                         <ArrowUpRight
-                          className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+                          className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
                           aria-hidden="true"
                         />
                       </Link>
@@ -299,23 +302,23 @@ export function RankingsPage() {
                     <Link
                       to={`/games/${game.slug}`}
                       state={{ coverSource: 'card', from: '/rankings' }}
-                      className="group editorial-panel block h-full p-5 sm:p-6 transition-colors hover:border-[#A6B49A]"
+                      className="group editorial-panel block h-full p-5 sm:p-6 transition-all duration-300 hover:border-[#8FA184]/80 hover:shadow-[0_18px_36px_-22px_rgba(143,161,132,0.28)]"
                     >
                       <div className="flex items-start gap-5">
-                        <div className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#A6B49A] transition-colors">
+                        <div className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#8FA184] transition-colors">
                           <CoverArtwork
                             src={game.coverUrl}
                             alt={`${game.title} cover artwork`}
                             title={game.title}
                             aspect="portrait"
-                            className="h-full w-full group-hover:[&_img]:scale-[1.03]"
+                            className="h-full w-full group-hover:[&_img]:scale-[1.045]"
                           />
                         </div>
 
                         <div className="min-w-0 flex-1 space-y-3">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <span className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums leading-none text-[#BDA36C] group-hover:text-[#A6B49A] transition-colors">
+                              <span className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums leading-none text-[#BDA36C] group-hover:text-[#8FA184] transition-colors">
                                 {String(rank).padStart(2, '0')}
                               </span>
                               {isTied && (
@@ -328,7 +331,7 @@ export function RankingsPage() {
                           </div>
 
                           <div className="flex items-center gap-1.5">
-                            <h3 className="font-display text-lg sm:text-xl font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors line-clamp-2 leading-tight">
+                            <h3 className="font-display text-lg sm:text-xl font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A4B59A] transition-colors line-clamp-2 leading-tight">
                               {game.title}
                             </h3>
                             {game.isFavorite && (
@@ -355,19 +358,24 @@ export function RankingsPage() {
           {ranksFourToTen.length > 0 && (
             <section aria-label="Top 10 remaining titles" className="space-y-5">
               <ScrollReveal y={16} duration={0.5}>
-                <div className="flex items-baseline justify-between border-b border-[#373936] pb-4">
-                  <h2 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
-                    Top 10 Standouts
-                  </h2>
-                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#A7A29E] tabular-nums">
-                    {ranksFourToTen.length === 1
-                      ? 'Rank 04'
-                      : `Ranks 04 — ${String(Math.min(10, rankedGames.length)).padStart(2, '0')}`}
-                  </span>
+                <div className="space-y-4">
+                  <div className="flex items-baseline justify-between">
+                    <MaskedHeading trigger="scroll">
+                      <h2 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                        Top 10 Standouts
+                      </h2>
+                    </MaskedHeading>
+                    <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#A7A29E] tabular-nums">
+                      {ranksFourToTen.length === 1
+                        ? 'Rank 04'
+                        : `Ranks 04 — ${String(Math.min(10, rankedGames.length)).padStart(2, '0')}`}
+                    </span>
+                  </div>
+                  <DrawingDivider />
                 </div>
               </ScrollReveal>
 
-              <ol className="divide-y divide-[#373936] border border-[#373936] bg-[#222222]">
+              <ol className="divide-y divide-[#373936] border border-[#373936] bg-[#20211F]">
                 {ranksFourToTen.map(({ game, rank, isTied }, index) => (
                   <motion.li
                     key={game.id}
@@ -386,7 +394,7 @@ export function RankingsPage() {
                       className="group flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6 hover:bg-[#1C1D1B] transition-colors"
                     >
                       <div className="w-11 sm:w-14 shrink-0 text-center">
-                        <span className="block font-display text-2xl sm:text-3xl font-extrabold tabular-nums leading-none text-[#A7A29E] group-hover:text-[#A6B49A] transition-colors">
+                        <span className="block font-display text-2xl sm:text-3xl font-extrabold tabular-nums leading-none text-[#A7A29E] group-hover:text-[#8FA184] transition-colors">
                           {String(rank).padStart(2, '0')}
                         </span>
                         {isTied && (
@@ -396,19 +404,19 @@ export function RankingsPage() {
                         )}
                       </div>
 
-                      <div className="w-12 sm:w-14 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#A6B49A] transition-colors">
+                      <div className="w-12 sm:w-14 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#8FA184] transition-colors">
                         <CoverArtwork
                           src={game.coverUrl}
                           alt={`${game.title} cover artwork`}
                           title={game.title}
                           aspect="portrait"
-                          className="group-hover:[&_img]:scale-[1.03]"
+                          className="group-hover:[&_img]:scale-[1.045]"
                         />
                       </div>
 
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center gap-2">
-                          <h3 className="font-display text-base sm:text-lg font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors truncate">
+                          <h3 className="font-display text-base sm:text-lg font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A4B59A] transition-colors truncate">
                             {game.title}
                           </h3>
                           {game.isFavorite && (
@@ -423,7 +431,7 @@ export function RankingsPage() {
                           <span aria-hidden="true" className="text-[#373936]">/</span>
                           <span>{game.status}</span>
                           <span aria-hidden="true" className="text-[#373936]">/</span>
-                          <span className="text-[#D9DCD0]/80">By {getGameAuthorLabel(game)}</span>
+                          <span className="text-[#C8D0C1]/85">By {getGameAuthorLabel(game)}</span>
                           <span aria-hidden="true" className="text-[#373936] hidden sm:inline">/</span>
                           <span className="tabular-nums hidden sm:inline">
                             {game.releaseYear}
@@ -442,11 +450,14 @@ export function RankingsPage() {
           {/* Beyond Top 10 */}
           {beyondTopTen.length > 0 && (
             <section aria-label="Complete ranking beyond Top 10" className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#373936] pt-8">
+              <DrawingDivider />
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                 <div>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
-                    Complete Ranking
-                  </h2>
+                  <MaskedHeading trigger="scroll">
+                    <h2 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                      Complete Ranking
+                    </h2>
+                  </MaskedHeading>
                   <p className="text-xs text-[#A7A29E]">
                     {beyondTopTen.length} additional rated{' '}
                     {beyondTopTen.length === 1 ? 'title' : 'titles'} ranked below Top 10
@@ -456,7 +467,7 @@ export function RankingsPage() {
                   type="button"
                   onClick={() => setShowComplete((v) => !v)}
                   aria-expanded={showComplete}
-                  className="btn-tactile inline-flex items-center gap-2 border border-[#373936] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer"
+                  className="btn-tactile inline-flex items-center gap-2 border border-[#373936] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer"
                 >
                   <span>
                     {showComplete ? 'Collapse List' : `Show All ${rankedGames.length} Games`}
@@ -478,7 +489,7 @@ export function RankingsPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                     transition={{ duration: prefersReducedMotion ? 0.14 : 0.26, ease: EASE_EDITORIAL }}
-                    className="divide-y divide-[#373936] border border-[#373936] bg-[#222222]"
+                    className="divide-y divide-[#373936] border border-[#373936] bg-[#20211F]"
                   >
                     {beyondTopTen.map(({ game, rank, isTied }) => (
                       <li key={game.id}>
@@ -499,11 +510,11 @@ export function RankingsPage() {
                               alt={`${game.title} cover artwork`}
                               title={game.title}
                               aspect="portrait"
-                              className="group-hover:[&_img]:scale-[1.03]"
+                              className="group-hover:[&_img]:scale-[1.045]"
                             />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors truncate">
+                            <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A4B59A] transition-colors truncate">
                               {game.title}
                             </p>
                             <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A7A29E] truncate">

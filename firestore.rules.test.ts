@@ -81,14 +81,14 @@ export const DIRTY_DOZEN_PAYLOADS = [
   },
   {
     id: 9,
-    name: 'Contributor writing to owner-only /wishlist or /settings/featured',
+    name: 'Unapproved user writing to /wishlist or /settings/featured',
     collection: '/wishlist/wish-1',
-    actor: { uid: 'friend-a-uid', email: 'frienda@example.com', email_verified: true },
+    actor: { uid: 'stranger-uid', email: 'stranger@example.com', email_verified: true },
     expected: 'PERMISSION_DENIED',
   },
   {
     id: 10,
-    name: 'Updating or deleting immutable /gameRevisions or non-owner reading revisions',
+    name: 'Updating or deleting immutable /gameRevisions or unapproved user reading revisions',
     collection: '/gameRevisions/rev-1',
     actor: { uid: 'owner-uid', email: 'ronaksingh3024@gmail.com', email_verified: true },
     expected: 'PERMISSION_DENIED',
@@ -129,7 +129,7 @@ test('all blueprint collections have explicit match blocks in firestore.rules', 
   }
 });
 
-test('owner check enforces verified email and contributor check enforces active status in /contributors', () => {
+test('owner check enforces verified email and contributor check uses parameterized path lookups', () => {
   const rules = fs.readFileSync(RULES_PATH, 'utf8');
   assert.match(rules, /request\.auth\.token\.email_verified == true/);
   assert.match(rules, /userEmail\(\) == 'ronaksingh3024@gmail\.com'/);
@@ -137,6 +137,8 @@ test('owner check enforces verified email and contributor check enforces active 
     rules,
     /get\(\/databases\/\$\(database\)\/documents\/contributors\/\$\(emailKey\)\)\.data\.status == 'active'/
   );
+  // Ensure no function call expressions are interpolated inside $(...) path segments
+  assert.doesNotMatch(rules, /\$\([a-zA-Z_]+\(\)/);
 });
 
 test('contributors collection enforces PII isolation (owner-only list, self-or-owner get)', () => {
@@ -148,28 +150,30 @@ test('contributors collection enforces PII isolation (owner-only list, self-or-o
   assert.match(block, /allow delete:\s*if isOwner\(\)/);
 });
 
-test('gameRevisions collection is strictly immutable and owner-readable only', () => {
+test('gameRevisions collection is strictly immutable and readable by owner or active contributors', () => {
   const rules = fs.readFileSync(RULES_PATH, 'utf8');
   const block = rules.slice(rules.indexOf('match /gameRevisions/{revisionId}'), rules.indexOf('match /wishlist/{itemId}'));
-  assert.match(block, /allow get:\s*if isOwner\(\)/);
-  assert.match(block, /allow list:\s*if isOwner\(\);/);
+  assert.match(block, /allow get:\s*if isOwnerOrContributor\(\)/);
+  assert.match(block, /allow list:\s*if isOwnerOrContributor\(\);/);
+  assert.match(block, /isValidRevisionTargetUpdate\(request\.resource\.data\.reviewId\)/);
+  assert.match(block, /isRevisionTargetCreator\(request\.resource\.data\.reviewId\)/);
   assert.match(block, /allow update:\s*if false;/);
   assert.match(block, /allow delete:\s*if false;/);
 });
 
-test('wishlist and settings collections restrict all writes strictly to owner', () => {
+test('wishlist and settings collections allow writes for verified owner and active contributors only', () => {
   const rules = fs.readFileSync(RULES_PATH, 'utf8');
   const wishlistBlock = rules.slice(rules.indexOf('match /wishlist/{itemId}'), rules.indexOf('match /settings/{settingId}'));
   const settingsBlock = rules.slice(rules.indexOf('match /settings/{settingId}'));
-  assert.match(wishlistBlock, /allow create:\s*if isOwner\(\)/);
-  assert.match(wishlistBlock, /allow update:\s*if isOwner\(\)/);
-  assert.match(wishlistBlock, /allow delete:\s*if isOwner\(\)/);
-  assert.match(settingsBlock, /allow create:\s*if isOwner\(\)/);
-  assert.match(settingsBlock, /allow update:\s*if isOwner\(\)/);
-  assert.match(settingsBlock, /allow delete:\s*if isOwner\(\)/);
+  assert.match(wishlistBlock, /allow create:\s*if isOwnerOrContributor\(\)/);
+  assert.match(wishlistBlock, /allow update:\s*if isOwnerOrContributor\(\)/);
+  assert.match(wishlistBlock, /allow delete:\s*if isOwnerOrContributor\(\)/);
+  assert.match(settingsBlock, /allow create:\s*if isOwnerOrContributor\(\)/);
+  assert.match(settingsBlock, /allow update:\s*if isOwnerOrContributor\(\)/);
+  assert.match(settingsBlock, /allow delete:\s*if isOwnerOrContributor\(\)/);
 });
 
-test('games update enforces validation blueprint, immutability, and tiered affectedKeys allowlists', () => {
+test('games update enforces validation blueprint, immutability, creator-only contributor edits, and affectedKeys allowlists', () => {
   const rules = fs.readFileSync(RULES_PATH, 'utf8');
   const gamesBlock = rules.slice(rules.indexOf('match /games/{gameId}'), rules.indexOf('match /contributors/{emailKey}'));
   assert.match(gamesBlock, /isValidGame\(incoming\(\), gameId\)/);
@@ -177,5 +181,6 @@ test('games update enforces validation blueprint, immutability, and tiered affec
   assert.match(gamesBlock, /incoming\(\)\.ownerId == existing\(\)\.ownerId/);
   assert.match(gamesBlock, /incoming\(\)\.createdAt == existing\(\)\.createdAt/);
   assert.match(gamesBlock, /incoming\(\)\.updatedAt == request\.time/);
+  assert.match(gamesBlock, /isApprovedContributor\(\)\s*&& isDocCreator\(existing\(\)\)/);
   assert.match(gamesBlock, /affectedKeys\(\)\.hasOnly\(/);
 });

@@ -25,7 +25,7 @@ export function ScrollProgressBar({
           scaleX: prefersReducedMotion ? scrollYProgress : smoothProgress,
           transformOrigin: '0% 50%',
         }}
-        className="h-full w-full bg-[#A6B49A]"
+        className="h-full w-full bg-[#8FA184]"
       />
     </div>
   );

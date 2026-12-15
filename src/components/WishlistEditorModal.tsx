@@ -185,7 +185,7 @@ export function WishlistEditorModal() {
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[#373936] px-6 py-5">
               <div>
-                <p className="editorial-kicker text-[#A6B49A]">Want to Play</p>
+                <p className="editorial-kicker text-[#8FA184]">Want to Play</p>
                 <h2
                   id="wishlist-editor-title"
                   className="mt-1 font-display text-2xl font-bold text-[#F1EEE8]"
@@ -221,13 +221,13 @@ export function WishlistEditorModal() {
                       }
                     }}
                     placeholder="Search title for artwork & metadata..."
-                    className="min-h-[40px] flex-1 border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#A6B49A] focus:outline-none"
+                    className="min-h-[40px] flex-1 border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
                   />
                   <button
                     type="button"
                     disabled={rawgLoading}
                     onClick={() => void handleRawgSearch()}
-                    className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 border border-[#373936] bg-[#171717] px-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] cursor-pointer disabled:opacity-50"
+                    className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 border border-[#373936] bg-[#171717] px-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#8FA184] cursor-pointer disabled:opacity-50"
                   >
                     {rawgLoading ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -249,7 +249,7 @@ export function WishlistEditorModal() {
                         key={item.rawgId}
                         type="button"
                         onClick={() => applyRawgResult(item)}
-                        className="flex items-center gap-2.5 border border-[#373936] bg-[#171717] p-2 text-left hover:border-[#A6B49A] cursor-pointer"
+                        className="flex items-center gap-2.5 border border-[#373936] bg-[#171717] p-2 text-left hover:border-[#8FA184] cursor-pointer"
                       >
                         {item.backgroundImage && (
                           <img
@@ -288,7 +288,7 @@ export function WishlistEditorModal() {
                       value={values.title}
                       onChange={(e) => setValues((p) => ({ ...p, title: e.target.value }))}
                       placeholder="e.g. Ghost of Yotei"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#A6B49A] focus:outline-none"
+                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
                     />
                   </div>
 
@@ -303,7 +303,7 @@ export function WishlistEditorModal() {
                       value={values.coverUrl}
                       onChange={(e) => setValues((p) => ({ ...p, coverUrl: e.target.value }))}
                       placeholder="https://... (3:4 portrait recommended)"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#A6B49A] focus:outline-none"
+                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
                     />
                   </div>
 
@@ -318,7 +318,7 @@ export function WishlistEditorModal() {
                       value={values.developer}
                       onChange={(e) => setValues((p) => ({ ...p, developer: e.target.value }))}
                       placeholder="e.g. Sucker Punch Productions"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#A6B49A] focus:outline-none"
+                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -353,7 +353,7 @@ export function WishlistEditorModal() {
                           aria-pressed={active}
                           className={`min-h-[40px] border text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                             active
-                              ? 'border-[#A6B49A] bg-[#A6B49A] text-[#171717]'
+                              ? 'border-[#8FA184] bg-[#8FA184] text-[#171717]'
                               : 'border-[#373936] bg-[#222222] text-[#A7A29E] hover:text-[#F1EEE8]'
                           }`}
                         >
@@ -377,7 +377,7 @@ export function WishlistEditorModal() {
                         platform: e.target.value as GamePlatform | '',
                       }))
                     }
-                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] focus:border-[#A6B49A] focus:outline-none cursor-pointer"
+                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none cursor-pointer"
                   >
                     <option value="">Undecided / Any</option>
                     {GAME_PLATFORMS.map((p) => (
@@ -401,7 +401,7 @@ export function WishlistEditorModal() {
                     value={values.customPlatform}
                     onChange={(e) => setValues((p) => ({ ...p, customPlatform: e.target.value }))}
                     placeholder="e.g. Steam Deck"
-                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] focus:border-[#A6B49A] focus:outline-none"
+                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
                   />
                 </div>
               )}
@@ -425,7 +425,7 @@ export function WishlistEditorModal() {
                       }))
                     }
                     placeholder="2026"
-                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 font-mono text-sm text-[#F1EEE8] focus:border-[#A6B49A] focus:outline-none"
+                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 font-mono text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
                   />
                 </div>
 
@@ -442,7 +442,7 @@ export function WishlistEditorModal() {
                       setValues((p) => ({ ...p, expectedReleaseDate: e.target.value }))
                     }
                     placeholder="e.g. Fall 2026 or 2026-11-19"
-                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#A6B49A] focus:outline-none"
+                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
                   />
                 </div>
 
@@ -455,7 +455,7 @@ export function WishlistEditorModal() {
                     type="date"
                     value={values.dateAdded}
                     onChange={(e) => setValues((p) => ({ ...p, dateAdded: e.target.value }))}
-                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 font-mono text-sm text-[#F1EEE8] focus:border-[#A6B49A] focus:outline-none"
+                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 font-mono text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
                   />
                 </div>
               </div>
@@ -473,8 +473,8 @@ export function WishlistEditorModal() {
                         onClick={() => toggleGenre(genre)}
                         className={`border px-2.5 py-1 text-xs transition-colors cursor-pointer ${
                           selected
-                            ? 'border-[#A6B49A] bg-[#A6B49A]/15 text-[#A6B49A]'
-                            : 'border-[#373936] text-[#A7A29E] hover:border-[#A6B49A]/50 hover:text-[#F1EEE8]'
+                            ? 'border-[#8FA184] bg-[#8FA184]/15 text-[#8FA184]'
+                            : 'border-[#373936] text-[#A7A29E] hover:border-[#8FA184]/50 hover:text-[#F1EEE8]'
                         }`}
                       >
                         {genre}
@@ -494,12 +494,12 @@ export function WishlistEditorModal() {
                       }
                     }}
                     placeholder="Add custom genre..."
-                    className="min-h-[38px] flex-1 border border-[#373936] bg-[#222222] px-3 text-xs text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#A6B49A] focus:outline-none"
+                    className="min-h-[38px] flex-1 border border-[#373936] bg-[#222222] px-3 text-xs text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={addCustomGenre}
-                    className="inline-flex min-h-[38px] items-center gap-1 border border-[#373936] px-3 text-xs text-[#F1EEE8] hover:border-[#A6B49A] cursor-pointer"
+                    className="inline-flex min-h-[38px] items-center gap-1 border border-[#373936] px-3 text-xs text-[#F1EEE8] hover:border-[#8FA184] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add</span>
@@ -519,7 +519,7 @@ export function WishlistEditorModal() {
                   value={values.note}
                   onChange={(e) => setValues((p) => ({ ...p, note: e.target.value }))}
                   placeholder="A short note on what caught your eye—art direction, studio pedigree, combat system..."
-                  className="w-full border border-[#373936] bg-[#222222] p-3.5 text-sm leading-relaxed text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#A6B49A] focus:outline-none"
+                  className="w-full border border-[#373936] bg-[#222222] p-3.5 text-sm leading-relaxed text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
                 />
               </div>
 
@@ -542,7 +542,7 @@ export function WishlistEditorModal() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="btn-tactile inline-flex min-h-[42px] items-center gap-2 bg-[#A6B49A] px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] cursor-pointer disabled:opacity-50"
+                  className="btn-tactile inline-flex min-h-[42px] items-center gap-2 bg-[#8FA184] px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] cursor-pointer disabled:opacity-50"
                 >
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>

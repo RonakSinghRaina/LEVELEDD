@@ -173,7 +173,7 @@ export function OpeningIntro() {
           className="pointer-events-none absolute inset-y-0 left-0 w-[38vw] max-w-lg"
           style={{
             background:
-              'linear-gradient(90deg, transparent 0%, rgba(166, 180, 154, 0.09) 50%, transparent 100%)',
+              'linear-gradient(90deg, transparent 0%, rgba(143, 161, 132, 0.11) 50%, transparent 100%)',
           }}
         />
       )}
@@ -199,7 +199,7 @@ export function OpeningIntro() {
                 delay: prefersReducedMotion ? 0 : 0.14 + step * 0.07,
                 ease: EASE_EDITORIAL,
               }}
-              className="block h-3.5 w-[2px] bg-[#A6B49A]"
+              className="block h-3.5 w-[2px] bg-[#8FA184]"
             />
           ))}
         </div>
@@ -247,7 +247,7 @@ export function OpeningIntro() {
               ease: EASE_EDITORIAL,
             }}
             style={{ transformOrigin: 'left center' }}
-            className="h-full w-full bg-[#A6B49A]"
+            className="h-full w-full bg-[#8FA184]"
           />
         </div>
 
@@ -269,7 +269,7 @@ export function OpeningIntro() {
       <button
         type="button"
         onClick={dismiss}
-        className="btn-tactile fixed right-5 bottom-5 sm:right-8 sm:bottom-8 z-20 inline-flex min-h-[38px] items-center border border-[#373936] bg-[#171717] px-3.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#A7A29E] hover:border-[#A6B49A] hover:text-[#F1EEE8] cursor-pointer"
+        className="btn-tactile fixed right-5 bottom-5 sm:right-8 sm:bottom-8 z-20 inline-flex min-h-[38px] items-center border border-[#373936] bg-[#171717] px-3.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] cursor-pointer"
       >
         Skip Intro
       </button>

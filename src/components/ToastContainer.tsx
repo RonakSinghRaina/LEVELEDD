@@ -46,7 +46,7 @@ export function ToastContainer() {
                 transition={SPRING_FAVORITE}
                 className="mt-0.5 shrink-0"
               >
-                <Check className="h-4 w-4 text-[#A6B49A]" aria-hidden="true" />
+                <Check className="h-4 w-4 text-[#8FA184]" aria-hidden="true" />
               </motion.span>
             )}
             {toast.tone === 'error' && (

@@ -41,10 +41,10 @@ export function GameCard({
       }}
       whileHover={previewOnly || prefersReducedMotion ? undefined : { y: -3 }}
       whileTap={previewOnly || prefersReducedMotion ? undefined : { scale: 0.99 }}
-      className="group relative flex flex-col gap-3.5 focus-within:ring-1 focus-within:ring-[#A6B49A] focus-within:ring-offset-4 focus-within:ring-offset-[#171717]"
+      className="group relative flex flex-col gap-3.5 focus-within:ring-1 focus-within:ring-[#8FA184] focus-within:ring-offset-4 focus-within:ring-offset-[#171717]"
     >
       {/* Crisp 3:4 Portrait Cover Frame — Full Original Colour Artwork */}
-      <div className="relative aspect-[3/4] overflow-hidden border border-[#373936] bg-[#222222] transition-colors duration-300 group-hover:border-[#A6B49A]">
+      <div className="relative aspect-[3/4] overflow-hidden border border-[#373936] bg-[#20211F] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:border-[#8FA184]/80 group-hover:shadow-[0_18px_36px_-18px_rgba(0,0,0,0.85)]">
         <CoverArtwork
           src={game.coverUrl}
           alt={`${game.title} cover artwork`}
@@ -52,7 +52,7 @@ export function GameCard({
           subtitle={`${platformLabel} · ${game.releaseYear}`}
           aspect="portrait"
           priority={index < 4}
-          className="h-full w-full group-hover:[&_img]:scale-[1.03]"
+          className="h-full w-full group-hover:[&_img]:scale-[1.045]"
         />
 
         {/* Corner Rating Ring */}
@@ -72,9 +72,9 @@ export function GameCard({
       </div>
 
       {/* Clean Editorial Metadata */}
-      <div className="space-y-1.5 border-t border-[#373936] pt-3">
+      <div className="space-y-1.5 border-t border-[#373936] pt-3 transition-colors duration-300 group-hover:border-[#8FA184]/40">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="font-display text-[15px] font-bold uppercase tracking-[-0.01em] leading-snug text-[#F1EEE8] transition-colors duration-200 group-hover:text-[#A6B49A] line-clamp-1">
+          <h3 className="font-display text-[15px] font-bold uppercase tracking-[-0.01em] leading-snug text-[#F1EEE8] transition-colors duration-200 group-hover:text-[#A4B59A] line-clamp-1">
             {game.title || 'Untitled Game'}
           </h3>
           {game.releaseYear > 0 && (

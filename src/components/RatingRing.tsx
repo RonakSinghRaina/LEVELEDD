@@ -101,7 +101,7 @@ export function RatingRing({
       ref={containerRef}
       className={`relative inline-flex shrink-0 items-center justify-center rounded-full bg-[#171717]/94 border border-[#373936] ${
         interactiveScale
-          ? 'transition-colors duration-200 hover:border-[#A6B49A] focus-visible:ring-1 focus-visible:ring-[#A6B49A]'
+          ? 'transition-colors duration-200 hover:border-[#8FA184] focus-visible:ring-1 focus-visible:ring-[#8FA184]'
           : ''
       } ${className}`}
       style={{ width: px, height: px }}
@@ -134,7 +134,7 @@ export function RatingRing({
             cy={px / 2}
             r={radius}
             fill="none"
-            stroke="#A6B49A"
+            stroke="#8FA184"
             strokeWidth={stroke}
             strokeLinecap="butt"
             strokeDasharray={circumference}
@@ -195,10 +195,10 @@ export function RatingRing({
                 : { opacity: 0, y: tooltipPosition === 'top' ? 4 : -4 }
             }
             transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
-            className={`pointer-events-none absolute ${alignClass} ${positionClass} z-50 w-64 border border-[#373936] bg-[#222222] p-4 text-left shadow-[0_24px_48px_-16px_rgba(0,0,0,0.9)]`}
+            className={`pointer-events-none absolute ${alignClass} ${positionClass} z-50 w-64 border border-[#373936] bg-[#20211F] p-4 text-left shadow-[0_24px_48px_-16px_rgba(0,0,0,0.9)]`}
           >
             <div className="flex items-baseline justify-between gap-2 border-b border-[#373936] pb-2.5">
-              <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#A6B49A]">
+              <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#8FA184]">
                 {activeTier.label}
               </span>
               <span className="font-mono text-[11px] tabular-nums text-[#A7A29E]">
@@ -215,7 +215,7 @@ export function RatingRing({
                   <div
                     key={tier.label}
                     className={`flex items-center justify-between text-[11px] ${
-                      isCurrent ? 'text-[#A6B49A] font-medium' : 'text-[#A7A29E]/75'
+                      isCurrent ? 'text-[#8FA184] font-medium' : 'text-[#A7A29E]/75'
                     }`}
                   >
                     <span>{tier.label}</span>

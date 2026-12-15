@@ -75,7 +75,7 @@ export function MoveToCollectionModal() {
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#373936] pb-4">
               <div>
-                <p className="editorial-kicker text-[#A6B49A]">Collection Transfer</p>
+                <p className="editorial-kicker text-[#8FA184]">Collection Transfer</p>
                 <h2
                   id="transfer-modal-title"
                   className="mt-1 font-display text-2xl font-bold text-[#F1EEE8]"
@@ -137,7 +137,7 @@ export function MoveToCollectionModal() {
                     <p className="font-medium">Already in your played collection</p>
                     <p className="text-xs leading-relaxed text-[#D8D4CD]">
                       &ldquo;{duplicate.title}&rdquo; is already logged as{' '}
-                      <span className="text-[#A6B49A]">{duplicate.status}</span>. To avoid
+                      <span className="text-[#8FA184]">{duplicate.status}</span>. To avoid
                       creating a duplicate entry, you can open the existing log or remove this
                       item from Want to Play.
                     </p>
@@ -147,7 +147,7 @@ export function MoveToCollectionModal() {
                   <Link
                     to={`/games/${duplicate.slug}`}
                     onClick={closeTransferModal}
-                    className="inline-flex items-center gap-1.5 border border-[#373936] px-3.5 py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A]"
+                    className="inline-flex items-center gap-1.5 border border-[#373936] px-3.5 py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#8FA184]"
                   >
                     <span>Open Existing Entry</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -156,7 +156,7 @@ export function MoveToCollectionModal() {
                     type="button"
                     disabled={submitting}
                     onClick={() => void handleConfirm(true)}
-                    className="btn-tactile inline-flex items-center gap-1.5 bg-[#A6B49A] px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#171717] hover:bg-[#B9C5AE] cursor-pointer disabled:opacity-50"
+                    className="btn-tactile inline-flex items-center gap-1.5 bg-[#8FA184] px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#171717] hover:bg-[#A4B59A] cursor-pointer disabled:opacity-50"
                   >
                     {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     <span>Remove from Wishlist Only</span>
@@ -180,8 +180,8 @@ export function MoveToCollectionModal() {
                           aria-pressed={active}
                           className={`min-h-[42px] border px-3 text-xs font-medium uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                             active
-                              ? 'border-[#A6B49A] bg-[#A6B49A] text-[#171717]'
-                              : 'border-[#373936] bg-[#222222] text-[#A7A29E] hover:border-[#A6B49A]/50 hover:text-[#F1EEE8]'
+                              ? 'border-[#8FA184] bg-[#8FA184] text-[#171717]'
+                              : 'border-[#373936] bg-[#222222] text-[#A7A29E] hover:border-[#8FA184]/50 hover:text-[#F1EEE8]'
                           }`}
                         >
                           {option}
@@ -215,7 +215,7 @@ export function MoveToCollectionModal() {
                     type="button"
                     disabled={submitting}
                     onClick={() => void handleConfirm(false)}
-                    className="btn-tactile inline-flex min-h-[40px] items-center gap-2 bg-[#A6B49A] px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] cursor-pointer disabled:opacity-50"
+                    className="btn-tactile inline-flex min-h-[40px] items-center gap-2 bg-[#8FA184] px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] cursor-pointer disabled:opacity-50"
                   >
                     {submitting ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

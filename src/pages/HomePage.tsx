@@ -39,7 +39,7 @@ import {
 import { CoverArtwork } from '../components/CoverArtwork';
 import { GameCard } from '../components/GameCard';
 import { ScrollProgressBar } from '../components/ScrollProgressBar';
-import { ScrollReveal } from '../components/ScrollReveal';
+import { DrawingDivider, MaskedHeading, ScrollReveal } from '../components/ScrollReveal';
 import { HeroSpotlight } from '../components/home/HeroSpotlight';
 import { EditorialHighlights } from '../components/home/EditorialHighlights';
 import { HorizontalGameShelf } from '../components/home/HorizontalGameShelf';
@@ -74,7 +74,7 @@ export function HomePage() {
     chooseFeaturedGame,
   } = useGames();
   const { items: wishlistItems } = useWishlist();
-  const { isOwner, canContribute } = useAuth();
+  const { canContribute } = useAuth();
   const { prefersReducedMotion } = useMotionPreferences();
 
   const [filters, setFilters] = useState<GameFilterState>(INITIAL_FILTERS);
@@ -193,7 +193,7 @@ export function HomePage() {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="btn-tactile bg-[#A6B49A] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] cursor-pointer"
+            className="btn-tactile bg-[#8FA184] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] cursor-pointer"
           >
             Try Again
           </button>
@@ -210,7 +210,7 @@ export function HomePage() {
         <div className="border-b border-[#373936] bg-[#1C1D1B]">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-[#A7A29E] sm:px-6 lg:px-8">
             <p>
-              <span className="font-medium uppercase tracking-[0.14em] text-[#A6B49A]">
+              <span className="font-medium uppercase tracking-[0.14em] text-[#8FA184]">
                 Sample Showcase
               </span>
               <span className="mx-2 text-[#373936]">/</span>
@@ -232,7 +232,7 @@ export function HomePage() {
           featuredGame={featuredGame}
           allGames={games}
           favoriteGames={favoriteGames}
-          isOwner={isOwner}
+          canSelectFeatured={canContribute}
           isUsingPreviewSamples={isUsingPreviewSamples}
           onSelectFeatured={chooseFeaturedGame}
         />
@@ -258,60 +258,65 @@ export function HomePage() {
           className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8"
         >
           <ScrollReveal y={18} duration={0.54}>
-            <div className="flex flex-col gap-5 border-b border-[#373936] pb-6 sm:flex-row sm:items-end sm:justify-between">
-              <div className="space-y-2">
-                <p className="editorial-kicker text-[#A6B49A]">04 · Complete Catalogue</p>
-                <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#F1EEE8]">
-                  Full Archive
-                </h2>
-                <p className="text-sm text-[#A7A29E] tabular-nums">
-                  {loading
-                    ? 'Loading archive...'
-                    : `${filteredGames.length} of ${games.length} ${games.length === 1 ? 'title' : 'titles'} shown`}
-                </p>
-              </div>
+            <div className="space-y-6">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <div className="space-y-2">
+                  <p className="editorial-kicker text-[#8FA184]">04 · Complete Catalogue</p>
+                  <MaskedHeading trigger="scroll">
+                    <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#F1EEE8]">
+                      Full Archive
+                    </h2>
+                  </MaskedHeading>
+                  <p className="text-sm text-[#A7A29E] tabular-nums">
+                    {loading
+                      ? 'Loading archive...'
+                      : `${filteredGames.length} of ${games.length} ${games.length === 1 ? 'title' : 'titles'} shown`}
+                  </p>
+                </div>
 
-              <div
-                role="group"
-                aria-label="Collection view mode"
-                className="inline-flex self-start border border-[#373936] bg-[#222222] p-0.5"
-              >
-                {(
-                  [
-                    { id: 'grid', label: 'Cover Grid', Icon: LayoutGrid },
-                    { id: 'list', label: 'Ranked List', Icon: ListOrdered },
-                  ] as const
-                ).map(({ id, label, Icon }) => {
-                  const active = viewMode === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setViewMode(id)}
-                      aria-pressed={active}
-                      className={`btn-tactile relative inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors whitespace-nowrap cursor-pointer ${
-                        active ? 'text-[#171717]' : 'text-[#A7A29E] hover:text-[#F1EEE8]'
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId={prefersReducedMotion ? undefined : 'home-view-mode-bg'}
-                          transition={SPRING_NAV_INDICATOR}
-                          aria-hidden="true"
-                          className="absolute inset-0 bg-[#D9DCD0]"
-                        />
-                      )}
-                      <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
-                      <span className="relative z-10">{label}</span>
-                    </button>
-                  );
-                })}
+                <div
+                  role="group"
+                  aria-label="Collection view mode"
+                  className="inline-flex self-start border border-[#373936] bg-[#20211F] p-0.5"
+                >
+                  {(
+                    [
+                      { id: 'grid', label: 'Cover Grid', Icon: LayoutGrid },
+                      { id: 'list', label: 'Ranked List', Icon: ListOrdered },
+                    ] as const
+                  ).map(({ id, label, Icon }) => {
+                    const active = viewMode === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setViewMode(id)}
+                        aria-pressed={active}
+                        className={`btn-tactile relative inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors whitespace-nowrap cursor-pointer ${
+                          active ? 'text-[#171717]' : 'text-[#A7A29E] hover:text-[#F1EEE8]'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId={prefersReducedMotion ? undefined : 'home-view-mode-bg'}
+                            transition={SPRING_NAV_INDICATOR}
+                            aria-hidden="true"
+                            className="absolute inset-0 bg-[#C8D0C1]"
+                          />
+                        )}
+                        <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                        <span className="relative z-10">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+              <DrawingDivider />
             </div>
           </ScrollReveal>
 
           <ScrollReveal y={16} delay={0.06} duration={0.52}>
-            <div className="border border-[#373936] bg-[#222222] p-4 sm:p-5 space-y-4">
+            <div className="border border-[#373936] bg-[#20211F] p-4 sm:p-5 space-y-4">
             {!loading && games.length > 0 && (
               <div
                 role="group"
@@ -336,7 +341,7 @@ export function HomePage() {
                           layoutId={prefersReducedMotion ? undefined : 'home-status-pill'}
                           transition={SPRING_NAV_INDICATOR}
                           aria-hidden="true"
-                          className="absolute inset-0 bg-[#A6B49A]"
+                          className="absolute inset-0 bg-[#8FA184]"
                         />
                       )}
                       <span className="relative z-10">{status}</span>
@@ -365,7 +370,7 @@ export function HomePage() {
                   onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
                   placeholder="Search titles, studios, contributors, tags..."
                   aria-label="Search games by title"
-                  className="min-h-[42px] w-full border border-[#373936] bg-[#171717] pr-3 pl-10 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#A6B49A] focus:outline-none"
+                  className="min-h-[42px] w-full border border-[#373936] bg-[#171717] pr-3 pl-10 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
                 />
               </div>
 
@@ -374,9 +379,9 @@ export function HomePage() {
                   aria-label="Filter by contributor"
                   value={filters.author ?? 'All'}
                   onChange={(e) => setFilters((prev) => ({ ...prev, author: e.target.value }))}
-                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#A6B49A] focus:outline-none cursor-pointer ${
+                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#8FA184] focus:outline-none cursor-pointer ${
                     filters.author && filters.author !== 'All'
-                      ? 'border-[#A6B49A] text-[#A6B49A]'
+                      ? 'border-[#8FA184] text-[#8FA184]'
                       : 'border-[#373936] text-[#F1EEE8]'
                   }`}
                 >
@@ -400,7 +405,7 @@ export function HomePage() {
                   onChange={(e) =>
                     setFilters((prev) => ({ ...prev, sortBy: e.target.value as SortOption }))
                   }
-                  className="min-h-[42px] w-full border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] focus:border-[#A6B49A] focus:outline-none cursor-pointer"
+                  className="min-h-[42px] w-full border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none cursor-pointer"
                 >
                   <option value="rating-desc">Highest Rated</option>
                   <option value="rating-asc">Lowest Rated</option>
@@ -416,9 +421,9 @@ export function HomePage() {
                   aria-label="Filter by platform"
                   value={filters.platform}
                   onChange={(e) => setFilters((prev) => ({ ...prev, platform: e.target.value }))}
-                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#A6B49A] focus:outline-none cursor-pointer ${
+                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#8FA184] focus:outline-none cursor-pointer ${
                     filters.platform !== 'All'
-                      ? 'border-[#A6B49A] text-[#A6B49A]'
+                      ? 'border-[#8FA184] text-[#8FA184]'
                       : 'border-[#373936] text-[#F1EEE8]'
                   }`}
                 >
@@ -436,9 +441,9 @@ export function HomePage() {
                   aria-label="Filter by genre"
                   value={filters.genre}
                   onChange={(e) => setFilters((prev) => ({ ...prev, genre: e.target.value }))}
-                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#A6B49A] focus:outline-none cursor-pointer ${
+                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#8FA184] focus:outline-none cursor-pointer ${
                     filters.genre !== 'All'
-                      ? 'border-[#A6B49A] text-[#A6B49A]'
+                      ? 'border-[#8FA184] text-[#8FA184]'
                       : 'border-[#373936] text-[#F1EEE8]'
                   }`}
                 >
@@ -456,9 +461,9 @@ export function HomePage() {
                   aria-label="Filter by status"
                   value={filters.status}
                   onChange={(e) => setFilters((prev) => ({ ...prev, status: e.target.value }))}
-                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#A6B49A] focus:outline-none cursor-pointer ${
+                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#8FA184] focus:outline-none cursor-pointer ${
                     filters.status !== 'All'
-                      ? 'border-[#A6B49A] text-[#A6B49A]'
+                      ? 'border-[#8FA184] text-[#8FA184]'
                       : 'border-[#373936] text-[#F1EEE8]'
                   }`}
                 >
@@ -488,7 +493,7 @@ export function HomePage() {
                         type="button"
                         onClick={chip.onRemove}
                         aria-label={`Remove filter ${chip.label}`}
-                        className="inline-flex items-center gap-1.5 border border-[#A6B49A]/50 bg-[#A6B49A]/12 px-2.5 py-1 text-xs text-[#A6B49A] hover:bg-[#A6B49A]/20 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 border border-[#8FA184]/50 bg-[#8FA184]/12 px-2.5 py-1 text-xs text-[#8FA184] hover:bg-[#8FA184]/20 cursor-pointer"
                       >
                         <span>{chip.label}</span>
                         <X className="h-3 w-3" aria-hidden="true" />
@@ -499,7 +504,7 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#A6B49A] hover:text-[#D9DCD0] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#8FA184] hover:text-[#C8D0C1] cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Clear all</span>
@@ -521,7 +526,7 @@ export function HomePage() {
               ))}
             </div>
           ) : games.length === 0 ? (
-            <div className="border border-[#373936] bg-[#222222] px-6 py-16 text-center space-y-4">
+            <div className="border border-[#373936] bg-[#20211F] px-6 py-16 text-center space-y-4">
               <h3 className="font-display text-2xl font-bold text-[#F1EEE8]">
                 Your game archive is empty
               </h3>
@@ -534,7 +539,7 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={openAddGame}
-                    className="btn-tactile inline-flex items-center gap-2 bg-[#A6B49A] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] cursor-pointer"
+                    className="btn-tactile inline-flex items-center gap-2 bg-[#8FA184] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] cursor-pointer"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>Add First Review</span>
@@ -543,7 +548,7 @@ export function HomePage() {
               )}
             </div>
           ) : filteredGames.length === 0 ? (
-            <div className="border border-[#373936] bg-[#222222] px-6 py-14 text-center space-y-4">
+            <div className="border border-[#373936] bg-[#20211F] px-6 py-14 text-center space-y-4">
               <h3 className="font-display text-xl font-bold text-[#F1EEE8]">
                 No matching games found
               </h3>
@@ -553,7 +558,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="btn-tactile inline-flex items-center gap-2 border border-[#A6B49A] px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#A6B49A] hover:bg-[#A6B49A]/12 cursor-pointer"
+                className="btn-tactile inline-flex items-center gap-2 border border-[#8FA184] px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#8FA184] hover:bg-[#8FA184]/12 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear All Filters</span>
@@ -566,7 +571,7 @@ export function HomePage() {
               ))}
             </div>
           ) : (
-            <div className="divide-y divide-[#373936] border border-[#373936] bg-[#222222]">
+            <div className="divide-y divide-[#373936] border border-[#373936] bg-[#20211F]">
               {filteredGames.map((game, index) => (
                 <motion.div
                   key={game.id}
@@ -588,7 +593,7 @@ export function HomePage() {
                       className={`w-7 shrink-0 font-mono text-xs tabular-nums transition-colors ${
                         index === 0
                           ? 'text-[#BDA36C] font-semibold'
-                          : 'text-[#7E7B76] group-hover:text-[#A6B49A]'
+                          : 'text-[#7E7B76] group-hover:text-[#8FA184]'
                       }`}
                     >
                       {String(index + 1).padStart(2, '0')}
@@ -600,13 +605,13 @@ export function HomePage() {
                         alt={`${game.title} cover artwork`}
                         title={game.title}
                         aspect="portrait"
-                        className="h-full w-full group-hover:[&_img]:scale-[1.04]"
+                        className="h-full w-full group-hover:[&_img]:scale-[1.045]"
                       />
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="font-display text-base sm:text-lg font-bold text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors truncate">
+                        <h3 className="font-display text-base sm:text-lg font-bold text-[#F1EEE8] group-hover:text-[#A4B59A] transition-colors truncate">
                           {game.title}
                         </h3>
                         {game.isFavorite && (
@@ -625,7 +630,7 @@ export function HomePage() {
                         <span aria-hidden="true" className="text-[#373936]">
                           /
                         </span>
-                        <span className="text-[#D9DCD0]/80">By {getGameAuthorLabel(game)}</span>
+                        <span className="text-[#C8D0C1]/85">By {getGameAuthorLabel(game)}</span>
                         {game.dateFinished && (
                           <>
                             <span aria-hidden="true" className="text-[#373936] hidden sm:inline">
@@ -639,7 +644,7 @@ export function HomePage() {
                       </div>
                     </div>
 
-                    <span className="font-mono text-sm font-semibold tabular-nums text-[#A6B49A]">
+                    <span className="font-mono text-sm font-semibold tabular-nums text-[#8FA184]">
                       {game.rating !== null ? formatRating(game.rating) : '—'}
                     </span>
                   </Link>

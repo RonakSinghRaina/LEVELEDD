@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, CheckCircle2, Download, Loader2, Upload, X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useGames } from '../context/GamesContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { EASE_EDITORIAL, SPRING_MODAL } from '../lib/motion';
@@ -10,6 +11,7 @@ import { analyzeImportJson, generateGameId, slugifyTitle } from '../utils/gameCa
 type ConflictStrategy = 'skip' | 'copy' | 'overwrite';
 
 export function ImportExportModal() {
+  const { isOwner } = useAuth();
   const {
     importExportOpen,
     setImportExportOpen,
@@ -113,7 +115,7 @@ export function ImportExportModal() {
             mode: 'create',
           });
         }
-      } else if (strategy === 'overwrite') {
+      } else if (strategy === 'overwrite' && isOwner) {
         for (const conflict of analysis.conflicts) {
           batchItems.push({
             id: conflict.existing.id,
@@ -180,7 +182,7 @@ export function ImportExportModal() {
                 disabled={importing}
                 onClick={() => setImportExportOpen(false)}
                 aria-label="Close modal"
-                className="btn-tactile border border-[#373936] p-1.5 text-[#A7A29E] hover:border-[#A6B49A] hover:text-[#F1EEE8] transition-colors cursor-pointer disabled:opacity-40"
+                className="btn-tactile border border-[#373936] p-1.5 text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] transition-colors cursor-pointer disabled:opacity-40"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -199,7 +201,7 @@ export function ImportExportModal() {
               <button
                 type="button"
                 onClick={handleExport}
-                className="btn-tactile inline-flex min-h-[40px] items-center justify-center gap-2 bg-[#A6B49A] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] transition-colors shrink-0 cursor-pointer"
+                className="btn-tactile inline-flex min-h-[40px] items-center justify-center gap-2 bg-[#8FA184] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] transition-colors shrink-0 cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Download JSON</span>
@@ -217,8 +219,8 @@ export function ImportExportModal() {
                 </p>
               </div>
 
-              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-[#373936] bg-[#222222] px-4 py-6 text-center hover:border-[#A6B49A] transition-colors">
-                <Upload className="h-5 w-5 text-[#A6B49A]" aria-hidden="true" />
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-[#373936] bg-[#222222] px-4 py-6 text-center hover:border-[#8FA184] transition-colors">
+                <Upload className="h-5 w-5 text-[#8FA184]" aria-hidden="true" />
                 <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#F1EEE8]">
                   Choose a .json backup file to validate
                 </span>
@@ -256,7 +258,7 @@ export function ImportExportModal() {
                   >
                     <div className="grid grid-cols-3 gap-3 text-center">
                       <div className="border border-[#373936] bg-[#171717] p-3">
-                        <p className="font-mono text-xl font-semibold text-[#A6B49A]">
+                        <p className="font-mono text-xl font-semibold text-[#8FA184]">
                           {analysis.newGames.length}
                         </p>
                         <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E]">
@@ -296,7 +298,7 @@ export function ImportExportModal() {
 
                     {analysis.conflicts.length > 0 && (
                       <div className="space-y-3 border-t border-[#373936] pt-3">
-                        <p className="text-xs font-medium text-[#A6B49A]">
+                        <p className="text-xs font-medium text-[#8FA184]">
                           {analysis.conflicts.length} conflicting{' '}
                           {analysis.conflicts.length === 1 ? 'entry' : 'entries'} detected (matching ID, slug, or title):
                         </p>
@@ -316,7 +318,11 @@ export function ImportExportModal() {
                             [
                               ['skip', 'Skip conflicts — import only brand-new entries (Safest)'],
                               ['copy', 'Import conflicts as separate new copies with fresh slugs'],
-                              ['overwrite', 'Update matching existing entries with imported data'],
+                              ...(isOwner
+                                ? ([
+                                    ['overwrite', 'Update matching existing entries with imported data'],
+                                  ] as const)
+                                : []),
                             ] as const
                           ).map(([val, label]) => (
                             <label
@@ -328,7 +334,7 @@ export function ImportExportModal() {
                                 name="conflict-strategy"
                                 checked={strategy === val}
                                 onChange={() => setStrategy(val)}
-                                className="accent-[#A6B49A]"
+                                className="accent-[#8FA184]"
                               />
                               <span>{label}</span>
                             </label>
@@ -354,7 +360,7 @@ export function ImportExportModal() {
                             (analysis.conflicts.length === 0 || strategy === 'skip'))
                         }
                         onClick={() => void handleCommitImport()}
-                        className="btn-tactile inline-flex items-center gap-2 bg-[#A6B49A] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] transition-colors cursor-pointer disabled:opacity-45"
+                        className="btn-tactile inline-flex items-center gap-2 bg-[#8FA184] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] transition-colors cursor-pointer disabled:opacity-45"
                       >
                         {importing ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

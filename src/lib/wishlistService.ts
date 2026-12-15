@@ -192,6 +192,31 @@ export function subscribeWishlist(
   );
 }
 
+async function commitWishlistWithTokenRetry<T>(operation: () => Promise<T>): Promise<T> {
+  if (auth.currentUser) {
+    await auth.currentUser.getIdToken();
+  }
+  try {
+    return await operation();
+  } catch (error) {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String((error as { code: string }).code)
+        : '';
+    const msg = error instanceof Error ? error.message : String(error);
+    const isPermissionDenied =
+      code === 'permission-denied' ||
+      msg.toLowerCase().includes('insufficient permissions') ||
+      msg.includes('PERMISSION_DENIED');
+
+    if (isPermissionDenied && auth.currentUser) {
+      await auth.currentUser.getIdToken(true);
+      return await operation();
+    }
+    throw error;
+  }
+}
+
 export async function createWishlistDoc(
   id: string,
   values: WishlistFormValues,
@@ -200,10 +225,7 @@ export async function createWishlistDoc(
   const path = `${WISHLIST_COLLECTION}/${id}`;
   const payload = buildWishlistPayload(id, values, order, true);
   try {
-    if (auth.currentUser) {
-      await auth.currentUser.getIdToken();
-    }
-    await setDoc(doc(db, WISHLIST_COLLECTION, id), payload);
+    await commitWishlistWithTokenRetry(() => setDoc(doc(db, WISHLIST_COLLECTION, id), payload));
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -217,10 +239,7 @@ export async function updateWishlistDoc(
   const path = `${WISHLIST_COLLECTION}/${id}`;
   const payload = buildWishlistPayload(id, values, order, false);
   try {
-    if (auth.currentUser) {
-      await auth.currentUser.getIdToken();
-    }
-    await updateDoc(doc(db, WISHLIST_COLLECTION, id), payload);
+    await commitWishlistWithTokenRetry(() => updateDoc(doc(db, WISHLIST_COLLECTION, id), payload));
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -229,7 +248,7 @@ export async function updateWishlistDoc(
 export async function deleteWishlistDoc(id: string): Promise<void> {
   const path = `${WISHLIST_COLLECTION}/${id}`;
   try {
-    await deleteDoc(doc(db, WISHLIST_COLLECTION, id));
+    await commitWishlistWithTokenRetry(() => deleteDoc(doc(db, WISHLIST_COLLECTION, id)));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -238,14 +257,16 @@ export async function deleteWishlistDoc(id: string): Promise<void> {
 export async function reorderWishlistDocs(orderedIds: { id: string; order: number }[]): Promise<void> {
   if (orderedIds.length === 0) return;
   try {
-    const batch = writeBatch(db);
-    for (const entry of orderedIds) {
-      batch.update(doc(db, WISHLIST_COLLECTION, entry.id), {
-        order: Math.min(WISHLIST_LIMITS.maxOrder, Math.max(0, Math.round(entry.order))),
-        updatedAt: serverTimestamp(),
-      });
-    }
-    await batch.commit();
+    await commitWishlistWithTokenRetry(async () => {
+      const batch = writeBatch(db);
+      for (const entry of orderedIds) {
+        batch.update(doc(db, WISHLIST_COLLECTION, entry.id), {
+          order: Math.min(WISHLIST_LIMITS.maxOrder, Math.max(0, Math.round(entry.order))),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, WISHLIST_COLLECTION);
   }

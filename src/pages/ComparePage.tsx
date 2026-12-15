@@ -26,7 +26,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { CoverArtwork } from '../components/CoverArtwork';
 import { SpoilerGuard } from '../components/SpoilerGuard';
 import { ScrollProgressBar } from '../components/ScrollProgressBar';
-import { RevealOnMount, ScrollReveal } from '../components/ScrollReveal';
+import { DrawingDivider, MaskedHeading, RevealOnMount, ScrollReveal } from '../components/ScrollReveal';
 import { EASE_EDITORIAL, EASE_SMOOTH } from '../lib/motion';
 import {
   buildAllScoreComparisonRows,
@@ -37,8 +37,8 @@ import { formatRating, getDisplayPlatform } from '../utils/gameCalculations';
 
 const MAX_COMPARE = 4;
 
-// Restrained Charcoal / Sage / Ivory / Antique Gold series palette
-const SERIES_COLORS = ['#A6B49A', '#F1EEE8', '#BDA36C', '#A7A29E'] as const;
+// Restrained Charcoal / Deep Sage / Ivory / Antique Gold series palette
+const SERIES_COLORS = ['#8FA184', '#F1EEE8', '#BDA36C', '#A7A29E'] as const;
 
 export function ComparePage() {
   const { games, loading } = useGames();
@@ -170,19 +170,19 @@ export function ComparePage() {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-4">
               <RevealOnMount delay={0.03} y={10} duration={0.44}>
-                <p className="editorial-kicker text-[#A6B49A]">Side-by-Side Study</p>
+                <p className="editorial-kicker text-[#8FA184]">Side-by-Side Study</p>
               </RevealOnMount>
-              <RevealOnMount delay={0.09} y={16} duration={0.52}>
-                <div className="relative inline-flex items-center">
-                  <span
-                    aria-hidden="true"
-                    className="mr-4 hidden h-px w-10 bg-[#BDA36C]/70 sm:inline-block"
-                  />
+              <div className="relative inline-flex items-center">
+                <span
+                  aria-hidden="true"
+                  className="mr-4 hidden h-px w-10 bg-[#BDA36C]/70 sm:inline-block"
+                />
+                <MaskedHeading delay={0.08}>
                   <h1 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-[#F1EEE8]">
                     Compare
                   </h1>
-                </div>
-              </RevealOnMount>
+                </MaskedHeading>
+              </div>
               <RevealOnMount delay={0.14} y={12} duration={0.5}>
                 <p className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#A7A29E]">
                   Select two to four titles from your played archive to examine scores, play
@@ -197,7 +197,7 @@ export function ComparePage() {
                 <button
                   type="button"
                   onClick={() => setPickerOpen((v) => !v)}
-                  className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-[#373936] bg-[#222222] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] cursor-pointer"
+                  className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-[#373936] bg-[#20211F] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{pickerOpen ? 'Hide Selector' : 'Select Games'}</span>
@@ -210,7 +210,7 @@ export function ComparePage() {
                   <button
                     type="button"
                     onClick={resetComparison}
-                    className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-[#373936] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#A7A29E] hover:border-[#A6B49A]/60 hover:text-[#F1EEE8] cursor-pointer"
+                    className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-[#373936] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#A7A29E] hover:border-[#8FA184]/60 hover:text-[#F1EEE8] cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Reset</span>
@@ -222,7 +222,8 @@ export function ComparePage() {
 
           {/* Selected Strip (Always prominent before comparison) */}
           <RevealOnMount delay={0.22} y={14} duration={0.52}>
-          <div className="mt-10 border-t border-[#373936] pt-6">
+          <div className="mt-10 pt-6 space-y-3">
+            <DrawingDivider trigger="mount" delay={0.2} />
             <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#A7A29E]">
               <span>Selected for Comparison</span>
               <span className="font-mono tabular-nums">
@@ -266,7 +267,7 @@ export function ComparePage() {
                     type="button"
                     onClick={() => removeGame(game.id)}
                     aria-label={`Remove ${game.title} from comparison`}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center text-[#A7A29E] hover:text-[#A6B49A] cursor-pointer"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center text-[#A7A29E] hover:text-[#8FA184] cursor-pointer"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -277,7 +278,7 @@ export function ComparePage() {
                 <button
                   type="button"
                   onClick={() => setPickerOpen(true)}
-                  className="flex min-h-[62px] items-center justify-center gap-2 border border-dashed border-[#373936] bg-transparent px-4 text-xs uppercase tracking-[0.16em] text-[#A7A29E] transition-colors hover:border-[#A6B49A] hover:text-[#A6B49A] cursor-pointer"
+                  className="flex min-h-[62px] items-center justify-center gap-2 border border-dashed border-[#373936] bg-transparent px-4 text-xs uppercase tracking-[0.16em] text-[#A7A29E] transition-colors hover:border-[#8FA184] hover:text-[#A4B59A] cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add Title</span>
@@ -297,7 +298,7 @@ export function ComparePage() {
                 transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
                 className="overflow-hidden"
               >
-                <div className="mt-6 border border-[#373936] bg-[#222222] p-5 sm:p-6 space-y-5">
+                <div className="mt-6 border border-[#373936] bg-[#20211F] p-5 sm:p-6 space-y-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="relative flex-1 max-w-md">
                       <Search
@@ -310,7 +311,7 @@ export function ComparePage() {
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search your archive by title, studio, or platform..."
                         aria-label="Search games to compare"
-                        className="min-h-[42px] w-full border border-[#373936] bg-[#171717] pr-3 pl-10 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#A6B49A] focus:outline-none"
+                        className="min-h-[42px] w-full border border-[#373936] bg-[#171717] pr-3 pl-10 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
                       />
                     </div>
                     <p className="text-xs text-[#A7A29E]">
@@ -344,11 +345,11 @@ export function ComparePage() {
                             aria-pressed={isSelected}
                             className={`flex items-center gap-3 border p-2.5 text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
                               isSelected
-                                ? 'border-[#A6B49A] bg-[#A6B49A]/12'
-                                : 'border-[#373936] bg-[#171717] hover:border-[#A6B49A]/50'
+                                ? 'border-[#8FA184] bg-[#8FA184]/12'
+                                : 'border-[#373936] bg-[#171717] hover:border-[#8FA184]/50'
                             }`}
                           >
-                            <div className="aspect-[3/4] w-10 shrink-0 overflow-hidden bg-[#222222]">
+                            <div className="aspect-[3/4] w-10 shrink-0 overflow-hidden bg-[#20211F]">
                               <CoverArtwork
                                 src={game.coverUrl}
                                 alt={`${game.title} cover`}
@@ -369,7 +370,7 @@ export function ComparePage() {
                             <span
                               className={`flex h-7 w-7 shrink-0 items-center justify-center border text-xs ${
                                 isSelected
-                                  ? 'border-[#A6B49A] bg-[#A6B49A] text-[#171717]'
+                                  ? 'border-[#8FA184] bg-[#8FA184] text-[#171717]'
                                   : 'border-[#373936] text-[#A7A29E]'
                               }`}
                             >
@@ -394,7 +395,7 @@ export function ComparePage() {
       {/* Main Comparison Body */}
       <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8 space-y-16">
         {!loading && games.length < 2 ? (
-          <div className="border border-[#373936] bg-[#222222] px-6 py-16 text-center space-y-4">
+          <div className="border border-[#373936] bg-[#20211F] px-6 py-16 text-center space-y-4">
             <h2 className="font-display text-2xl font-bold text-[#F1EEE8]">
               Log at least two games to compare
             </h2>
@@ -404,14 +405,14 @@ export function ComparePage() {
             </p>
             <Link
               to="/"
-              className="inline-flex items-center gap-2 border border-[#A6B49A] bg-[#A6B49A] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE]"
+              className="inline-flex items-center gap-2 border border-[#8FA184] bg-[#8FA184] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A]"
             >
               Return to Archive
             </Link>
           </div>
         ) : !canCompare ? (
-          <div className="border border-[#373936] bg-[#222222] px-6 py-14 text-center space-y-2">
-            <p className="editorial-kicker text-[#A6B49A]">Ready When You Are</p>
+          <div className="border border-[#373936] bg-[#20211F] px-6 py-14 text-center space-y-2">
+            <p className="editorial-kicker text-[#8FA184]">Ready When You Are</p>
             <h2 className="font-display text-2xl font-bold text-[#F1EEE8]">
               Choose at least 2 titles above to begin comparing
             </h2>
@@ -462,7 +463,7 @@ export function ComparePage() {
                           alt={`${game.title} portrait cover`}
                           title={game.title}
                           aspect="portrait"
-                          className="!aspect-auto h-full w-full [&_img]:object-top group-hover:[&_img]:scale-[1.03]"
+                          className="!aspect-auto h-full w-full [&_img]:object-top group-hover:[&_img]:scale-[1.045]"
                         />
                       </Link>
                       <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
@@ -471,7 +472,7 @@ export function ComparePage() {
                             <Link
                               to={`/games/${game.slug}`}
                               state={{ coverSource: 'card', from: '/compare' }}
-                              className="font-display text-lg font-bold leading-snug text-[#F1EEE8] hover:text-[#A6B49A] transition-colors"
+                              className="font-display text-lg font-bold leading-snug text-[#F1EEE8] hover:text-[#A4B59A] transition-colors"
                             >
                               {game.title}
                             </Link>
@@ -494,7 +495,7 @@ export function ComparePage() {
                           <Link
                             to={`/games/${game.slug}`}
                             state={{ coverSource: 'card', from: '/compare' }}
-                            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#A6B49A] hover:text-[#D9DCD0]"
+                            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#8FA184] hover:text-[#C8D0C1]"
                           >
                             <span>Review</span>
                             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -511,16 +512,21 @@ export function ComparePage() {
             {/* 2. Score Comparison Bars + Optional Radar Chart */}
             <ScrollReveal y={24} duration={0.58}>
             <section aria-label="Rating breakdown comparison" className="space-y-8">
-              <div className="flex flex-col gap-2 border-b border-[#373936] pb-4 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <p className="editorial-kicker text-[#A6B49A]">02 · Score Breakdown</p>
-                  <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#F1EEE8]">
-                    Ratings Across Disciplines
-                  </h2>
+              <div className="space-y-4">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="editorial-kicker text-[#8FA184]">02 · Score Breakdown</p>
+                    <MaskedHeading trigger="scroll">
+                      <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#F1EEE8]">
+                        Ratings Across Disciplines
+                      </h2>
+                    </MaskedHeading>
+                  </div>
+                  <p className="text-xs text-[#A7A29E]">
+                    Sage highlight marks the highest score where comparable ratings exist.
+                  </p>
                 </div>
-                <p className="text-xs text-[#A7A29E]">
-                  Sage highlight marks the highest score where comparable ratings exist.
-                </p>
+                <DrawingDivider />
               </div>
 
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -529,7 +535,7 @@ export function ComparePage() {
                   {scoreRows.map((row) => (
                     <div
                       key={row.key}
-                      className="border border-[#373936] bg-[#222222] p-4 sm:p-5 space-y-3.5"
+                      className="border border-[#373936] bg-[#20211F] p-4 sm:p-5 space-y-3.5"
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <h3 className="font-display text-base font-bold text-[#F1EEE8]">
@@ -570,7 +576,7 @@ export function ComparePage() {
                                       cell.value === null
                                         ? 'text-[#7E7B76]'
                                         : cell.isHighest
-                                          ? 'font-semibold text-[#A6B49A]'
+                                          ? 'font-semibold text-[#8FA184]'
                                           : 'text-[#F1EEE8]'
                                     }
                                   >
@@ -590,7 +596,7 @@ export function ComparePage() {
                                       width: `${pct}%`,
                                       transformOrigin: '0% 50%',
                                       backgroundColor: cell.isHighest
-                                        ? '#A6B49A'
+                                        ? '#8FA184'
                                         : SERIES_COLORS[idx % SERIES_COLORS.length],
                                       opacity: cell.isHighest ? 1 : 0.62,
                                     }}
@@ -609,9 +615,9 @@ export function ComparePage() {
                 {/* Optional Radar Chart */}
                 {radarData.length >= 3 && (
                   <div className="lg:col-span-5">
-                    <div className="lg:sticky lg:top-24 border border-[#373936] bg-[#222222] p-5 sm:p-6 space-y-5">
+                    <div className="lg:sticky lg:top-24 border border-[#373936] bg-[#20211F] p-5 sm:p-6 space-y-5">
                       <div className="space-y-1 border-b border-[#373936] pb-4">
-                        <p className="editorial-kicker text-[#A6B49A]">Profile Shape</p>
+                        <p className="editorial-kicker text-[#8FA184]">Profile Shape</p>
                         <h3 className="font-display text-lg font-bold text-[#F1EEE8]">
                           Category Balance
                         </h3>
@@ -771,11 +777,16 @@ export function ComparePage() {
             {/* 4. Written Opinion Comparison */}
             <ScrollReveal y={24} duration={0.58}>
             <section aria-label="Written review comparison" className="space-y-6">
-              <div className="border-b border-[#373936] pb-4">
-                <p className="editorial-kicker text-[#A6B49A]">04 · Critical Notes</p>
-                <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#F1EEE8]">
-                  Written Reflections Side by Side
-                </h2>
+              <div className="space-y-4">
+                <div>
+                  <p className="editorial-kicker text-[#8FA184]">04 · Critical Notes</p>
+                  <MaskedHeading trigger="scroll">
+                    <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#F1EEE8]">
+                      Written Reflections Side by Side
+                    </h2>
+                  </MaskedHeading>
+                </div>
+                <DrawingDivider />
               </div>
 
               <div
@@ -790,7 +801,7 @@ export function ComparePage() {
                 {selectedGames.map((game, idx) => (
                   <article
                     key={game.id}
-                    className="flex flex-col border border-[#373936] bg-[#222222] p-5 sm:p-6 space-y-6"
+                    className="flex flex-col border border-[#373936] bg-[#20211F] p-5 sm:p-6 space-y-6"
                   >
                     <header className="flex items-start justify-between gap-3 border-b border-[#373936] pb-4">
                       <div>
@@ -802,12 +813,12 @@ export function ComparePage() {
                         <Link
                           to={`/games/${game.slug}`}
                           state={{ coverSource: 'card', from: '/compare' }}
-                          className="font-display text-lg font-bold text-[#F1EEE8] hover:text-[#A6B49A] transition-colors"
+                          className="font-display text-lg font-bold text-[#F1EEE8] hover:text-[#A4B59A] transition-colors"
                         >
                           {game.title}
                         </Link>
                       </div>
-                      <span className="font-mono text-xs text-[#A6B49A] tabular-nums">
+                      <span className="font-mono text-xs text-[#8FA184] tabular-nums">
                         {formatComparisonScore(game.rating)}
                       </span>
                     </header>
@@ -831,7 +842,7 @@ export function ComparePage() {
 
                     {/* What I Liked */}
                     <div className="space-y-2 border-t border-[#373936] pt-5">
-                      <h3 className="editorial-kicker text-[#A6B49A]">What I Liked</h3>
+                      <h3 className="editorial-kicker text-[#8FA184]">What I Liked</h3>
                       {game.liked.length > 0 ? (
                         <SpoilerGuard
                           isSpoiler={game.spoilers.wholeReview || game.spoilers.liked}
@@ -840,7 +851,7 @@ export function ComparePage() {
                           <ul className="space-y-2 text-sm leading-relaxed text-[#D8D4CD]">
                             {game.liked.map((point, i) => (
                               <li key={i} className="flex gap-2.5">
-                                <span className="font-mono text-[#A6B49A]">+</span>
+                                <span className="font-mono text-[#8FA184]">+</span>
                                 <span>{point}</span>
                               </li>
                             ))}
@@ -875,7 +886,7 @@ export function ComparePage() {
 
                     {/* Favourite Moment */}
                     <div className="space-y-2 border-t border-[#373936] pt-5">
-                      <h3 className="editorial-kicker text-[#A6B49A]">Favourite Moment</h3>
+                      <h3 className="editorial-kicker text-[#8FA184]">Favourite Moment</h3>
                       {game.favoriteMoment ? (
                         <SpoilerGuard
                           isSpoiler={game.spoilers.wholeReview || game.spoilers.favoriteMoment}

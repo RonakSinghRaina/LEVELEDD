@@ -246,7 +246,7 @@
     },
     "GameRevision": {
       "title": "GameRevision",
-      "description": "Immutable historical snapshot created atomically whenever a game review is edited or deleted. Readable only by the owner; updates and deletes are permanently forbidden.",
+      "description": "Immutable historical snapshot created atomically whenever a game review is edited or deleted. Readable by the owner and active contributors; updates and deletes are permanently forbidden.",
       "type": "object",
       "properties": {
         "id": {
@@ -317,7 +317,7 @@
     },
     "WishlistItem": {
       "title": "WishlistItem",
-      "description": "A planned or upcoming game in the separate Want to Play collection, excluded from played game statistics and rankings. Strictly owner-only for writes.",
+      "description": "A planned or upcoming game in the separate Want to Play collection, excluded from played game statistics and rankings. Editable by the verified owner and active invited contributors.",
       "type": "object",
       "properties": {
         "id": {
@@ -331,7 +331,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "Firebase Authentication UID of the verified owner."
+          "description": "Firebase Authentication UID of the verified owner or contributor who created the item."
         },
         "title": {
           "type": "string",
@@ -418,7 +418,7 @@
     },
     "SiteSettings": {
       "title": "SiteSettings",
-      "description": "Publicly readable site-level preferences such as the chosen featured favourite game. Strictly owner-only for writes.",
+      "description": "Publicly readable site-level preferences such as the chosen featured favourite game. Editable by the verified owner and active invited contributors.",
       "type": "object",
       "properties": {
         "featuredGameId": {
@@ -430,7 +430,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "Firebase Authentication UID of the settings owner."
+          "description": "Firebase Authentication UID of the last verified editor."
         },
         "updatedAt": {
           "type": "string",
@@ -452,15 +452,15 @@
     },
     "/gameRevisions/{revisionId}": {
       "schema": { "$ref": "#/entities/GameRevision" },
-      "description": "Immutable review edit/delete history snapshots; owner-readable only, append-only during review edits/deletes, never updatable or deletable."
+      "description": "Immutable review edit/delete history snapshots; readable by owner and active contributors, append-only during review edits/deletes, never updatable or deletable."
     },
     "/wishlist/{itemId}": {
       "schema": { "$ref": "#/entities/WishlistItem" },
-      "description": "Publicly readable separate Want to Play wishlist collection; strictly owner-only for all writes."
+      "description": "Publicly readable separate Want to Play wishlist collection; writable by verified owner and active invited contributors."
     },
     "/settings/{settingId}": {
       "schema": { "$ref": "#/entities/SiteSettings" },
-      "description": "Publicly readable site configuration document ('featured'); strictly owner-only for all writes."
+      "description": "Publicly readable site configuration document ('featured'); writable by verified owner and active invited contributors."
     }
   }
 }

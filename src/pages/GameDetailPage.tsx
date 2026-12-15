@@ -44,6 +44,7 @@ import { SpoilerGuard } from '../components/SpoilerGuard';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ReviewHistoryModal } from '../components/ReviewHistoryModal';
 import { ScrollProgressBar } from '../components/ScrollProgressBar';
+import { DrawingDivider, MaskedHeading } from '../components/ScrollReveal';
 
 const CATEGORY_LABELS: { key: keyof import('../types/game').CategoryRatings; label: string }[] = [
   { key: 'story', label: 'Story' },
@@ -79,7 +80,7 @@ export function GameDetailPage() {
     canDeleteEntry,
     showToast,
   } = useGames();
-  const { isOwner, canContribute } = useAuth();
+  const { canContribute } = useAuth();
 
   const routeState = (location.state as DetailRouteState | null) ?? null;
   const backPath =
@@ -259,7 +260,7 @@ export function GameDetailPage() {
         </p>
         <Link
           to="/"
-          className="btn-tactile inline-flex items-center gap-2 bg-[#A6B49A] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] transition-colors"
+          className="btn-tactile inline-flex items-center gap-2 bg-[#8FA184] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Return to Collection</span>
@@ -338,7 +339,7 @@ export function GameDetailPage() {
         <div className="absolute top-6 right-0 left-0 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
           <Link
             to={backPath}
-            className="btn-tactile group inline-flex items-center gap-2 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors whitespace-nowrap"
+            className="btn-tactile group inline-flex items-center gap-2 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors whitespace-nowrap"
           >
             <ArrowLeft
               className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
@@ -356,7 +357,7 @@ export function GameDetailPage() {
             )}
             <Link
               to={`/compare?games=${game.slug}`}
-              className="btn-tactile hidden sm:inline-flex items-center gap-1.5 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors whitespace-nowrap"
+              className="btn-tactile hidden sm:inline-flex items-center gap-1.5 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors whitespace-nowrap"
             >
               <Scale className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Compare</span>
@@ -364,7 +365,7 @@ export function GameDetailPage() {
             <button
               type="button"
               onClick={() => void handleCopyShareLink()}
-              className="btn-tactile inline-flex items-center gap-1.5 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer whitespace-nowrap"
+              className="btn-tactile inline-flex items-center gap-1.5 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Copy Link</span>
@@ -409,7 +410,7 @@ export function GameDetailPage() {
               <span aria-hidden="true" className="text-[#373936]">/</span>
               <span className="tabular-nums">{game.releaseYear}</span>
               <span aria-hidden="true" className="text-[#373936]">/</span>
-              <span className="text-[#D9DCD0]">By {authorLabel}</span>
+              <span className="text-[#C8D0C1]">By {authorLabel}</span>
               {readingMinutes > 0 && (
                 <>
                   <span aria-hidden="true" className="text-[#373936] hidden sm:inline">/</span>
@@ -428,7 +429,7 @@ export function GameDetailPage() {
               {game.isSample && (
                 <>
                   <span aria-hidden="true" className="text-[#373936]">/</span>
-                  <span className="text-[#A6B49A]">Sample Entry</span>
+                  <span className="text-[#8FA184]">Sample Entry</span>
                 </>
               )}
             </div>
@@ -440,12 +441,14 @@ export function GameDetailPage() {
                     {game.developer}
                   </p>
                 )}
-                <h1
-                  className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
-                  style={{ fontSize: 'clamp(2rem, 4.6vw, 3.6rem)' }}
-                >
-                  {game.title}
-                </h1>
+                <MaskedHeading delay={0.14}>
+                  <h1
+                    className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
+                    style={{ fontSize: 'clamp(2rem, 4.6vw, 3.6rem)' }}
+                  >
+                    {game.title}
+                  </h1>
+                </MaskedHeading>
               </div>
 
               <div className="flex items-center gap-3.5 shrink-0">
@@ -457,7 +460,7 @@ export function GameDetailPage() {
                   tooltipPosition="bottom"
                 />
                 <div className="text-xs leading-snug">
-                  <p className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#A6B49A]">
+                  <p className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#8FA184]">
                     {ratingTier.label}
                   </p>
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E] mt-0.5">
@@ -467,13 +470,13 @@ export function GameDetailPage() {
               </div>
             </div>
 
-            {(canEdit || canContribute || isOwner || canDelete) && (
+            {(canEdit || canContribute || canDelete) && (
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 {canEdit && (
                   <button
                     type="button"
                     onClick={() => openEditGame(game)}
-                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 bg-[#A6B49A] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#B9C5AE] transition-colors cursor-pointer"
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 bg-[#8FA184] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] transition-colors cursor-pointer"
                   >
                     <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Edit Entry</span>
@@ -489,7 +492,7 @@ export function GameDetailPage() {
                     className={`btn-tactile relative inline-flex min-h-[38px] items-center gap-1.5 border px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-60 ${
                       game.isFavorite
                         ? 'border-[#BDA36C] bg-[#BDA36C]/12 text-[#BDA36C]'
-                        : 'border-[#373936] text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A]'
+                        : 'border-[#373936] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A]'
                     }`}
                   >
                     <span className="relative inline-flex items-center justify-center">
@@ -529,29 +532,29 @@ export function GameDetailPage() {
                   <button
                     type="button"
                     onClick={() => openDuplicateGame(game)}
-                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#373936] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer"
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#373936] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer"
                   >
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Duplicate</span>
                   </button>
                 )}
 
-                {isOwner && game.isFavorite && !isUsingPreviewSamples && !isCurrentlyFeatured && (
+                {canContribute && game.isFavorite && !isUsingPreviewSamples && !isCurrentlyFeatured && (
                   <button
                     type="button"
                     onClick={() => void chooseFeaturedGame(game.id)}
-                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#A6B49A]/60 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A6B49A] hover:bg-[#A6B49A] hover:text-[#171717] transition-colors cursor-pointer"
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#8FA184]/60 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8FA184] hover:bg-[#8FA184] hover:text-[#171717] transition-colors cursor-pointer"
                   >
                     <Star className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Set as Home Featured</span>
                   </button>
                 )}
 
-                {isOwner && !isUsingPreviewSamples && (
+                {canContribute && !isUsingPreviewSamples && (
                   <button
                     type="button"
                     onClick={() => setHistoryOpen(true)}
-                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#373936] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A7A29E] hover:border-[#A6B49A] hover:text-[#F1EEE8] transition-colors cursor-pointer"
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#373936] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] transition-colors cursor-pointer"
                   >
                     <History className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>History</span>
@@ -588,13 +591,16 @@ export function GameDetailPage() {
                     transition={{ duration: prefersReducedMotion ? 0 : 0.56, ease: EASE_SMOOTH }}
                     className="space-y-4"
                   >
-                    <div className="flex items-center justify-between gap-4 border-b border-[#373936] pb-3.5">
-                      <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
-                        Overall Thoughts
-                      </h2>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A7A29E]">
-                        Personal Review
-                      </span>
+                    <div className="space-y-3.5">
+                      <div className="flex items-center justify-between gap-4">
+                        <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                          Overall Thoughts
+                        </h2>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A7A29E]">
+                          Personal Review
+                        </span>
+                      </div>
+                      <DrawingDivider />
                     </div>
                     <SpoilerGuard
                       isSpoiler={game.spoilers.overallThoughts}
@@ -625,11 +631,11 @@ export function GameDetailPage() {
                         className="editorial-panel h-full p-6 sm:p-7"
                       >
                         <div className="space-y-4">
-                          <div className="flex items-baseline justify-between border-b border-[#A6B49A]/50 pb-3">
-                            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#A6B49A]">
+                          <div className="flex items-baseline justify-between border-b border-[#8FA184]/45 pb-3">
+                            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#8FA184]">
                               What I Liked
                             </h2>
-                            <span className="font-mono text-[11px] tabular-nums text-[#A6B49A]">
+                            <span className="font-mono text-[11px] tabular-nums text-[#8FA184]">
                               {String(game.liked.length).padStart(2, '0')}
                             </span>
                           </div>
@@ -642,7 +648,7 @@ export function GameDetailPage() {
                                 <li key={idx} className="flex items-start gap-3">
                                   <span
                                     aria-hidden="true"
-                                    className="font-mono text-xs text-[#A6B49A] pt-0.5 tabular-nums shrink-0"
+                                    className="font-mono text-xs text-[#8FA184] pt-0.5 tabular-nums shrink-0"
                                   >
                                     +
                                   </span>
@@ -706,15 +712,15 @@ export function GameDetailPage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.12, margin: '0px 0px -30px 0px' }}
                     transition={{ duration: prefersReducedMotion ? 0 : 0.58, ease: EASE_SMOOTH }}
-                    className="editorial-surface-pale-sage border border-[#373936]/30 p-7 sm:p-9 space-y-3"
+                    className="editorial-surface-pale-sage p-7 sm:p-9 space-y-3"
                   >
-                    <div className="flex items-center justify-between gap-3 border-b border-[#171717]/15 pb-3">
-                      <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#171717]/70">
+                    <div className="flex items-center justify-between gap-3 border-b border-[#8FA184]/25 pb-3">
+                      <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8FA184]">
                         Favourite Moment
                       </h2>
                       <span
                         aria-hidden="true"
-                        className="font-display text-3xl leading-none text-[#171717]/35 select-none"
+                        className="font-display text-3xl leading-none text-[#BDA36C]/45 select-none"
                       >
                         &ldquo;
                       </span>
@@ -723,7 +729,7 @@ export function GameDetailPage() {
                       isSpoiler={game.spoilers.favoriteMoment}
                       label="This memorable scene contains spoilers."
                     >
-                      <blockquote className="font-display text-xl sm:text-2xl font-bold text-[#171717] leading-[1.45] max-w-[46ch]">
+                      <blockquote className="font-display text-xl sm:text-2xl font-bold text-[#F1EEE8] leading-[1.45] max-w-[46ch]">
                         &ldquo;{game.favoriteMoment}&rdquo;
                       </blockquote>
                     </SpoilerGuard>
@@ -738,13 +744,16 @@ export function GameDetailPage() {
                     transition={{ duration: prefersReducedMotion ? 0 : 0.56, ease: EASE_SMOOTH }}
                     className="editorial-panel p-6 sm:p-8 space-y-6"
                   >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#373936] pb-4">
-                      <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
-                        Category Breakdown
-                      </h2>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
-                        Independent of overall score
-                      </span>
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                          Category Breakdown
+                        </h2>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
+                          Independent of overall score
+                        </span>
+                      </div>
+                      <DrawingDivider />
                     </div>
                     <div className="space-y-4">
                       {activeCategoryRatings.map(({ key, label }, idx) => {
@@ -755,7 +764,7 @@ export function GameDetailPage() {
                           <div key={key} className="space-y-1.5">
                             <div className="flex items-center justify-between text-sm">
                               <span className="text-[#F1EEE8]">{label}</span>
-                              <span className="font-mono font-semibold tabular-nums text-[#A6B49A]">
+                              <span className="font-mono font-semibold tabular-nums text-[#8FA184]">
                                 <AnimatedNumber
                                   value={score}
                                   decimals={hasDecimals ? 1 : 0}
@@ -775,7 +784,7 @@ export function GameDetailPage() {
                                   ease: EASE_EDITORIAL,
                                 }}
                                 style={{ transformOrigin: 'left' }}
-                                className="h-full w-full bg-[#A6B49A]"
+                                className="h-full w-full bg-[#8FA184]"
                               />
                             </div>
                           </div>
@@ -838,12 +847,15 @@ export function GameDetailPage() {
 
         {game.screenshots.length > 0 && (
           <section aria-label="Screenshots gallery" className="mt-16 space-y-6">
-            <div className="flex items-baseline justify-between border-t border-[#373936] pt-8">
+            <DrawingDivider />
+            <div className="flex items-baseline justify-between pt-2">
               <div className="space-y-1.5">
-                <p className="editorial-kicker text-[#A6B49A]">Captured Frames</p>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
-                  Screenshots
-                </h2>
+                <p className="editorial-kicker text-[#8FA184]">Captured Frames</p>
+                <MaskedHeading trigger="scroll">
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                    Screenshots
+                  </h2>
+                </MaskedHeading>
               </div>
               <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#A7A29E] tabular-nums">
                 {String(game.screenshots.length).padStart(2, '0')}{' '}
@@ -867,14 +879,14 @@ export function GameDetailPage() {
                   whileHover={prefersReducedMotion ? undefined : { y: -3 }}
                   onClick={() => setLightboxState({ index: idx, direction: 0 })}
                   aria-label={`View screenshot ${idx + 1} of ${game.title} fullscreen`}
-                  className="group overflow-hidden border border-[#373936] bg-[#222222] text-left transition-colors duration-300 hover:border-[#A6B49A] cursor-pointer"
+                  className="group overflow-hidden border border-[#373936] bg-[#20211F] text-left transition-all duration-300 hover:border-[#8FA184]/80 hover:shadow-[0_18px_36px_-22px_rgba(143,161,132,0.3)] cursor-pointer"
                 >
                   <CoverArtwork
                     src={url}
                     alt={`${game.title} screenshot ${idx + 1}`}
                     title={game.title}
                     aspect="screenshot"
-                    className="group-hover:[&_img]:scale-[1.03]"
+                    className="group-hover:[&_img]:scale-[1.045]"
                   />
                 </motion.button>
               ))}
@@ -884,18 +896,19 @@ export function GameDetailPage() {
 
         <nav
           aria-label="Adjacent archive entries"
-          className="mt-16 border-t border-[#373936] pt-8"
+          className="mt-16 space-y-8"
         >
+          <DrawingDivider />
           {adjacent.prev || adjacent.next ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {adjacent.prev ? (
                 <Link
                   to={`/games/${adjacent.prev.slug}`}
                   state={{ coverSource: 'card', from: backPath }}
-                  className="group editorial-panel flex items-center gap-4 p-4 sm:p-5 transition-colors hover:border-[#A6B49A]"
+                  className="group editorial-panel flex items-center gap-4 p-4 sm:p-5 transition-colors hover:border-[#8FA184]"
                 >
                   <ArrowLeft
-                    className="h-4 w-4 shrink-0 text-[#A7A29E] transition-transform duration-200 group-hover:-translate-x-1 group-hover:text-[#A6B49A]"
+                    className="h-4 w-4 shrink-0 text-[#A7A29E] transition-transform duration-200 group-hover:-translate-x-1 group-hover:text-[#8FA184]"
                     aria-hidden="true"
                   />
                   <div className="w-12 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936]">
@@ -910,7 +923,7 @@ export function GameDetailPage() {
                     <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
                       Previous Entry
                     </p>
-                    <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors truncate">
+                    <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A4B59A] transition-colors truncate">
                       {adjacent.prev.title}
                     </p>
                     <p className="font-mono text-xs tabular-nums text-[#A7A29E]">
@@ -927,13 +940,13 @@ export function GameDetailPage() {
                 <Link
                   to={`/games/${adjacent.next.slug}`}
                   state={{ coverSource: 'card', from: backPath }}
-                  className="group editorial-panel flex items-center justify-end gap-4 p-4 sm:p-5 text-right transition-colors hover:border-[#A6B49A]"
+                  className="group editorial-panel flex items-center justify-end gap-4 p-4 sm:p-5 text-right transition-colors hover:border-[#8FA184]"
                 >
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
                       Next Entry
                     </p>
-                    <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A6B49A] transition-colors truncate">
+                    <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A4B59A] transition-colors truncate">
                       {adjacent.next.title}
                     </p>
                     <p className="font-mono text-xs tabular-nums text-[#A7A29E]">
@@ -950,7 +963,7 @@ export function GameDetailPage() {
                     />
                   </div>
                   <ArrowRight
-                    className="h-4 w-4 shrink-0 text-[#A7A29E] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#A6B49A]"
+                    className="h-4 w-4 shrink-0 text-[#A7A29E] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#8FA184]"
                     aria-hidden="true"
                   />
                 </Link>
@@ -960,7 +973,7 @@ export function GameDetailPage() {
             <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#A7A29E]">
               <p>End of entry — continue browsing the archive.</p>
               <div className="flex items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em]">
-                <Link to="/" className="text-[#A6B49A] hover:text-[#F1EEE8] transition-colors">
+                <Link to="/" className="text-[#8FA184] hover:text-[#F1EEE8] transition-colors">
                   Home
                 </Link>
                 <Link to="/journal" className="hover:text-[#F1EEE8] transition-colors">
@@ -997,7 +1010,7 @@ export function GameDetailPage() {
               type="button"
               onClick={() => setLightboxState(null)}
               aria-label="Close screenshot viewer"
-              className="btn-tactile fixed top-5 right-5 z-20 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer"
+              className="btn-tactile fixed top-5 right-5 z-20 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -1019,7 +1032,7 @@ export function GameDetailPage() {
                     );
                   }}
                   aria-label="Previous screenshot"
-                  className="btn-tactile fixed left-4 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer"
+                  className="btn-tactile fixed left-4 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -1037,7 +1050,7 @@ export function GameDetailPage() {
                     );
                   }}
                   aria-label="Next screenshot"
-                  className="btn-tactile fixed right-4 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#A6B49A] hover:text-[#A6B49A] transition-colors cursor-pointer"
+                  className="btn-tactile fixed right-4 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -1098,7 +1111,7 @@ export function GameDetailPage() {
                         }
                         className={`h-1.5 transition-all duration-200 cursor-pointer ${
                           idx === lightboxState.index
-                            ? 'w-6 bg-[#A6B49A]'
+                            ? 'w-6 bg-[#8FA184]'
                             : 'w-2 bg-[#373936] hover:bg-[#A7A29E]'
                         }`}
                       />
@@ -1114,7 +1127,7 @@ export function GameDetailPage() {
       <ConfirmDialog
         open={deleteConfirmOpen}
         title={`Delete "${game.title}"?`}
-        description="This permanently removes the game entry, ratings, and written review from Firestore. An immutable snapshot of the previous version is recorded for the archive owner."
+        description="This permanently removes the game entry, ratings, and written review from Firestore. An immutable snapshot of the previous version is recorded in revision history."
         confirmLabel="Delete Permanently"
         destructive
         busy={deleting}
@@ -1122,7 +1135,7 @@ export function GameDetailPage() {
         onCancel={() => setDeleteConfirmOpen(false)}
       />
 
-      {isOwner && (
+      {canContribute && (
         <ReviewHistoryModal
           open={historyOpen}
           game={game}
