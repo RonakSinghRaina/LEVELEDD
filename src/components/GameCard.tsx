@@ -73,6 +73,7 @@ export function GameCard({
           title={game.title}
           subtitle={`${platformLabel} · ${game.releaseYear}`}
           aspect="portrait"
+          priority={index < 4}
           className="h-full w-full group-hover:[&_img]:scale-[1.03]"
         />
 

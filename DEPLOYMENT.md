@@ -37,7 +37,7 @@ In the Vercel project setup screen (or later under **Project Settings → Enviro
 | `VITE_FIREBASE_STORAGE_BUCKET` | Client (`VITE_`) | Recommended | Firebase Storage bucket. |
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Client (`VITE_`) | Recommended | Firebase Messaging Sender ID. |
 | `VITE_FIREBASE_APP_ID` | Client (`VITE_`) | Recommended | Firebase Web App ID. |
-| `VITE_FIREBASE_DATABASE_ID` | Client (`VITE_`) | Recommended | Named Firestore database ID (from `firebase-applet-config.json`), or `(default)`. |
+| `VITE_FIREBASE_DATABASE_ID` | Client (`VITE_`) | Recommended | Named Firestore database ID (`ai-studio-remixronaksgamel-26f07e27-2962-46b8-9203-9c1ae463587b`). Leave blank to read from `firebase-applet-config.json` (do **not** set to `(default)`). |
 | `RAWG_API_KEY` | **Server-only** | Optional | Free RAWG API key used exclusively by `/api/rawg/search` (`api/rawg/search.ts`). Never prefix with `VITE_`. |
 
 > **Security note**: Do **not** set `VITE_RAWG_API_KEY` on Vercel. Setting `RAWG_API_KEY` (without `VITE_`) ensures the key is only read inside the Vercel Serverless Function at `/api/rawg/search` and never bundled into the browser JavaScript.

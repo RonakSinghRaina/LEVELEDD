@@ -85,14 +85,35 @@ interface GamesContextValue {
 
 const PREVIEW_DISMISSED_KEY = 'leveled_samples_cleared';
 const DISMISSED_CURATED_KEY = 'leveled_dismissed_curated_slugs';
+const ARCHIVE_CACHE_KEY = 'leveled_archive_cache_v1';
+const FEATURED_CACHE_KEY = 'leveled_featured_cache_v1';
+
+function readCachedArchive(): GameEntry[] | null {
+  try {
+    const raw = localStorage.getItem(ARCHIVE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    return parsed as GameEntry[];
+  } catch {
+    return null;
+  }
+}
 
 const GamesContext = createContext<GamesContextValue | null>(null);
 
 export function GamesProvider({ children }: { children: React.ReactNode }) {
   const { user, role, isOwner, canContribute, authorDisplayName } = useAuth();
-  const [firestoreGames, setFirestoreGames] = useState<GameEntry[]>([]);
-  const [featuredGameId, setFeaturedGameId] = useState<string>('');
-  const [loading, setLoading] = useState(true);
+  const initialCache = useMemo(() => readCachedArchive(), []);
+  const [firestoreGames, setFirestoreGames] = useState<GameEntry[]>(() => initialCache ?? []);
+  const [featuredGameId, setFeaturedGameId] = useState<string>(() => {
+    try {
+      return localStorage.getItem(FEATURED_CACHE_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
+  const [loading, setLoading] = useState<boolean>(() => initialCache === null);
   const [dbError, setDbError] = useState<string | null>(null);
   const [previewDismissed, setPreviewDismissed] = useState<boolean>(() => {
     try {
@@ -136,12 +157,16 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    setLoading(true);
     const unsubGames = subscribeGames(
       (items) => {
         setFirestoreGames(items);
         setLoading(false);
         setDbError(null);
+        try {
+          localStorage.setItem(ARCHIVE_CACHE_KEY, JSON.stringify(items));
+        } catch {
+          // ignore storage quota errors
+        }
       },
       (err) => {
         setLoading(false);
@@ -155,6 +180,11 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
 
     const unsubFeatured = subscribeFeaturedSetting((id) => {
       setFeaturedGameId(id);
+      try {
+        localStorage.setItem(FEATURED_CACHE_KEY, id);
+      } catch {
+        // ignore storage quota errors
+      }
     });
 
     return () => {

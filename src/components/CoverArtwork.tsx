@@ -59,7 +59,7 @@ export function CoverArtwork({
           {!loaded && (
             <div
               aria-hidden="true"
-              className="skeleton-shimmer absolute inset-0"
+              className="skeleton-shimmer absolute inset-0 z-0"
             />
           )}
           <img
@@ -72,14 +72,14 @@ export function CoverArtwork({
             referrerPolicy="no-referrer"
             onLoad={() => setLoaded(true)}
             onError={() => setFailed(true)}
-            className={`h-full w-full object-cover object-center transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`relative z-[1] h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               monochrome ? 'spotlight-monochrome' : ''
-            } ${loaded ? 'opacity-100' : 'opacity-0'}`}
+            }`}
           />
           {monochrome && loaded && (
             <div
               aria-hidden="true"
-              className="editorial-grain pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay"
+              className="editorial-grain pointer-events-none absolute inset-0 z-[2] opacity-[0.06] mix-blend-overlay"
             />
           )}
         </>

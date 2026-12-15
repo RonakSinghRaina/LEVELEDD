@@ -18,8 +18,13 @@ const firebaseConfig: FirebaseOptions = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID || appletConfig.appId,
 };
 
+const envDbId = (import.meta.env.VITE_FIREBASE_DATABASE_ID || '').trim();
+const envProjectId = (import.meta.env.VITE_FIREBASE_PROJECT_ID || '').trim();
+const sameProjectAsApplet = !envProjectId || envProjectId === appletConfig.projectId;
 const databaseId =
-  import.meta.env.VITE_FIREBASE_DATABASE_ID || appletConfig.firestoreDatabaseId || '(default)';
+  envDbId && !(sameProjectAsApplet && envDbId === '(default)' && appletConfig.firestoreDatabaseId)
+    ? envDbId
+    : appletConfig.firestoreDatabaseId || '(default)';
 
 const app = initializeApp(firebaseConfig);
 export const db =

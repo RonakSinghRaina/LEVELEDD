@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, MotionConfig } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
@@ -12,18 +12,52 @@ import { PageTransition } from './components/PageTransition';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ToastContainer } from './components/ToastContainer';
-import { GameEditorModal } from './components/GameEditorModal';
-import { ImportExportModal } from './components/ImportExportModal';
-import { ManageContributorsModal } from './components/ManageContributorsModal';
-import { WishlistEditorModal } from './components/WishlistEditorModal';
-import { MoveToCollectionModal } from './components/MoveToCollectionModal';
 import { HomePage } from './pages/HomePage';
-import { JournalPage } from './pages/JournalPage';
-import { ComparePage } from './pages/ComparePage';
-import { WishlistPage } from './pages/WishlistPage';
-import { RankingsPage } from './pages/RankingsPage';
-import { StatsPage } from './pages/StatsPage';
-import { GameDetailPage } from './pages/GameDetailPage';
+
+const JournalPage = lazy(() =>
+  import('./pages/JournalPage').then((m) => ({ default: m.JournalPage }))
+);
+const ComparePage = lazy(() =>
+  import('./pages/ComparePage').then((m) => ({ default: m.ComparePage }))
+);
+const WishlistPage = lazy(() =>
+  import('./pages/WishlistPage').then((m) => ({ default: m.WishlistPage }))
+);
+const RankingsPage = lazy(() =>
+  import('./pages/RankingsPage').then((m) => ({ default: m.RankingsPage }))
+);
+const StatsPage = lazy(() =>
+  import('./pages/StatsPage').then((m) => ({ default: m.StatsPage }))
+);
+const GameDetailPage = lazy(() =>
+  import('./pages/GameDetailPage').then((m) => ({ default: m.GameDetailPage }))
+);
+const GameEditorModal = lazy(() =>
+  import('./components/GameEditorModal').then((m) => ({ default: m.GameEditorModal }))
+);
+const ImportExportModal = lazy(() =>
+  import('./components/ImportExportModal').then((m) => ({ default: m.ImportExportModal }))
+);
+const ManageContributorsModal = lazy(() =>
+  import('./components/ManageContributorsModal').then((m) => ({
+    default: m.ManageContributorsModal,
+  }))
+);
+const WishlistEditorModal = lazy(() =>
+  import('./components/WishlistEditorModal').then((m) => ({ default: m.WishlistEditorModal }))
+);
+const MoveToCollectionModal = lazy(() =>
+  import('./components/MoveToCollectionModal').then((m) => ({ default: m.MoveToCollectionModal }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-6">
+      <div className="skeleton-shimmer h-12 w-64 border border-[#373936]" />
+      <div className="skeleton-shimmer h-72 w-full border border-[#373936]" />
+    </div>
+  );
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -47,25 +81,29 @@ function AppShell() {
           <main className="relative flex-1">
             <AnimatePresence mode="popLayout" initial={false}>
               <PageTransition key={location.pathname}>
-                <Routes location={location}>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/journal" element={<JournalPage />} />
-                  <Route path="/compare" element={<ComparePage />} />
-                  <Route path="/want-to-play" element={<WishlistPage />} />
-                  <Route path="/rankings" element={<RankingsPage />} />
-                  <Route path="/stats" element={<StatsPage />} />
-                  <Route path="/games/:slug" element={<GameDetailPage />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
+                <Suspense fallback={<RouteFallback />}>
+                  <Routes location={location}>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/journal" element={<JournalPage />} />
+                    <Route path="/compare" element={<ComparePage />} />
+                    <Route path="/want-to-play" element={<WishlistPage />} />
+                    <Route path="/rankings" element={<RankingsPage />} />
+                    <Route path="/stats" element={<StatsPage />} />
+                    <Route path="/games/:slug" element={<GameDetailPage />} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </Suspense>
               </PageTransition>
             </AnimatePresence>
           </main>
           <Footer />
-          <GameEditorModal />
-          <ImportExportModal />
-          <ManageContributorsModal />
-          <WishlistEditorModal />
-          <MoveToCollectionModal />
+          <Suspense fallback={null}>
+            <GameEditorModal />
+            <ImportExportModal />
+            <ManageContributorsModal />
+            <WishlistEditorModal />
+            <MoveToCollectionModal />
+          </Suspense>
           <ToastContainer />
         </div>
       </LayoutGroup>

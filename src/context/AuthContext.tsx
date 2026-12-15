@@ -160,8 +160,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           'Sign-in popup was blocked by your browser. Please allow popups and try again.'
         );
       } else if (code === 'auth/unauthorized-domain') {
+        const currentHost =
+          typeof window !== 'undefined' && window.location?.hostname
+            ? window.location.hostname
+            : 'this domain';
         setAuthError(
-          'This domain is not yet authorised in Firebase Authentication. Add this domain under Authentication → Settings → Authorised domains.'
+          `Domain "${currentHost}" is not yet authorised in Firebase Authentication. Open Firebase Console → Authentication → Settings → Authorised domains and add "${currentHost}".`
         );
       } else {
         setAuthError(
