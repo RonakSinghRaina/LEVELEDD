@@ -52,7 +52,7 @@ export function CoverArtwork({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#222222] ${aspectClass} ${className}`}
+      className={`relative overflow-hidden bg-surface ${aspectClass} ${className}`}
     >
       {hasValidSrc ? (
         <>
@@ -84,24 +84,24 @@ export function CoverArtwork({
           )}
         </>
       ) : (
-        <div className="flex h-full w-full flex-col justify-between bg-[#20211F] p-5 border border-[#373936]">
+        <div className="flex h-full w-full flex-col justify-between bg-surface p-5 border border-hairline">
           <div className="flex items-center justify-between">
-            <span className="h-px w-8 bg-[#8FA184]" />
-            <span className="font-mono text-[10px] tracking-[0.2em] text-[#A7A29E] uppercase">
+            <span className="h-px w-8 bg-accent" />
+            <span className="font-mono text-[10px] tracking-[0.2em] text-ink-muted uppercase">
               Archive
             </span>
           </div>
           <div className="space-y-1.5">
-            <p className="font-display text-base font-bold uppercase tracking-[-0.01em] leading-snug text-[#F1EEE8] line-clamp-3">
+            <p className="font-display text-base font-bold uppercase tracking-[-0.01em] leading-snug text-ink line-clamp-3">
               {title || 'Untitled Entry'}
             </p>
             {subtitle && (
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E] truncate">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted truncate">
                 {subtitle}
               </p>
             )}
           </div>
-          <div className="h-px w-full bg-[#373936]" />
+          <div className="h-px w-full bg-hairline" />
         </div>
       )}
     </div>

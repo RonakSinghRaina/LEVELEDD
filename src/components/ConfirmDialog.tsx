@@ -61,13 +61,13 @@ export function ConfirmDialog({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 6 }}
             transition={prefersReducedMotion ? { duration: 0.1 } : SPRING_MODAL}
-            className="w-full max-w-md border border-[#373936] bg-[#222222] p-6 space-y-5 shadow-[0_32px_72px_-20px_rgba(0,0,0,0.95)]"
+            className="w-full max-w-md border border-hairline bg-surface p-6 space-y-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#373936] pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-hairline pb-4">
               <h2
                 id="confirm-dialog-title"
-                className="font-display text-lg font-bold uppercase tracking-[-0.01em] text-[#F1EEE8]"
+                className="font-display text-lg font-bold uppercase tracking-[-0.01em] text-ink"
               >
                 {title}
               </h2>
@@ -76,20 +76,20 @@ export function ConfirmDialog({
                 onClick={onCancel}
                 disabled={busy}
                 aria-label="Close dialog"
-                className="btn-tactile border border-[#373936] p-1.5 text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] transition-colors cursor-pointer disabled:opacity-40"
+                className="btn-tactile border border-hairline p-1.5 text-ink-muted hover:border-accent hover:text-ink transition-colors cursor-pointer disabled:opacity-40"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="text-sm text-[#A7A29E] leading-relaxed">{description}</p>
+            <p className="text-sm text-ink-muted leading-relaxed">{description}</p>
 
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 disabled={busy}
                 onClick={onCancel}
-                className="btn-tactile min-h-[40px] border border-[#373936] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#8FA184] transition-colors cursor-pointer disabled:opacity-50"
+                className="btn-tactile min-h-[40px] border border-hairline px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink hover:border-accent transition-colors cursor-pointer disabled:opacity-50"
               >
                 {cancelLabel}
               </button>
@@ -100,7 +100,7 @@ export function ConfirmDialog({
                 className={`btn-tactile inline-flex min-h-[40px] items-center justify-center gap-2 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-50 ${
                   destructive
                     ? 'bg-rose-600 text-white hover:bg-rose-500'
-                    : 'bg-[#8FA184] text-[#171717] hover:bg-[#A4B59A]'
+                    : 'bg-accent text-on-accent hover:bg-accent-hover'
                 }`}
               >
                 {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}

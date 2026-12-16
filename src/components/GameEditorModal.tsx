@@ -342,19 +342,19 @@ export function GameEditorModal() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.975, y: 10 }}
               transition={prefersReducedMotion ? { duration: 0.1 } : SPRING_MODAL}
-              className="my-4 w-full max-w-5xl border border-[#373936] bg-[#171717] overflow-hidden shadow-[0_32px_72px_-20px_rgba(0,0,0,0.95)]"
+              className="my-4 w-full max-w-5xl border border-hairline bg-canvas overflow-hidden shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between gap-4 border-b border-[#373936] px-5 py-4 sm:px-7">
+              <div className="flex items-center justify-between gap-4 border-b border-hairline px-5 py-4 sm:px-7">
                 <div>
                   <h2
                     id="game-editor-title"
-                    className="font-display text-xl sm:text-2xl font-medium text-[#F1EEE8]"
+                    className="font-display text-xl sm:text-2xl font-medium text-ink"
                   >
                     {heading}
                   </h2>
-                  <p className="text-xs text-[#A7A29E]">
+                  <p className="text-xs text-ink-muted">
                     Optional fields are clearly labelled and hidden on the detail page when left blank.
                   </p>
                 </div>
@@ -362,7 +362,7 @@ export function GameEditorModal() {
                   type="button"
                   onClick={attemptClose}
                   aria-label="Close editor"
-                  className="btn-tactile flex h-10 w-10 items-center justify-center border border-transparent text-[#A7A29E] hover:border-[#373936] hover:bg-[#222222] hover:text-[#F1EEE8] transition-colors cursor-pointer"
+                  className="btn-tactile flex h-10 w-10 items-center justify-center border border-transparent text-ink-muted hover:border-hairline hover:bg-surface hover:text-ink transition-colors cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -373,13 +373,13 @@ export function GameEditorModal() {
             <div className="max-h-[75vh] overflow-y-auto px-5 py-6 sm:px-7 space-y-9">
               {/* SECTION 1: BASIC INFORMATION */}
               <fieldset className="space-y-4">
-                <legend className="text-xs font-medium tracking-[0.16em] text-[#8FA184] uppercase">
+                <legend className="text-xs font-medium tracking-[0.16em] text-accent uppercase">
                   1. Basic Information
                 </legend>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
                   <div className="sm:col-span-8 space-y-1.5">
-                    <label htmlFor="field-title" className="block text-xs font-medium text-[#F1EEE8]">
-                      Game Title <span className="text-[#8FA184]">*</span>
+                    <label htmlFor="field-title" className="block text-xs font-medium text-ink">
+                      Game Title <span className="text-accent">*</span>
                     </label>
                     <input
                       id="field-title"
@@ -388,14 +388,14 @@ export function GameEditorModal() {
                       value={values.title}
                       onChange={(e) => setValues((p) => ({ ...p, title: e.target.value }))}
                       placeholder="e.g. Red Dead Redemption 2"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink focus:border-accent focus:outline-none"
                     />
-                    {errors.title && <p className="text-xs text-rose-400">{errors.title}</p>}
+                    {errors.title && <p className="text-xs text-rose-600 dark:text-rose-400">{errors.title}</p>}
                   </div>
 
                   <div className="sm:col-span-4 space-y-1.5">
-                    <label htmlFor="field-year" className="block text-xs font-medium text-[#F1EEE8]">
-                      Release Year <span className="text-[#8FA184]">*</span>
+                    <label htmlFor="field-year" className="block text-xs font-medium text-ink">
+                      Release Year <span className="text-accent">*</span>
                     </label>
                     <input
                       id="field-year"
@@ -406,10 +406,10 @@ export function GameEditorModal() {
                       onChange={(e) =>
                         setValues((p) => ({ ...p, releaseYear: Number(e.target.value) }))
                       }
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 font-mono text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 font-mono text-sm text-ink focus:border-accent focus:outline-none"
                     />
                     {errors.releaseYear && (
-                      <p className="text-xs text-rose-400">{errors.releaseYear}</p>
+                      <p className="text-xs text-rose-600 dark:text-rose-400">{errors.releaseYear}</p>
                     )}
                   </div>
                 </div>
@@ -421,8 +421,8 @@ export function GameEditorModal() {
                   onClick={() => setValues((p) => ({ ...p, isFavorite: !p.isFavorite }))}
                   className={`btn-tactile inline-flex items-center gap-2.5 border px-3.5 py-2.5 text-sm transition-colors cursor-pointer ${
                     values.isFavorite
-                      ? 'border-[#BDA36C]/55 bg-[#BDA36C]/10 text-[#F1EEE8]'
-                      : 'border-[#373936] bg-[#222222]/60 text-[#A7A29E] hover:border-[#8FA184]/50 hover:text-[#F1EEE8]'
+                      ? 'border-gold/55 bg-gold/10 text-ink'
+                      : 'border-hairline bg-surface/60 text-ink-muted hover:border-gold/50 hover:text-ink'
                   }`}
                 >
                   <motion.span
@@ -434,7 +434,7 @@ export function GameEditorModal() {
                   >
                     <Star
                       className={`h-4 w-4 ${
-                        values.isFavorite ? 'fill-[#BDA36C] text-[#BDA36C]' : 'text-[#A7A29E]'
+                        values.isFavorite ? 'fill-gold text-gold' : 'text-ink-muted'
                       }`}
                       aria-hidden="true"
                     />
@@ -446,23 +446,23 @@ export function GameEditorModal() {
               </fieldset>
 
               {/* SECTION 2: COVER & BANNER ARTWORK (Free RAWG Lookup + Manual URLs — Spark Plan Only) */}
-              <fieldset className="space-y-4 border-t border-[#373936] pt-7">
-                <legend className="text-xs font-medium tracking-[0.16em] text-[#8FA184] uppercase">
+              <fieldset className="space-y-4 border-t border-hairline pt-7">
+                <legend className="text-xs font-medium tracking-[0.16em] text-accent uppercase">
                   2. Cover &amp; Banner Artwork
                 </legend>
 
                 {/* Free Personal-Use RAWG Lookup Box */}
-                <div className="border border-[#373936] bg-[#222222] p-4 space-y-3">
+                <div className="border border-hairline bg-surface p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F1EEE8]">
-                      <Sparkles className="h-3.5 w-3.5 text-[#8FA184]" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink">
+                      <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                       <span>Artwork Lookup (Free Personal-Use RAWG Tier)</span>
                     </span>
                     <a
                       href="https://rawg.io/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] text-[#A7A29E] hover:text-[#8FA184]"
+                      className="inline-flex items-center gap-1 text-[11px] text-ink-muted hover:text-accent"
                     >
                       <span>Powered by RAWG</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -481,13 +481,13 @@ export function GameEditorModal() {
                         }
                       }}
                       placeholder="Search game title on RAWG..."
-                      className="min-h-[40px] flex-1 border border-[#373936] bg-[#171717] px-3 text-xs text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[40px] flex-1 border border-hairline bg-canvas px-3 text-xs text-ink focus:border-accent focus:outline-none"
                     />
                     <button
                       type="button"
                       disabled={rawgLoading}
                       onClick={() => void handleRawgSearch()}
-                      className="btn-tactile inline-flex items-center gap-1.5 border border-[#8FA184]/50 bg-[#8FA184]/15 px-3.5 text-xs font-medium text-[#C8D0C1] hover:bg-[#8FA184]/25 transition-colors cursor-pointer disabled:opacity-50"
+                      className="btn-tactile inline-flex items-center gap-1.5 border border-accent/50 bg-accent/15 px-3.5 text-xs font-medium text-accent-soft hover:bg-accent/25 transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {rawgLoading ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -505,7 +505,7 @@ export function GameEditorModal() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
-                        className="text-xs text-[#A7A29E] leading-relaxed"
+                        className="text-xs text-ink-muted leading-relaxed"
                       >
                         {rawgMessage}
                       </motion.p>
@@ -526,7 +526,7 @@ export function GameEditorModal() {
                             key={item.rawgId}
                             type="button"
                             onClick={() => applyRawgResult(item)}
-                            className="btn-tactile flex items-center gap-3 border border-[#373936] bg-[#171717] p-2 text-left hover:border-[#8FA184] transition-colors cursor-pointer"
+                            className="btn-tactile flex items-center gap-3 border border-hairline bg-canvas p-2 text-left hover:border-accent transition-colors cursor-pointer"
                           >
                             {item.backgroundImage ? (
                               <img
@@ -536,13 +536,13 @@ export function GameEditorModal() {
                                 className="h-12 w-16 shrink-0 object-cover"
                               />
                             ) : (
-                              <div className="h-12 w-16 shrink-0 bg-[#222222]" />
+                              <div className="h-12 w-16 shrink-0 bg-surface" />
                             )}
                             <div className="min-w-0">
-                              <p className="text-xs font-medium text-[#F1EEE8] truncate">
+                              <p className="text-xs font-medium text-ink truncate">
                                 {item.title}
                               </p>
-                              <p className="text-[11px] text-[#A7A29E] truncate">
+                              <p className="text-[11px] text-ink-muted truncate">
                                 {item.releaseYear || 'Year N/A'}
                                 {item.genres[0] ? ` · ${item.genres[0]}` : ''}
                               </p>
@@ -557,8 +557,8 @@ export function GameEditorModal() {
                 {/* Manual URL Inputs (Always available & overrideable) */}
                 <div className="space-y-3">
                   <div className="space-y-1.5">
-                    <label htmlFor="field-cover" className="block text-xs font-medium text-[#F1EEE8]">
-                      Portrait Cover Image URL <span className="text-[#A7A29E] font-normal">(recommended 3:4 vertical artwork)</span>
+                    <label htmlFor="field-cover" className="block text-xs font-medium text-ink">
+                      Portrait Cover Image URL <span className="text-ink-muted font-normal">(recommended 3:4 vertical artwork)</span>
                     </label>
                     <input
                       id="field-cover"
@@ -566,14 +566,14 @@ export function GameEditorModal() {
                       value={values.coverUrl}
                       onChange={(e) => setValues((p) => ({ ...p, coverUrl: e.target.value }))}
                       placeholder="https://... (paste any direct portrait cover image URL)"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink focus:border-accent focus:outline-none"
                     />
-                    {errors.coverUrl && <p className="text-xs text-rose-400">{errors.coverUrl}</p>}
+                    {errors.coverUrl && <p className="text-xs text-rose-600 dark:text-rose-400">{errors.coverUrl}</p>}
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="field-banner" className="block text-xs font-medium text-[#F1EEE8]">
-                      Wide Banner Image URL <span className="text-[#A7A29E] font-normal">(Optional — 16:9 for hero &amp; detail page)</span>
+                    <label htmlFor="field-banner" className="block text-xs font-medium text-ink">
+                      Wide Banner Image URL <span className="text-ink-muted font-normal">(Optional — 16:9 for hero &amp; detail page)</span>
                     </label>
                     <input
                       id="field-banner"
@@ -581,22 +581,22 @@ export function GameEditorModal() {
                       value={values.bannerUrl}
                       onChange={(e) => setValues((p) => ({ ...p, bannerUrl: e.target.value }))}
                       placeholder="https://... (optional widescreen key art)"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink focus:border-accent focus:outline-none"
                     />
-                    {errors.bannerUrl && <p className="text-xs text-rose-400">{errors.bannerUrl}</p>}
+                    {errors.bannerUrl && <p className="text-xs text-rose-600 dark:text-rose-400">{errors.bannerUrl}</p>}
                   </div>
                 </div>
               </fieldset>
 
               {/* SECTION 3: PLATFORM & GENRE */}
-              <fieldset className="space-y-4 border-t border-[#373936] pt-7">
-                <legend className="text-xs font-medium tracking-[0.16em] text-[#8FA184] uppercase">
+              <fieldset className="space-y-4 border-t border-hairline pt-7">
+                <legend className="text-xs font-medium tracking-[0.16em] text-accent uppercase">
                   3. Platform &amp; Genres
                 </legend>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <label htmlFor="field-platform" className="block text-xs font-medium text-[#F1EEE8]">
-                      Platform <span className="text-[#8FA184]">*</span>
+                    <label htmlFor="field-platform" className="block text-xs font-medium text-ink">
+                      Platform <span className="text-accent">*</span>
                     </label>
                     <select
                       id="field-platform"
@@ -604,10 +604,10 @@ export function GameEditorModal() {
                       onChange={(e) =>
                         setValues((p) => ({ ...p, platform: e.target.value as GamePlatform }))
                       }
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
                     >
                       {GAME_PLATFORMS.map((plat) => (
-                        <option key={plat} value={plat} className="bg-[#171717]">
+                        <option key={plat} value={plat} className="bg-canvas text-ink">
                           {plat}
                         </option>
                       ))}
@@ -616,8 +616,8 @@ export function GameEditorModal() {
 
                   {values.platform === 'Custom' && (
                     <div className="space-y-1.5">
-                      <label htmlFor="field-custom-plat" className="block text-xs font-medium text-[#F1EEE8]">
-                        Custom Platform Name <span className="text-[#8FA184]">*</span>
+                      <label htmlFor="field-custom-plat" className="block text-xs font-medium text-ink">
+                        Custom Platform Name <span className="text-accent">*</span>
                       </label>
                       <input
                         id="field-custom-plat"
@@ -627,10 +627,10 @@ export function GameEditorModal() {
                           setValues((p) => ({ ...p, customPlatform: e.target.value }))
                         }
                         placeholder="e.g. Steam Deck, PS3, Game Boy"
-                        className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                        className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink focus:border-accent focus:outline-none"
                       />
                       {errors.customPlatform && (
-                        <p className="text-xs text-rose-400">{errors.customPlatform}</p>
+                        <p className="text-xs text-rose-600 dark:text-rose-400">{errors.customPlatform}</p>
                       )}
                     </div>
                   )}
@@ -638,7 +638,7 @@ export function GameEditorModal() {
 
                 {/* Multi-Genre Tag Editor */}
                 <div className="space-y-2">
-                  <label htmlFor="field-genre-input" className="block text-xs font-medium text-[#F1EEE8]">
+                  <label htmlFor="field-genre-input" className="block text-xs font-medium text-ink">
                     Genres ({values.genres.length}/{BLUEPRINT_LIMITS.maxGenres})
                   </label>
                   <div className="flex gap-2">
@@ -654,12 +654,12 @@ export function GameEditorModal() {
                         }
                       }}
                       placeholder="Type a genre and press Enter..."
-                      className="min-h-[40px] flex-1 border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[40px] flex-1 border border-hairline bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => addGenre(genreInput)}
-                      className="inline-flex items-center gap-1 border border-[#373936] px-3 text-xs font-medium text-[#F1EEE8] hover:border-[#8FA184] cursor-pointer"
+                      className="inline-flex items-center gap-1 border border-hairline px-3 text-xs font-medium text-ink hover:border-accent cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Add</span>
@@ -684,7 +684,7 @@ export function GameEditorModal() {
                                 genres: p.genres.filter((item) => item !== g),
                               }))
                             }
-                            className="inline-flex items-center gap-1.5 border border-[#8FA184]/45 bg-[#8FA184]/12 px-2.5 py-1 text-xs text-[#C8D0C1] hover:bg-rose-950/50 hover:border-rose-400/50 hover:text-rose-200 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 border border-accent/45 bg-accent/12 px-2.5 py-1 text-xs text-accent-soft hover:bg-rose-500/15 hover:border-rose-500/50 hover:text-rose-700 dark:hover:text-rose-200 transition-colors cursor-pointer"
                           >
                             <span>{g}</span>
                             <X className="h-3 w-3" />
@@ -702,7 +702,7 @@ export function GameEditorModal() {
                           key={sg}
                           type="button"
                           onClick={() => addGenre(sg)}
-                          className="border border-[#373936] px-2 py-1 text-[11px] text-[#A7A29E] hover:border-[#8FA184]/60 hover:text-[#F1EEE8] cursor-pointer"
+                          className="border border-hairline px-2 py-1 text-[11px] text-ink-muted hover:border-accent/60 hover:text-ink cursor-pointer"
                         >
                           + {sg}
                         </button>
@@ -712,14 +712,14 @@ export function GameEditorModal() {
               </fieldset>
 
               {/* SECTION 4: PLAYING INFORMATION */}
-              <fieldset className="space-y-4 border-t border-[#373936] pt-7">
-                <legend className="text-xs font-medium tracking-[0.16em] text-[#8FA184] uppercase">
+              <fieldset className="space-y-4 border-t border-hairline pt-7">
+                <legend className="text-xs font-medium tracking-[0.16em] text-accent uppercase">
                   4. Playing Information
                 </legend>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="space-y-1.5">
-                    <label htmlFor="field-status" className="block text-xs font-medium text-[#F1EEE8]">
-                      Status <span className="text-[#8FA184]">*</span>
+                    <label htmlFor="field-status" className="block text-xs font-medium text-ink">
+                      Status <span className="text-accent">*</span>
                     </label>
                     <select
                       id="field-status"
@@ -727,10 +727,10 @@ export function GameEditorModal() {
                       onChange={(e) =>
                         setValues((p) => ({ ...p, status: e.target.value as GameStatus }))
                       }
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
                     >
                       {GAME_STATUSES.map((s) => (
-                        <option key={s} value={s} className="bg-[#171717]">
+                        <option key={s} value={s} className="bg-canvas text-ink">
                           {s}
                         </option>
                       ))}
@@ -738,8 +738,8 @@ export function GameEditorModal() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="field-hours" className="block text-xs font-medium text-[#F1EEE8]">
-                      Hours Played <span className="text-[#A7A29E] font-normal">(Optional)</span>
+                    <label htmlFor="field-hours" className="block text-xs font-medium text-ink">
+                      Hours Played <span className="text-ink-muted font-normal">(Optional)</span>
                     </label>
                     <input
                       id="field-hours"
@@ -754,16 +754,16 @@ export function GameEditorModal() {
                         }))
                       }
                       placeholder="e.g. 64"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 font-mono text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 font-mono text-sm text-ink focus:border-accent focus:outline-none"
                     />
                     {errors.hoursPlayed && (
-                      <p className="text-xs text-rose-400">{errors.hoursPlayed}</p>
+                      <p className="text-xs text-rose-600 dark:text-rose-400">{errors.hoursPlayed}</p>
                     )}
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="field-playthroughs" className="block text-xs font-medium text-[#F1EEE8]">
-                      Playthroughs <span className="text-[#A7A29E] font-normal">(Optional)</span>
+                    <label htmlFor="field-playthroughs" className="block text-xs font-medium text-ink">
+                      Playthroughs <span className="text-ink-muted font-normal">(Optional)</span>
                     </label>
                     <input
                       id="field-playthroughs"
@@ -778,41 +778,41 @@ export function GameEditorModal() {
                         }))
                       }
                       placeholder="1"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 font-mono text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 font-mono text-sm text-ink focus:border-accent focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="space-y-1.5">
-                    <label htmlFor="field-started" className="block text-xs font-medium text-[#F1EEE8]">
-                      Date Started <span className="text-[#A7A29E] font-normal">(Optional)</span>
+                    <label htmlFor="field-started" className="block text-xs font-medium text-ink">
+                      Date Started <span className="text-ink-muted font-normal">(Optional)</span>
                     </label>
                     <input
                       id="field-started"
                       type="date"
                       value={values.dateStarted}
                       onChange={(e) => setValues((p) => ({ ...p, dateStarted: e.target.value }))}
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="field-finished" className="block text-xs font-medium text-[#F1EEE8]">
-                      Date Finished <span className="text-[#A7A29E] font-normal">(Optional)</span>
+                    <label htmlFor="field-finished" className="block text-xs font-medium text-ink">
+                      Date Finished <span className="text-ink-muted font-normal">(Optional)</span>
                     </label>
                     <input
                       id="field-finished"
                       type="date"
                       value={values.dateFinished}
                       onChange={(e) => setValues((p) => ({ ...p, dateFinished: e.target.value }))}
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="field-replay" className="block text-xs font-medium text-[#F1EEE8]">
-                      Replay Value <span className="text-[#A7A29E] font-normal">(Optional)</span>
+                    <label htmlFor="field-replay" className="block text-xs font-medium text-ink">
+                      Replay Value <span className="text-ink-muted font-normal">(Optional)</span>
                     </label>
                     <select
                       id="field-replay"
@@ -820,11 +820,11 @@ export function GameEditorModal() {
                       onChange={(e) =>
                         setValues((p) => ({ ...p, replayValue: e.target.value as ReplayValue | '' }))
                       }
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
                     >
-                      <option value="">Not specified</option>
+                      <option value="" className="bg-canvas text-ink">Not specified</option>
                       {REPLAY_VALUES.map((rv) => (
-                        <option key={rv} value={rv} className="bg-[#171717]">
+                        <option key={rv} value={rv} className="bg-canvas text-ink">
                           {rv}
                         </option>
                       ))}
@@ -834,14 +834,14 @@ export function GameEditorModal() {
               </fieldset>
 
               {/* SECTION 5: RATINGS */}
-              <fieldset className="space-y-4 border-t border-[#373936] pt-7">
-                <legend className="text-xs font-medium tracking-[0.16em] text-[#8FA184] uppercase">
+              <fieldset className="space-y-4 border-t border-hairline pt-7">
+                <legend className="text-xs font-medium tracking-[0.16em] text-accent uppercase">
                   5. Ratings
                 </legend>
                 <div className="space-y-1.5 max-w-xs">
-                  <label htmlFor="field-rating" className="block text-xs font-medium text-[#F1EEE8]">
+                  <label htmlFor="field-rating" className="block text-xs font-medium text-ink">
                     Overall Rating (0–10, 0.5 steps){' '}
-                    <span className="text-[#A7A29E] font-normal">(Leave empty if still playing)</span>
+                    <span className="text-ink-muted font-normal">(Leave empty if still playing)</span>
                   </label>
                   <select
                     id="field-rating"
@@ -852,25 +852,25 @@ export function GameEditorModal() {
                         rating: e.target.value === '' ? null : Number(e.target.value),
                       }))
                     }
-                    className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3 font-mono text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                    className="min-h-[42px] w-full border border-hairline bg-surface px-3 font-mono text-sm text-ink focus:border-accent focus:outline-none"
                   >
-                    <option value="">Unrated</option>
+                    <option value="" className="bg-canvas text-ink">Unrated</option>
                     {HALF_STEP_OPTIONS.map((score) => (
-                      <option key={score} value={score} className="bg-[#171717]">
+                      <option key={score} value={score} className="bg-canvas text-ink">
                         {score.toFixed(1)} / 10
                       </option>
                     ))}
                   </select>
-                  {errors.rating && <p className="text-xs text-rose-400">{errors.rating}</p>}
+                  {errors.rating && <p className="text-xs text-rose-600 dark:text-rose-400">{errors.rating}</p>}
                 </div>
 
                 {/* Optional Category Ratings */}
-                <div className="space-y-3 border border-[#373936] bg-[#222222]/80 p-4">
+                <div className="space-y-3 border border-hairline bg-surface/80 p-4">
                   <div>
-                    <p className="text-xs font-medium text-[#F1EEE8]">
+                    <p className="text-xs font-medium text-ink">
                       Optional Category Ratings
                     </p>
-                    <p className="text-[11px] text-[#A7A29E]">
+                    <p className="text-[11px] text-ink-muted">
                       These never overwrite or auto-calculate your manual overall score.
                     </p>
                   </div>
@@ -888,7 +888,7 @@ export function GameEditorModal() {
                       <div key={key} className="space-y-1">
                         <label
                           htmlFor={`cat-${key}`}
-                          className="block text-[11px] text-[#A7A29E]"
+                          className="block text-[11px] text-ink-muted"
                         >
                           {label}
                         </label>
@@ -908,11 +908,11 @@ export function GameEditorModal() {
                               },
                             }))
                           }
-                          className="min-h-[38px] w-full border border-[#373936] bg-[#171717] px-2 font-mono text-xs text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                          className="min-h-[38px] w-full border border-hairline bg-canvas px-2 font-mono text-xs text-ink focus:border-accent focus:outline-none"
                         >
-                          <option value="">—</option>
+                          <option value="" className="bg-canvas text-ink">—</option>
                           {HALF_STEP_OPTIONS.map((score) => (
-                            <option key={score} value={score} className="bg-[#171717]">
+                            <option key={score} value={score} className="bg-canvas text-ink">
                               {score.toFixed(1)}
                             </option>
                           ))}
@@ -924,13 +924,13 @@ export function GameEditorModal() {
               </fieldset>
 
               {/* SECTION 6: REVIEW & SPOILER PROTECTION */}
-              <fieldset className="space-y-5 border-t border-[#373936] pt-7">
-                <legend className="text-xs font-medium tracking-[0.16em] text-[#8FA184] uppercase">
+              <fieldset className="space-y-5 border-t border-hairline pt-7">
+                <legend className="text-xs font-medium tracking-[0.16em] text-accent uppercase">
                   6. Personal Review &amp; Spoiler Settings
                 </legend>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="field-thoughts" className="block text-xs font-medium text-[#F1EEE8]">
+                  <label htmlFor="field-thoughts" className="block text-xs font-medium text-ink">
                     Overall Thoughts
                   </label>
                   <textarea
@@ -941,10 +941,10 @@ export function GameEditorModal() {
                       setValues((p) => ({ ...p, overallThoughts: e.target.value }))
                     }
                     placeholder="Write your honest personal takeaway..."
-                    className="w-full border border-[#373936] bg-[#222222] p-3.5 text-sm text-[#F1EEE8] leading-relaxed focus:border-[#8FA184] focus:outline-none"
+                    className="w-full border border-hairline bg-surface p-3.5 text-sm text-ink leading-relaxed focus:border-accent focus:outline-none"
                   />
                   {errors.overallThoughts && (
-                    <p className="text-xs text-rose-400">{errors.overallThoughts}</p>
+                    <p className="text-xs text-rose-600 dark:text-rose-400">{errors.overallThoughts}</p>
                   )}
                 </div>
 
@@ -952,7 +952,7 @@ export function GameEditorModal() {
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   {/* Liked */}
                   <div className="space-y-2">
-                    <label htmlFor="field-liked" className="block text-xs font-medium text-[#8FA184]">
+                    <label htmlFor="field-liked" className="block text-xs font-medium text-accent">
                       What I Liked ({values.liked.length}/{BLUEPRINT_LIMITS.maxLiked})
                     </label>
                     <div className="flex gap-2">
@@ -968,12 +968,12 @@ export function GameEditorModal() {
                           }
                         }}
                         placeholder="Add a highlight..."
-                        className="min-h-[38px] flex-1 border border-[#373936] bg-[#222222] px-3 text-xs text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                        className="min-h-[38px] flex-1 border border-hairline bg-surface px-3 text-xs text-ink focus:border-accent focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => addBullet('liked', likedInput)}
-                        className="border border-[#373936] px-2.5 text-xs text-[#F1EEE8] hover:border-[#8FA184] cursor-pointer"
+                        className="border border-hairline px-2.5 text-xs text-ink hover:border-accent cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
@@ -982,7 +982,7 @@ export function GameEditorModal() {
                       {values.liked.map((pt, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start justify-between gap-2 border border-[#373936] bg-[#222222] px-3 py-2 text-xs text-[#F1EEE8]"
+                          className="flex items-start justify-between gap-2 border border-hairline bg-surface px-3 py-2 text-xs text-ink"
                         >
                           <span>{pt}</span>
                           <button
@@ -994,7 +994,7 @@ export function GameEditorModal() {
                                 liked: p.liked.filter((_, i) => i !== idx),
                               }))
                             }
-                            className="text-[#A7A29E] hover:text-rose-400 cursor-pointer"
+                            className="text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1005,7 +1005,7 @@ export function GameEditorModal() {
 
                   {/* Disliked */}
                   <div className="space-y-2">
-                    <label htmlFor="field-disliked" className="block text-xs font-medium text-[#A7A29E]">
+                    <label htmlFor="field-disliked" className="block text-xs font-medium text-ink-muted">
                       What I Didn&apos;t Like ({values.disliked.length}/{BLUEPRINT_LIMITS.maxDisliked})
                     </label>
                     <div className="flex gap-2">
@@ -1021,12 +1021,12 @@ export function GameEditorModal() {
                           }
                         }}
                         placeholder="Add a criticism..."
-                        className="min-h-[38px] flex-1 border border-[#373936] bg-[#222222] px-3 text-xs text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                        className="min-h-[38px] flex-1 border border-hairline bg-surface px-3 text-xs text-ink focus:border-accent focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => addBullet('disliked', dislikedInput)}
-                        className="border border-[#373936] px-2.5 text-xs text-[#F1EEE8] hover:border-[#8FA184] cursor-pointer"
+                        className="border border-hairline px-2.5 text-xs text-ink hover:border-accent cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
@@ -1035,7 +1035,7 @@ export function GameEditorModal() {
                       {values.disliked.map((pt, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start justify-between gap-2 border border-[#373936] bg-[#222222] px-3 py-2 text-xs text-[#C8D0C1]"
+                          className="flex items-start justify-between gap-2 border border-hairline bg-surface px-3 py-2 text-xs text-accent-soft"
                         >
                           <span>{pt}</span>
                           <button
@@ -1047,7 +1047,7 @@ export function GameEditorModal() {
                                 disliked: p.disliked.filter((_, i) => i !== idx),
                               }))
                             }
-                            className="text-[#A7A29E] hover:text-rose-400 cursor-pointer"
+                            className="text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1058,9 +1058,9 @@ export function GameEditorModal() {
                 </div>
 
                 {/* Granular Spoiler Settings */}
-                <div className="border border-[#373936] bg-[#222222]/80 p-4 space-y-2.5">
-                  <p className="text-xs font-medium text-[#F1EEE8]">Spoiler Protection</p>
-                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#A7A29E]">
+                <div className="border border-hairline bg-surface/80 p-4 space-y-2.5">
+                  <p className="text-xs font-medium text-ink">Spoiler Protection</p>
+                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted">
                     {(
                       [
                         ['wholeReview', 'Hide entire review'],
@@ -1080,7 +1080,7 @@ export function GameEditorModal() {
                               spoilers: { ...p.spoilers, [key]: e.target.checked },
                             }))
                           }
-                          className="h-3.5 w-3.5 accent-[#8FA184]"
+                          className="h-3.5 w-3.5 accent-accent"
                         />
                         <span>{label}</span>
                       </label>
@@ -1090,26 +1090,26 @@ export function GameEditorModal() {
               </fieldset>
 
               {/* SECTION 7: FAVOURITE MOMENT */}
-              <fieldset className="space-y-3 border-t border-[#373936] pt-7">
-                <legend className="text-xs font-medium tracking-[0.16em] text-[#8FA184] uppercase">
-                  7. Favourite Moment <span className="text-[#A7A29E] normal-case">(Optional)</span>
+              <fieldset className="space-y-3 border-t border-hairline pt-7">
+                <legend className="text-xs font-medium tracking-[0.16em] text-accent uppercase">
+                  7. Favourite Moment <span className="text-ink-muted normal-case">(Optional)</span>
                 </legend>
                 <textarea
                   rows={3}
                   value={values.favoriteMoment}
                   onChange={(e) => setValues((p) => ({ ...p, favoriteMoment: e.target.value }))}
                   placeholder="Preserve a memorable scene, mission, boss encounter, or quiet character moment..."
-                  className="w-full border border-[#373936] bg-[#222222] p-3.5 text-sm text-[#F1EEE8] leading-relaxed focus:border-[#8FA184] focus:outline-none"
+                  className="w-full border border-hairline bg-surface p-3.5 text-sm text-ink leading-relaxed focus:border-accent focus:outline-none"
                 />
                 {errors.favoriteMoment && (
-                  <p className="text-xs text-rose-400">{errors.favoriteMoment}</p>
+                  <p className="text-xs text-rose-600 dark:text-rose-400">{errors.favoriteMoment}</p>
                 )}
               </fieldset>
 
               {/* SECTION 8: SCREENSHOTS */}
-              <fieldset className="space-y-3 border-t border-[#373936] pt-7">
-                <legend className="text-xs font-medium tracking-[0.16em] text-[#8FA184] uppercase">
-                  8. Screenshots Gallery <span className="text-[#A7A29E] normal-case">(Optional, up to {BLUEPRINT_LIMITS.maxScreenshots} image URLs)</span>
+              <fieldset className="space-y-3 border-t border-hairline pt-7">
+                <legend className="text-xs font-medium tracking-[0.16em] text-accent uppercase">
+                  8. Screenshots Gallery <span className="text-ink-muted normal-case">(Optional, up to {BLUEPRINT_LIMITS.maxScreenshots} image URLs)</span>
                 </legend>
                 <div className="flex gap-2">
                   <input
@@ -1123,25 +1123,25 @@ export function GameEditorModal() {
                       }
                     }}
                     placeholder="https://... paste screenshot image URL"
-                    className="min-h-[40px] flex-1 border border-[#373936] bg-[#222222] px-3 text-xs text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                    className="min-h-[40px] flex-1 border border-hairline bg-surface px-3 text-xs text-ink focus:border-accent focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => addScreenshot(screenshotInput)}
                     disabled={values.screenshots.length >= BLUEPRINT_LIMITS.maxScreenshots}
-                    className="inline-flex items-center gap-1 border border-[#373936] px-3 text-xs text-[#F1EEE8] hover:border-[#8FA184] cursor-pointer disabled:opacity-40"
+                    className="inline-flex items-center gap-1 border border-hairline px-3 text-xs text-ink hover:border-accent cursor-pointer disabled:opacity-40"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add</span>
                   </button>
                 </div>
-                {errors.screenshots && <p className="text-xs text-rose-400">{errors.screenshots}</p>}
+                {errors.screenshots && <p className="text-xs text-rose-600 dark:text-rose-400">{errors.screenshots}</p>}
                 {values.screenshots.length > 0 && (
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 pt-1">
                     {values.screenshots.map((url, idx) => (
                       <div
                         key={`${url}-${idx}`}
-                        className="relative overflow-hidden border border-[#373936] bg-[#222222]"
+                        className="relative overflow-hidden border border-hairline bg-surface"
                       >
                         <img
                           src={url}
@@ -1169,13 +1169,13 @@ export function GameEditorModal() {
               </fieldset>
 
               {/* SECTION 9: ADDITIONAL DETAILS */}
-              <fieldset className="space-y-4 border-t border-[#373936] pt-7">
-                <legend className="text-xs font-medium tracking-[0.16em] text-[#8FA184] uppercase">
-                  9. Additional Details <span className="text-[#A7A29E] normal-case">(Optional)</span>
+              <fieldset className="space-y-4 border-t border-hairline pt-7">
+                <legend className="text-xs font-medium tracking-[0.16em] text-accent uppercase">
+                  9. Additional Details <span className="text-ink-muted normal-case">(Optional)</span>
                 </legend>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <label htmlFor="field-dev" className="block text-xs font-medium text-[#F1EEE8]">
+                    <label htmlFor="field-dev" className="block text-xs font-medium text-ink">
                       Developer / Studio
                     </label>
                     <input
@@ -1184,11 +1184,11 @@ export function GameEditorModal() {
                       value={values.developer}
                       onChange={(e) => setValues((p) => ({ ...p, developer: e.target.value }))}
                       placeholder="e.g. FromSoftware"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink focus:border-accent focus:outline-none"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label htmlFor="field-franchise" className="block text-xs font-medium text-[#F1EEE8]">
+                    <label htmlFor="field-franchise" className="block text-xs font-medium text-ink">
                       Franchise / Series
                     </label>
                     <input
@@ -1197,14 +1197,14 @@ export function GameEditorModal() {
                       value={values.franchise}
                       onChange={(e) => setValues((p) => ({ ...p, franchise: e.target.value }))}
                       placeholder="e.g. The Witcher"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink focus:border-accent focus:outline-none"
                     />
                   </div>
                 </div>
 
                 {/* Personal Tags */}
                 <div className="space-y-2">
-                  <label htmlFor="field-tag-input" className="block text-xs font-medium text-[#F1EEE8]">
+                  <label htmlFor="field-tag-input" className="block text-xs font-medium text-ink">
                     Personal Tags ({values.personalTags.length}/{BLUEPRINT_LIMITS.maxPersonalTags})
                   </label>
                   <div className="flex gap-2">
@@ -1220,12 +1220,12 @@ export function GameEditorModal() {
                         }
                       }}
                       placeholder="e.g. Atmospheric, Slow Burn..."
-                      className="min-h-[40px] flex-1 border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[40px] flex-1 border border-hairline bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => addPersonalTag(tagInput)}
-                      className="inline-flex items-center gap-1 border border-[#373936] px-3 text-xs text-[#F1EEE8] hover:border-[#8FA184] cursor-pointer"
+                      className="inline-flex items-center gap-1 border border-hairline px-3 text-xs text-ink hover:border-accent cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Add</span>
@@ -1244,7 +1244,7 @@ export function GameEditorModal() {
                               personalTags: p.personalTags.filter((item) => item !== t),
                             }))
                           }
-                          className="inline-flex items-center gap-1.5 border border-[#373936] bg-[#222222] px-2.5 py-1 text-xs text-[#F1EEE8] hover:border-rose-400/50 hover:text-rose-200 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 border border-hairline bg-surface px-2.5 py-1 text-xs text-ink hover:border-rose-500/50 hover:text-rose-700 dark:hover:text-rose-200 cursor-pointer"
                         >
                           <span>{t}</span>
                           <X className="h-3 w-3" />
@@ -1260,7 +1260,7 @@ export function GameEditorModal() {
                           key={st}
                           type="button"
                           onClick={() => addPersonalTag(st)}
-                          className="border border-[#373936] px-2 py-1 text-[11px] text-[#A7A29E] hover:border-[#8FA184]/60 hover:text-[#F1EEE8] cursor-pointer"
+                          className="border border-hairline px-2 py-1 text-[11px] text-ink-muted hover:border-accent/60 hover:text-ink cursor-pointer"
                         >
                           + {st}
                         </button>
@@ -1272,9 +1272,9 @@ export function GameEditorModal() {
             </div>
 
             {/* Right Live Card Preview Column */}
-            <aside className="hidden lg:flex flex-col justify-between border-l border-[#373936] bg-[#171717] p-6">
+            <aside className="hidden lg:flex flex-col justify-between border-l border-hairline bg-canvas p-6">
               <div className="space-y-4">
-                <p className="font-mono text-[11px] tracking-[0.16em] text-[#A7A29E] uppercase">
+                <p className="font-mono text-[11px] tracking-[0.16em] text-ink-muted uppercase">
                   Live Card Preview
                 </p>
                 <motion.div
@@ -1286,15 +1286,15 @@ export function GameEditorModal() {
                 >
                   <GameCard game={previewGame} previewOnly />
                 </motion.div>
-                <p className="text-[11px] text-[#A7A29E] leading-relaxed">
+                <p className="text-[11px] text-ink-muted leading-relaxed">
                   Cover art stays sharp without overlays. Ratings animate as you select a score.
                 </p>
               </div>
             </aside>
 
             {/* Footer Action Bar */}
-            <div className="lg:col-span-2 flex items-center justify-between gap-4 border-t border-[#373936] bg-[#171717] px-5 py-4 sm:px-7">
-              <span className="text-xs text-[#A7A29E]">
+            <div className="lg:col-span-2 flex items-center justify-between gap-4 border-t border-hairline bg-canvas px-5 py-4 sm:px-7">
+              <span className="text-xs text-ink-muted">
                 {isDirty ? 'Unsaved changes' : 'Ready'}
               </span>
               <div className="flex items-center gap-3">
@@ -1302,14 +1302,14 @@ export function GameEditorModal() {
                   type="button"
                   onClick={attemptClose}
                   disabled={submitting}
-                  className="btn-tactile min-h-[42px] border border-[#373936] px-4 py-2 text-xs font-medium text-[#F1EEE8] hover:border-[#8FA184] hover:bg-[#222222] transition-colors cursor-pointer"
+                  className="btn-tactile min-h-[42px] border border-hairline px-4 py-2 text-xs font-medium text-ink hover:border-accent hover:bg-surface transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-tactile inline-flex min-h-[42px] items-center justify-center gap-2 bg-[#8FA184] px-5 py-2 text-xs font-semibold text-[#171717] hover:bg-[#A4B59A] transition-colors cursor-pointer disabled:opacity-50"
+                  className="btn-tactile inline-flex min-h-[42px] items-center justify-center gap-2 bg-accent px-5 py-2 text-xs font-semibold text-on-accent hover:bg-accent-hover transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
                   <span>

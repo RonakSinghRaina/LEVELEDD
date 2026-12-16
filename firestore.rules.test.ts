@@ -155,8 +155,9 @@ test('gameRevisions collection is strictly immutable and readable by owner or ac
   const block = rules.slice(rules.indexOf('match /gameRevisions/{revisionId}'), rules.indexOf('match /wishlist/{itemId}'));
   assert.match(block, /allow get:\s*if isOwnerOrContributor\(\)/);
   assert.match(block, /allow list:\s*if isOwnerOrContributor\(\);/);
-  assert.match(block, /isValidRevisionTargetUpdate\(request\.resource\.data\.reviewId\)/);
+  assert.match(block, /isValidRevisionTarget\(request\.resource\.data\.reviewId\)/);
   assert.match(block, /isRevisionTargetCreator\(request\.resource\.data\.reviewId\)/);
+  assert.doesNotMatch(rules, /getAfter\([\s\S]*updatedAt == request\.time/);
   assert.match(block, /allow update:\s*if false;/);
   assert.match(block, /allow delete:\s*if false;/);
 });

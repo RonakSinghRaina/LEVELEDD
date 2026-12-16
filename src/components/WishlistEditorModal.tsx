@@ -180,15 +180,15 @@ export function WishlistEditorModal() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
-            className="flex max-h-[90vh] w-full max-w-2xl flex-col border border-[#373936] bg-[#171717]"
+            className="flex max-h-[90vh] w-full max-w-2xl flex-col border border-hairline bg-canvas shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#373936] px-6 py-5">
+            <div className="flex items-center justify-between border-b border-hairline px-6 py-5">
               <div>
-                <p className="editorial-kicker text-[#8FA184]">Want to Play</p>
+                <p className="editorial-kicker text-accent">Want to Play</p>
                 <h2
                   id="wishlist-editor-title"
-                  className="mt-1 font-display text-2xl font-bold text-[#F1EEE8]"
+                  className="mt-1 font-display text-2xl font-bold text-ink"
                 >
                   {mode === 'edit' ? 'Edit Wishlist Entry' : 'Add to Wishlist'}
                 </h2>
@@ -198,7 +198,7 @@ export function WishlistEditorModal() {
                 disabled={saving}
                 onClick={closeWishlistEditor}
                 aria-label="Close modal"
-                className="flex h-9 w-9 items-center justify-center text-[#A7A29E] hover:text-[#F1EEE8] cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center text-ink-muted hover:text-ink cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -207,8 +207,8 @@ export function WishlistEditorModal() {
             {/* Body */}
             <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
               {/* Optional Free RAWG Lookup */}
-              <div className="border border-[#373936] bg-[#222222] p-4 space-y-3">
-                <p className="editorial-kicker text-[#A7A29E]">Optional Artwork Lookup (RAWG)</p>
+              <div className="border border-hairline bg-surface p-4 space-y-3">
+                <p className="editorial-kicker text-ink-muted">Optional Artwork Lookup (RAWG)</p>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -221,13 +221,13 @@ export function WishlistEditorModal() {
                       }
                     }}
                     placeholder="Search title for artwork & metadata..."
-                    className="min-h-[40px] flex-1 border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
+                    className="min-h-[40px] flex-1 border border-hairline bg-canvas px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                   />
                   <button
                     type="button"
                     disabled={rawgLoading}
                     onClick={() => void handleRawgSearch()}
-                    className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 border border-[#373936] bg-[#171717] px-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#8FA184] cursor-pointer disabled:opacity-50"
+                    className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 border border-hairline bg-canvas px-3.5 text-xs font-medium uppercase tracking-[0.14em] text-ink hover:border-accent hover:text-accent cursor-pointer disabled:opacity-50"
                   >
                     {rawgLoading ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -239,7 +239,7 @@ export function WishlistEditorModal() {
                 </div>
 
                 {rawgMessage && (
-                  <p className="text-xs text-[#A7A29E] leading-relaxed">{rawgMessage}</p>
+                  <p className="text-xs text-ink-muted leading-relaxed">{rawgMessage}</p>
                 )}
 
                 {rawgResults.length > 0 && (
@@ -249,7 +249,7 @@ export function WishlistEditorModal() {
                         key={item.rawgId}
                         type="button"
                         onClick={() => applyRawgResult(item)}
-                        className="flex items-center gap-2.5 border border-[#373936] bg-[#171717] p-2 text-left hover:border-[#8FA184] cursor-pointer"
+                        className="flex items-center gap-2.5 border border-hairline bg-canvas p-2 text-left hover:border-accent cursor-pointer"
                       >
                         {item.backgroundImage && (
                           <img
@@ -260,10 +260,10 @@ export function WishlistEditorModal() {
                           />
                         )}
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-medium text-[#F1EEE8]">
+                          <p className="truncate text-xs font-medium text-ink">
                             {item.title}
                           </p>
-                          <p className="text-[11px] text-[#A7A29E]">
+                          <p className="text-[11px] text-ink-muted">
                             {item.releaseYear || 'TBA'}
                           </p>
                         </div>
@@ -277,7 +277,7 @@ export function WishlistEditorModal() {
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-12">
                 <div className="sm:col-span-8 space-y-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="wl-title" className="block editorial-kicker text-[#A7A29E]">
+                    <label htmlFor="wl-title" className="block editorial-kicker text-ink-muted">
                       Game Title *
                     </label>
                     <input
@@ -288,12 +288,12 @@ export function WishlistEditorModal() {
                       value={values.title}
                       onChange={(e) => setValues((p) => ({ ...p, title: e.target.value }))}
                       placeholder="e.g. Ghost of Yotei"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="wl-cover" className="block editorial-kicker text-[#A7A29E]">
+                    <label htmlFor="wl-cover" className="block editorial-kicker text-ink-muted">
                       Portrait Cover Image URL
                     </label>
                     <input
@@ -303,12 +303,12 @@ export function WishlistEditorModal() {
                       value={values.coverUrl}
                       onChange={(e) => setValues((p) => ({ ...p, coverUrl: e.target.value }))}
                       placeholder="https://... (3:4 portrait recommended)"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="wl-dev" className="block editorial-kicker text-[#A7A29E]">
+                    <label htmlFor="wl-dev" className="block editorial-kicker text-ink-muted">
                       Developer / Studio
                     </label>
                     <input
@@ -318,14 +318,14 @@ export function WishlistEditorModal() {
                       value={values.developer}
                       onChange={(e) => setValues((p) => ({ ...p, developer: e.target.value }))}
                       placeholder="e.g. Sucker Punch Productions"
-                      className="min-h-[42px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
+                      className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="sm:col-span-4">
-                  <p className="mb-1.5 editorial-kicker text-[#A7A29E]">Cover Preview</p>
-                  <div className="aspect-[3/4] w-full max-w-[160px] overflow-hidden border border-[#373936] bg-[#222222]">
+                  <p className="mb-1.5 editorial-kicker text-ink-muted">Cover Preview</p>
+                  <div className="aspect-[3/4] w-full max-w-[160px] overflow-hidden border border-hairline bg-surface">
                     <CoverArtwork
                       src={values.coverUrl}
                       alt={values.title || 'Wishlist cover preview'}
@@ -341,7 +341,7 @@ export function WishlistEditorModal() {
               {/* Priority + Target Platform */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <span className="block editorial-kicker text-[#A7A29E]">Priority</span>
+                  <span className="block editorial-kicker text-ink-muted">Priority</span>
                   <div className="grid grid-cols-3 gap-2">
                     {WISHLIST_PRIORITIES.map((prio: WishlistPriority) => {
                       const active = values.priority === prio;
@@ -353,8 +353,8 @@ export function WishlistEditorModal() {
                           aria-pressed={active}
                           className={`min-h-[40px] border text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                             active
-                              ? 'border-[#8FA184] bg-[#8FA184] text-[#171717]'
-                              : 'border-[#373936] bg-[#222222] text-[#A7A29E] hover:text-[#F1EEE8]'
+                              ? 'border-accent bg-accent text-on-accent'
+                              : 'border-hairline bg-surface text-ink-muted hover:text-ink'
                           }`}
                         >
                           {prio}
@@ -365,7 +365,7 @@ export function WishlistEditorModal() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="wl-platform" className="block editorial-kicker text-[#A7A29E]">
+                  <label htmlFor="wl-platform" className="block editorial-kicker text-ink-muted">
                     Target Platform
                   </label>
                   <select
@@ -377,11 +377,11 @@ export function WishlistEditorModal() {
                         platform: e.target.value as GamePlatform | '',
                       }))
                     }
-                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none cursor-pointer"
+                    className="min-h-[40px] w-full border border-hairline bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none cursor-pointer"
                   >
-                    <option value="">Undecided / Any</option>
+                    <option value="" className="bg-canvas text-ink">Undecided / Any</option>
                     {GAME_PLATFORMS.map((p) => (
-                      <option key={p} value={p} className="bg-[#171717]">
+                      <option key={p} value={p} className="bg-canvas text-ink">
                         {p}
                       </option>
                     ))}
@@ -391,7 +391,7 @@ export function WishlistEditorModal() {
 
               {values.platform === 'Custom' && (
                 <div className="space-y-1.5">
-                  <label htmlFor="wl-custom-platform" className="block editorial-kicker text-[#A7A29E]">
+                  <label htmlFor="wl-custom-platform" className="block editorial-kicker text-ink-muted">
                     Custom Platform Name
                   </label>
                   <input
@@ -401,7 +401,7 @@ export function WishlistEditorModal() {
                     value={values.customPlatform}
                     onChange={(e) => setValues((p) => ({ ...p, customPlatform: e.target.value }))}
                     placeholder="e.g. Steam Deck"
-                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3.5 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                    className="min-h-[40px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                   />
                 </div>
               )}
@@ -409,7 +409,7 @@ export function WishlistEditorModal() {
               {/* Year, Expected Release Date, Date Added */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="space-y-1.5">
-                  <label htmlFor="wl-year" className="block editorial-kicker text-[#A7A29E]">
+                  <label htmlFor="wl-year" className="block editorial-kicker text-ink-muted">
                     Release Year
                   </label>
                   <input
@@ -425,12 +425,12 @@ export function WishlistEditorModal() {
                       }))
                     }
                     placeholder="2026"
-                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 font-mono text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                    className="min-h-[40px] w-full border border-hairline bg-surface px-3 font-mono text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="wl-expected" className="block editorial-kicker text-[#A7A29E]">
+                  <label htmlFor="wl-expected" className="block editorial-kicker text-ink-muted">
                     Expected Release
                   </label>
                   <input
@@ -442,12 +442,12 @@ export function WishlistEditorModal() {
                       setValues((p) => ({ ...p, expectedReleaseDate: e.target.value }))
                     }
                     placeholder="e.g. Fall 2026 or 2026-11-19"
-                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
+                    className="min-h-[40px] w-full border border-hairline bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="wl-added" className="block editorial-kicker text-[#A7A29E]">
+                  <label htmlFor="wl-added" className="block editorial-kicker text-ink-muted">
                     Date Added
                   </label>
                   <input
@@ -455,14 +455,14 @@ export function WishlistEditorModal() {
                     type="date"
                     value={values.dateAdded}
                     onChange={(e) => setValues((p) => ({ ...p, dateAdded: e.target.value }))}
-                    className="min-h-[40px] w-full border border-[#373936] bg-[#222222] px-3 font-mono text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none"
+                    className="min-h-[40px] w-full border border-hairline bg-surface px-3 font-mono text-sm text-ink focus:border-accent focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* Genres */}
               <div className="space-y-2.5">
-                <span className="block editorial-kicker text-[#A7A29E]">Genres</span>
+                <span className="block editorial-kicker text-ink-muted">Genres</span>
                 <div className="flex flex-wrap gap-1.5">
                   {SUGGESTED_GENRES.slice(0, 12).map((genre) => {
                     const selected = values.genres.includes(genre);
@@ -473,8 +473,8 @@ export function WishlistEditorModal() {
                         onClick={() => toggleGenre(genre)}
                         className={`border px-2.5 py-1 text-xs transition-colors cursor-pointer ${
                           selected
-                            ? 'border-[#8FA184] bg-[#8FA184]/15 text-[#8FA184]'
-                            : 'border-[#373936] text-[#A7A29E] hover:border-[#8FA184]/50 hover:text-[#F1EEE8]'
+                            ? 'border-accent bg-accent/14 text-accent-soft'
+                            : 'border-hairline text-ink-muted hover:border-accent/50 hover:text-ink'
                         }`}
                       >
                         {genre}
@@ -494,12 +494,12 @@ export function WishlistEditorModal() {
                       }
                     }}
                     placeholder="Add custom genre..."
-                    className="min-h-[38px] flex-1 border border-[#373936] bg-[#222222] px-3 text-xs text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
+                    className="min-h-[38px] flex-1 border border-hairline bg-surface px-3 text-xs text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={addCustomGenre}
-                    className="inline-flex min-h-[38px] items-center gap-1 border border-[#373936] px-3 text-xs text-[#F1EEE8] hover:border-[#8FA184] cursor-pointer"
+                    className="inline-flex min-h-[38px] items-center gap-1 border border-hairline px-3 text-xs text-ink hover:border-accent cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add</span>
@@ -509,7 +509,7 @@ export function WishlistEditorModal() {
 
               {/* Personal Note */}
               <div className="space-y-1.5">
-                <label htmlFor="wl-note" className="block editorial-kicker text-[#A7A29E]">
+                <label htmlFor="wl-note" className="block editorial-kicker text-ink-muted">
                   Why I Want to Play It
                 </label>
                 <textarea
@@ -519,30 +519,30 @@ export function WishlistEditorModal() {
                   value={values.note}
                   onChange={(e) => setValues((p) => ({ ...p, note: e.target.value }))}
                   placeholder="A short note on what caught your eye—art direction, studio pedigree, combat system..."
-                  className="w-full border border-[#373936] bg-[#222222] p-3.5 text-sm leading-relaxed text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
+                  className="w-full border border-hairline bg-surface p-3.5 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                 />
               </div>
 
               {error && (
-                <p role="alert" className="border border-rose-500/35 bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-200">
+                <p role="alert" className="border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-200">
                   {error}
                 </p>
               )}
 
               {/* Footer */}
-              <div className="flex items-center justify-end gap-3 border-t border-[#373936] pt-5">
+              <div className="flex items-center justify-end gap-3 border-t border-hairline pt-5">
                 <button
                   type="button"
                   disabled={saving}
                   onClick={closeWishlistEditor}
-                  className="btn-tactile min-h-[42px] border border-[#373936] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#A7A29E] hover:text-[#F1EEE8] cursor-pointer"
+                  className="btn-tactile min-h-[42px] border border-hairline px-4 text-xs font-medium uppercase tracking-[0.14em] text-ink-muted hover:text-ink cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="btn-tactile inline-flex min-h-[42px] items-center gap-2 bg-[#8FA184] px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] cursor-pointer disabled:opacity-50"
+                  className="btn-tactile inline-flex min-h-[42px] items-center gap-2 bg-accent px-5 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover cursor-pointer disabled:opacity-50"
                 >
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>

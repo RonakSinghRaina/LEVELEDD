@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'motion/react';
+import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { GamesProvider } from './context/GamesContext';
 import { WishlistProvider } from './context/WishlistContext';
@@ -50,9 +51,9 @@ function RouteFallback() {
       aria-label="Loading section"
       className="mx-auto min-h-[82vh] max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
     >
-      <div className="h-3 w-28 bg-[#222222]/80" />
-      <div className="mt-4 h-10 w-64 bg-[#222222]/70" />
-      <div className="mt-8 h-px w-full bg-[#373936]/50" />
+      <div className="h-3 w-28 bg-surface/80" />
+      <div className="mt-4 h-10 w-64 bg-surface/70" />
+      <div className="mt-8 h-px w-full bg-hairline/60" />
     </div>
   );
 }
@@ -69,7 +70,7 @@ function AppShell() {
   return (
     <>
       <OpeningIntro />
-      <div className="relative flex min-h-screen flex-col bg-[#171717] text-[#F1EEE8]">
+      <div className="relative flex min-h-screen flex-col bg-canvas text-ink transition-colors duration-300">
         <AmbientBackdrop />
         <Navbar />
         <main className="relative flex-1">
@@ -111,19 +112,21 @@ function AppShell() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
-        <BrowserRouter>
-          <AuthProvider>
-            <GamesProvider>
-              <WishlistProvider>
-                <IntroRevealProvider>
-                  <AppShell />
-                </IntroRevealProvider>
-              </WishlistProvider>
-            </GamesProvider>
-          </AuthProvider>
-        </BrowserRouter>
-      </MotionConfig>
+      <ThemeProvider>
+        <MotionConfig reducedMotion="user">
+          <BrowserRouter>
+            <AuthProvider>
+              <GamesProvider>
+                <WishlistProvider>
+                  <IntroRevealProvider>
+                    <AppShell />
+                  </IntroRevealProvider>
+                </WishlistProvider>
+              </GamesProvider>
+            </AuthProvider>
+          </BrowserRouter>
+        </MotionConfig>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

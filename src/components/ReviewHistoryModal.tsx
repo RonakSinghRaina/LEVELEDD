@@ -67,18 +67,18 @@ export function ReviewHistoryModal({ open, game, onClose }: ReviewHistoryModalPr
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 8 }}
             transition={prefersReducedMotion ? { duration: 0.1 } : SPRING_MODAL}
-            className="my-8 w-full max-w-2xl border border-[#373936] bg-[#171717] shadow-[0_32px_72px_-20px_rgba(0,0,0,0.95)]"
+            className="my-8 w-full max-w-2xl border border-hairline bg-canvas shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#373936] px-5 py-4 sm:px-7">
+            <div className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4 sm:px-7">
               <div className="space-y-1 min-w-0">
-                <p className="editorial-kicker text-[#8FA184] inline-flex items-center gap-1.5">
+                <p className="editorial-kicker text-accent inline-flex items-center gap-1.5">
                   <History className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Immutable Revision History</span>
                 </p>
                 <h2
                   id="review-history-title"
-                  className="font-display text-lg sm:text-xl font-bold uppercase text-[#F1EEE8] truncate"
+                  className="font-display text-lg sm:text-xl font-bold uppercase text-ink truncate"
                 >
                   {game.title}
                 </h2>
@@ -87,7 +87,7 @@ export function ReviewHistoryModal({ open, game, onClose }: ReviewHistoryModalPr
                 type="button"
                 onClick={onClose}
                 aria-label="Close history modal"
-                className="flex h-9 w-9 items-center justify-center border border-transparent text-[#A7A29E] hover:border-[#373936] hover:text-[#F1EEE8] cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center border border-transparent text-ink-muted hover:border-hairline hover:text-ink cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -95,20 +95,20 @@ export function ReviewHistoryModal({ open, game, onClose }: ReviewHistoryModalPr
 
             <div className="max-h-[70vh] overflow-y-auto px-5 py-6 sm:px-7 space-y-4">
               {loading ? (
-                <div className="flex items-center justify-center py-12 text-xs text-[#A7A29E] gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#8FA184]" />
+                <div className="flex items-center justify-center py-12 text-xs text-ink-muted gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-accent" />
                   <span>Loading revisions...</span>
                 </div>
               ) : error ? (
-                <p className="border border-rose-500/35 bg-rose-950/30 p-4 text-xs text-rose-200">
+                <p className="border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200">
                   {error}
                 </p>
               ) : revisions.length === 0 ? (
-                <div className="border border-[#373936] bg-[#222222]/60 px-5 py-10 text-center space-y-1.5">
-                  <p className="font-display text-base font-bold text-[#F1EEE8]">
+                <div className="border border-hairline bg-surface/70 px-5 py-10 text-center space-y-1.5">
+                  <p className="font-display text-base font-bold text-ink">
                     Original version — no edits recorded yet
                   </p>
-                  <p className="text-xs text-[#A7A29E]">
+                  <p className="text-xs text-ink-muted">
                     Future edits to this review will preserve immutable previous snapshots here.
                   </p>
                 </div>
@@ -129,20 +129,20 @@ export function ReviewHistoryModal({ open, game, onClose }: ReviewHistoryModalPr
                     return (
                       <li
                         key={rev.id}
-                        className="border border-[#373936] bg-[#222222] p-4 space-y-2.5"
+                        className="border border-hairline bg-surface p-4 space-y-2.5"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#373936] pb-2">
-                          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8FA184]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-2">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
                             Snapshot #{revisions.length - idx} · Edited by {rev.editorDisplayName}
                           </span>
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#A7A29E]">
+                          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-ink-muted">
                             <Clock className="h-3 w-3" aria-hidden="true" />
                             {dateLabel}
                           </span>
                         </div>
-                        <p className="text-xs text-[#C8D0C1]">{summary.join(' · ')}</p>
-                        <div className="border border-[#373936] bg-[#171717] p-3 space-y-1.5 text-xs">
-                          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E]">
+                        <p className="text-xs text-accent-soft">{summary.join(' · ')}</p>
+                        <div className="border border-hairline bg-canvas p-3 space-y-1.5 text-xs">
+                          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
                             Previous: {rev.previousData.status} · Score{' '}
                             {formatRating(rev.previousData.rating)}
                             {rev.previousData.hoursPlayed !== null
@@ -150,7 +150,7 @@ export function ReviewHistoryModal({ open, game, onClose }: ReviewHistoryModalPr
                               : ''}
                           </p>
                           {rev.previousData.overallThoughts && (
-                            <p className="text-[#F1EEE8]/80 leading-relaxed whitespace-pre-line">
+                            <p className="text-ink/80 leading-relaxed whitespace-pre-line">
                               {rev.previousData.overallThoughts.slice(0, 500)}
                               {rev.previousData.overallThoughts.length > 500 ? '...' : ''}
                             </p>

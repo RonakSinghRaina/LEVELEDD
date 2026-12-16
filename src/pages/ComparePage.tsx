@@ -21,6 +21,7 @@ import {
 } from 'recharts';
 import type { GameEntry } from '../types/game';
 import { useGames } from '../context/GamesContext';
+import { useTheme } from '../context/ThemeContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { CoverArtwork } from '../components/CoverArtwork';
@@ -37,11 +38,10 @@ import { formatRating, getDisplayPlatform } from '../utils/gameCalculations';
 
 const MAX_COMPARE = 4;
 
-// Restrained Charcoal / Deep Sage / Ivory / Antique Gold series palette
-const SERIES_COLORS = ['#8FA184', '#F1EEE8', '#BDA36C', '#A7A29E'] as const;
-
 export function ComparePage() {
   const { games, loading } = useGames();
+  const { chartPalette } = useTheme();
+  const seriesColors = chartPalette.radarSeries;
   const { prefersReducedMotion } = useMotionPreferences();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -159,7 +159,7 @@ export function ComparePage() {
       <ScrollProgressBar label="Comparison reading progress" />
 
       {/* Editorial Header Band */}
-      <section className="relative overflow-hidden border-b border-[#373936] pt-14 pb-12 sm:pt-20 sm:pb-16">
+      <section className="relative overflow-hidden border-b border-hairline pt-14 pb-12 sm:pt-20 sm:pb-16">
         <div
           aria-hidden="true"
           className="display-stroke pointer-events-none absolute -top-6 right-4 hidden text-[11rem] leading-none lg:block"
@@ -170,21 +170,21 @@ export function ComparePage() {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-4">
               <RevealOnMount delay={0.03} y={10} duration={0.44}>
-                <p className="editorial-kicker text-[#8FA184]">Side-by-Side Study</p>
+                <p className="editorial-kicker text-accent">Side-by-Side Study</p>
               </RevealOnMount>
               <div className="relative inline-flex items-center">
                 <span
                   aria-hidden="true"
-                  className="mr-4 hidden h-px w-10 bg-[#BDA36C]/70 sm:inline-block"
+                  className="mr-4 hidden h-px w-10 bg-accent/70 sm:inline-block"
                 />
                 <MaskedHeading delay={0.08}>
-                  <h1 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-[#F1EEE8]">
+                  <h1 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-ink">
                     Compare
                   </h1>
                 </MaskedHeading>
               </div>
               <RevealOnMount delay={0.14} y={12} duration={0.5}>
-                <p className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#A7A29E]">
+                <p className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-ink-muted">
                   Select two to four titles from your played archive to examine scores, play
                   habits, and written reflections side by side—without reducing personal taste to
                   an automatic winner.
@@ -197,11 +197,11 @@ export function ComparePage() {
                 <button
                   type="button"
                   onClick={() => setPickerOpen((v) => !v)}
-                  className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-[#373936] bg-[#20211F] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] cursor-pointer"
+                  className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-hairline bg-surface px-4 text-xs font-medium uppercase tracking-[0.14em] text-ink hover:border-accent hover:text-accent cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{pickerOpen ? 'Hide Selector' : 'Select Games'}</span>
-                  <span className="font-mono text-[#A7A29E] tabular-nums">
+                  <span className="font-mono text-ink-muted tabular-nums">
                     ({selectedGames.length}/{MAX_COMPARE})
                   </span>
                 </button>
@@ -210,7 +210,7 @@ export function ComparePage() {
                   <button
                     type="button"
                     onClick={resetComparison}
-                    className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-[#373936] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#A7A29E] hover:border-[#8FA184]/60 hover:text-[#F1EEE8] cursor-pointer"
+                    className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-hairline px-4 text-xs font-medium uppercase tracking-[0.14em] text-ink-muted hover:border-accent/60 hover:text-ink cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Reset</span>
@@ -224,7 +224,7 @@ export function ComparePage() {
           <RevealOnMount delay={0.22} y={14} duration={0.52}>
           <div className="mt-10 pt-6 space-y-3">
             <DrawingDivider trigger="mount" delay={0.2} />
-            <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#A7A29E]">
+            <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-ink-muted">
               <span>Selected for Comparison</span>
               <span className="font-mono tabular-nums">
                 {selectedGames.length} of {MAX_COMPARE} slots filled
@@ -238,14 +238,14 @@ export function ComparePage() {
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.28, ease: EASE_SMOOTH }}
-                  className="flex items-center gap-3 border border-[#373936] bg-[#222222] p-2.5"
+                  className="flex items-center gap-3 border border-hairline bg-surface p-2.5"
                 >
                   <span
                     aria-hidden="true"
                     className="h-10 w-[3px] shrink-0"
-                    style={{ backgroundColor: SERIES_COLORS[idx % SERIES_COLORS.length] }}
+                    style={{ backgroundColor: seriesColors[idx % seriesColors.length] }}
                   />
-                  <div className="aspect-[3/4] w-9 shrink-0 overflow-hidden bg-[#171717]">
+                  <div className="aspect-[3/4] w-9 shrink-0 overflow-hidden bg-canvas">
                     <CoverArtwork
                       src={game.coverUrl}
                       alt={`${game.title} cover`}
@@ -255,10 +255,10 @@ export function ComparePage() {
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-display text-sm font-bold text-[#F1EEE8]">
+                    <p className="truncate font-display text-sm font-bold text-ink">
                       {game.title}
                     </p>
-                    <p className="text-[11px] text-[#A7A29E] tabular-nums">
+                    <p className="text-[11px] text-ink-muted tabular-nums">
                       {getDisplayPlatform(game)} ·{' '}
                       {game.rating !== null ? `${formatRating(game.rating)}/10` : 'Not rated'}
                     </p>
@@ -267,7 +267,7 @@ export function ComparePage() {
                     type="button"
                     onClick={() => removeGame(game.id)}
                     aria-label={`Remove ${game.title} from comparison`}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center text-[#A7A29E] hover:text-[#8FA184] cursor-pointer"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center text-ink-muted hover:text-accent cursor-pointer"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -278,7 +278,7 @@ export function ComparePage() {
                 <button
                   type="button"
                   onClick={() => setPickerOpen(true)}
-                  className="flex min-h-[62px] items-center justify-center gap-2 border border-dashed border-[#373936] bg-transparent px-4 text-xs uppercase tracking-[0.16em] text-[#A7A29E] transition-colors hover:border-[#8FA184] hover:text-[#A4B59A] cursor-pointer"
+                  className="flex min-h-[62px] items-center justify-center gap-2 border border-dashed border-hairline bg-transparent px-4 text-xs uppercase tracking-[0.16em] text-ink-muted transition-colors hover:border-accent hover:text-accent cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add Title</span>
@@ -298,11 +298,11 @@ export function ComparePage() {
                 transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
                 className="overflow-hidden"
               >
-                <div className="mt-6 border border-[#373936] bg-[#20211F] p-5 sm:p-6 space-y-5">
+                <div className="mt-6 border border-hairline bg-surface p-5 sm:p-6 space-y-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="relative flex-1 max-w-md">
                       <Search
-                        className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#A7A29E]"
+                        className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
                         aria-hidden="true"
                       />
                       <input
@@ -311,10 +311,10 @@ export function ComparePage() {
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search your archive by title, studio, or platform..."
                         aria-label="Search games to compare"
-                        className="min-h-[42px] w-full border border-[#373936] bg-[#171717] pr-3 pl-10 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
+                        className="min-h-[42px] w-full border border-hairline bg-canvas pr-3 pl-10 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                       />
                     </div>
-                    <p className="text-xs text-[#A7A29E]">
+                    <p className="text-xs text-ink-muted">
                       {slotsRemaining > 0
                         ? `Select up to ${slotsRemaining} more ${slotsRemaining === 1 ? 'game' : 'games'}.`
                         : 'Maximum 4 games selected. Remove one to swap.'}
@@ -328,7 +328,7 @@ export function ComparePage() {
                       ))}
                     </div>
                   ) : searchResults.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-[#A7A29E]">
+                    <p className="py-6 text-center text-sm text-ink-muted">
                       No games in your collection match &ldquo;{searchQuery}&rdquo;.
                     </p>
                   ) : (
@@ -345,11 +345,11 @@ export function ComparePage() {
                             aria-pressed={isSelected}
                             className={`flex items-center gap-3 border p-2.5 text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
                               isSelected
-                                ? 'border-[#8FA184] bg-[#8FA184]/12'
-                                : 'border-[#373936] bg-[#171717] hover:border-[#8FA184]/50'
+                                ? 'border-accent bg-accent/12'
+                                : 'border-hairline bg-canvas hover:border-accent/55'
                             }`}
                           >
-                            <div className="aspect-[3/4] w-10 shrink-0 overflow-hidden bg-[#20211F]">
+                            <div className="aspect-[3/4] w-10 shrink-0 overflow-hidden bg-surface">
                               <CoverArtwork
                                 src={game.coverUrl}
                                 alt={`${game.title} cover`}
@@ -359,10 +359,10 @@ export function ComparePage() {
                               />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate font-display text-sm font-bold text-[#F1EEE8]">
+                              <p className="truncate font-display text-sm font-bold text-ink">
                                 {game.title}
                               </p>
-                              <p className="text-[11px] text-[#A7A29E] tabular-nums">
+                              <p className="text-[11px] text-ink-muted tabular-nums">
                                 {getDisplayPlatform(game)} ·{' '}
                                 {game.rating !== null ? `${formatRating(game.rating)}/10` : 'Not rated'}
                               </p>
@@ -370,8 +370,8 @@ export function ComparePage() {
                             <span
                               className={`flex h-7 w-7 shrink-0 items-center justify-center border text-xs ${
                                 isSelected
-                                  ? 'border-[#8FA184] bg-[#8FA184] text-[#171717]'
-                                  : 'border-[#373936] text-[#A7A29E]'
+                                  ? 'border-accent bg-accent text-on-accent'
+                                  : 'border-hairline text-ink-muted'
                               }`}
                             >
                               {isSelected ? (
@@ -395,28 +395,28 @@ export function ComparePage() {
       {/* Main Comparison Body */}
       <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8 space-y-16">
         {!loading && games.length < 2 ? (
-          <div className="border border-[#373936] bg-[#20211F] px-6 py-16 text-center space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[#F1EEE8]">
+          <div className="border border-hairline bg-surface px-6 py-16 text-center space-y-4">
+            <h2 className="font-display text-2xl font-bold text-ink">
               Log at least two games to compare
             </h2>
-            <p className="mx-auto max-w-md text-sm text-[#A7A29E]">
+            <p className="mx-auto max-w-md text-sm text-ink-muted">
               Comparison draws directly from your played collection. Once two or more titles are
               logged, you can inspect their ratings and reviews side by side here.
             </p>
             <Link
               to="/"
-              className="inline-flex items-center gap-2 border border-[#8FA184] bg-[#8FA184] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A]"
+              className="inline-flex items-center gap-2 border border-accent bg-accent px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover"
             >
               Return to Archive
             </Link>
           </div>
         ) : !canCompare ? (
-          <div className="border border-[#373936] bg-[#20211F] px-6 py-14 text-center space-y-2">
-            <p className="editorial-kicker text-[#8FA184]">Ready When You Are</p>
-            <h2 className="font-display text-2xl font-bold text-[#F1EEE8]">
+          <div className="border border-hairline bg-surface px-6 py-14 text-center space-y-2">
+            <p className="editorial-kicker text-accent">Ready When You Are</p>
+            <h2 className="font-display text-2xl font-bold text-ink">
               Choose at least 2 titles above to begin comparing
             </h2>
-            <p className="text-sm text-[#A7A29E]">
+            <p className="text-sm text-ink-muted">
               Select between two and four games from the search selector above.
             </p>
           </div>
@@ -428,9 +428,9 @@ export function ComparePage() {
             {/* 1. Portrait Cover Header Row */}
             <RevealOnMount delay={0.26} y={20} duration={0.56}>
             <section aria-label="Selected games artwork" className="space-y-4">
-              <div className="flex items-baseline justify-between border-b border-[#373936] pb-3">
-                <p className="editorial-kicker text-[#A7A29E]">01 · Titles Under Review</p>
-                <p className="font-mono text-[11px] text-[#A7A29E] tabular-nums">
+              <div className="flex items-baseline justify-between border-b border-hairline pb-3">
+                <p className="editorial-kicker text-ink-muted">01 · Titles Under Review</p>
+                <p className="font-mono text-[11px] text-ink-muted tabular-nums">
                   {selectedGames.length} Selected
                 </p>
               </div>
@@ -446,17 +446,17 @@ export function ComparePage() {
                   {selectedGames.map((game, idx) => (
                     <div
                       key={game.id}
-                      className="group relative flex flex-col border border-[#373936] bg-[#222222]"
+                      className="group relative flex flex-col border border-hairline bg-surface"
                     >
                       <div
                         aria-hidden="true"
                         className="h-[3px] w-full"
-                        style={{ backgroundColor: SERIES_COLORS[idx % SERIES_COLORS.length] }}
+                        style={{ backgroundColor: seriesColors[idx % seriesColors.length] }}
                       />
                       <Link
                         to={`/games/${game.slug}`}
                         state={{ coverSource: 'card', from: '/compare' }}
-                        className="block h-56 sm:h-64 overflow-hidden bg-[#171717]"
+                        className="block h-56 sm:h-64 overflow-hidden bg-canvas"
                       >
                         <CoverArtwork
                           src={game.coverUrl}
@@ -472,30 +472,30 @@ export function ComparePage() {
                             <Link
                               to={`/games/${game.slug}`}
                               state={{ coverSource: 'card', from: '/compare' }}
-                              className="font-display text-lg font-bold leading-snug text-[#F1EEE8] hover:text-[#A4B59A] transition-colors"
+                              className="font-display text-lg font-bold leading-snug text-ink hover:text-accent transition-colors"
                             >
                               {game.title}
                             </Link>
                             {game.isFavorite && (
                               <Star
-                                className="mt-1 h-3.5 w-3.5 shrink-0 fill-[#BDA36C] text-[#BDA36C]"
+                                className="mt-1 h-3.5 w-3.5 shrink-0 fill-gold text-gold"
                                 aria-label="Favourite"
                               />
                             )}
                           </div>
-                          <p className="text-xs text-[#A7A29E]">
+                          <p className="text-xs text-ink-muted">
                             {game.developer || getDisplayPlatform(game)} · {game.releaseYear}
                           </p>
                         </div>
 
-                        <div className="flex items-center justify-between border-t border-[#373936] pt-3">
-                          <span className="font-mono text-sm font-semibold tabular-nums text-[#F1EEE8]">
+                        <div className="flex items-center justify-between border-t border-hairline pt-3">
+                          <span className="font-mono text-sm font-semibold tabular-nums text-ink">
                             {game.rating !== null ? `${formatRating(game.rating)} / 10` : 'Not rated'}
                           </span>
                           <Link
                             to={`/games/${game.slug}`}
                             state={{ coverSource: 'card', from: '/compare' }}
-                            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#8FA184] hover:text-[#C8D0C1]"
+                            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-accent hover:text-ink"
                           >
                             <span>Review</span>
                             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -515,15 +515,15 @@ export function ComparePage() {
               <div className="space-y-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="editorial-kicker text-[#8FA184]">02 · Score Breakdown</p>
+                    <p className="editorial-kicker text-accent">02 · Score Breakdown</p>
                     <MaskedHeading trigger="scroll">
-                      <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#F1EEE8]">
+                      <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-ink">
                         Ratings Across Disciplines
                       </h2>
                     </MaskedHeading>
                   </div>
-                  <p className="text-xs text-[#A7A29E]">
-                    Sage highlight marks the highest score where comparable ratings exist.
+                  <p className="text-xs text-ink-muted">
+                    Accent highlight marks the highest score where comparable ratings exist.
                   </p>
                 </div>
                 <DrawingDivider />
@@ -535,14 +535,14 @@ export function ComparePage() {
                   {scoreRows.map((row) => (
                     <div
                       key={row.key}
-                      className="border border-[#373936] bg-[#20211F] p-4 sm:p-5 space-y-3.5"
+                      className="border border-hairline bg-surface p-4 sm:p-5 space-y-3.5"
                     >
                       <div className="flex items-baseline justify-between gap-2">
-                        <h3 className="font-display text-base font-bold text-[#F1EEE8]">
+                        <h3 className="font-display text-base font-bold text-ink">
                           {row.label}
                         </h3>
                         {row.spread !== null && row.comparableCount >= 2 && (
-                          <span className="font-mono text-[11px] text-[#A7A29E] tabular-nums">
+                          <span className="font-mono text-[11px] text-ink-muted tabular-nums">
                             {row.spread === 0 ? 'Even' : `Spread ${row.spread.toFixed(1)}`}
                           </span>
                         )}
@@ -559,25 +559,25 @@ export function ComparePage() {
                                 <span
                                   className={`truncate ${
                                     cell.isHighest
-                                      ? 'font-medium text-[#F1EEE8]'
-                                      : 'text-[#A7A29E]'
+                                      ? 'font-medium text-ink'
+                                      : 'text-ink-muted'
                                   }`}
                                 >
                                   {game.title}
                                 </span>
                                 <div className="flex shrink-0 items-center gap-2 font-mono tabular-nums">
                                   {cell.deltaFromLeader !== null && cell.deltaFromLeader < 0 && (
-                                    <span className="text-[11px] text-[#7E7B76]">
+                                    <span className="text-[11px] text-ink-subtle">
                                       {cell.deltaFromLeader.toFixed(1)}
                                     </span>
                                   )}
                                   <span
                                     className={
                                       cell.value === null
-                                        ? 'text-[#7E7B76]'
+                                        ? 'text-ink-subtle'
                                         : cell.isHighest
-                                          ? 'font-semibold text-[#8FA184]'
-                                          : 'text-[#F1EEE8]'
+                                          ? 'font-semibold text-accent'
+                                          : 'text-ink'
                                     }
                                   >
                                     {formatComparisonScore(cell.value)}
@@ -585,7 +585,7 @@ export function ComparePage() {
                                 </div>
                               </div>
 
-                              <div className="h-[5px] w-full overflow-hidden bg-[#373936]">
+                              <div className="h-[5px] w-full overflow-hidden bg-hairline">
                                 {cell.value !== null && (
                                   <motion.div
                                     initial={prefersReducedMotion ? false : { scaleX: 0 }}
@@ -596,8 +596,8 @@ export function ComparePage() {
                                       width: `${pct}%`,
                                       transformOrigin: '0% 50%',
                                       backgroundColor: cell.isHighest
-                                        ? '#8FA184'
-                                        : SERIES_COLORS[idx % SERIES_COLORS.length],
+                                        ? chartPalette.barPrimary
+                                        : seriesColors[idx % seriesColors.length],
                                       opacity: cell.isHighest ? 1 : 0.62,
                                     }}
                                     className="h-full"
@@ -615,13 +615,13 @@ export function ComparePage() {
                 {/* Optional Radar Chart */}
                 {radarData.length >= 3 && (
                   <div className="lg:col-span-5">
-                    <div className="lg:sticky lg:top-24 border border-[#373936] bg-[#20211F] p-5 sm:p-6 space-y-5">
-                      <div className="space-y-1 border-b border-[#373936] pb-4">
-                        <p className="editorial-kicker text-[#8FA184]">Profile Shape</p>
-                        <h3 className="font-display text-lg font-bold text-[#F1EEE8]">
+                    <div className="lg:sticky lg:top-24 border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+                      <div className="space-y-1 border-b border-hairline pb-4">
+                        <p className="editorial-kicker text-accent">Profile Shape</p>
+                        <h3 className="font-display text-lg font-bold text-ink">
                           Category Balance
                         </h3>
-                        <p className="text-xs text-[#A7A29E]">
+                        <p className="text-xs text-ink-muted">
                           Plotted strictly across categories rated for all selected games.
                         </p>
                       </div>
@@ -629,16 +629,16 @@ export function ComparePage() {
                       <div className="h-[290px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                           <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="74%">
-                            <PolarGrid stroke="#373936" />
+                            <PolarGrid stroke={chartPalette.grid} />
                             <PolarAngleAxis
                               dataKey="category"
-                              tick={{ fill: '#A7A29E', fontSize: 11, fontFamily: 'Inter, sans-serif' }}
+                              tick={{ fill: chartPalette.tick, fontSize: 11, fontFamily: 'Inter, sans-serif' }}
                             />
                             <PolarRadiusAxis
                               angle={90}
                               domain={[0, 10]}
                               tickCount={6}
-                              tick={{ fill: '#7E7B76', fontSize: 10 }}
+                              tick={{ fill: chartPalette.radarLabel, fontSize: 10 }}
                               axisLine={false}
                             />
                             {selectedGames.map((game, idx) => (
@@ -646,32 +646,32 @@ export function ComparePage() {
                                 key={game.id}
                                 name={game.title}
                                 dataKey={game.id}
-                                stroke={SERIES_COLORS[idx % SERIES_COLORS.length]}
-                                fill={SERIES_COLORS[idx % SERIES_COLORS.length]}
-                                fillOpacity={idx === 0 ? 0.22 : 0.08}
+                                stroke={seriesColors[idx % seriesColors.length]}
+                                fill={seriesColors[idx % seriesColors.length]}
+                                fillOpacity={idx === 0 ? 0.2 : 0.1}
                                 strokeWidth={2}
                               />
                             ))}
                             <Tooltip
                               contentStyle={{
-                                backgroundColor: '#171717',
-                                border: '1px solid #373936',
+                                backgroundColor: chartPalette.tooltipBg,
+                                border: `1px solid ${chartPalette.tooltipBorder}`,
                                 borderRadius: 0,
                                 fontSize: '12px',
-                                color: '#F1EEE8',
+                                color: chartPalette.tooltipText,
                               }}
                             />
                           </RadarChart>
                         </ResponsiveContainer>
                       </div>
 
-                      <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-[#373936] pt-4">
+                      <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-hairline pt-4">
                         {selectedGames.map((game, idx) => (
-                          <div key={game.id} className="flex items-center gap-2 text-xs text-[#F1EEE8]">
+                          <div key={game.id} className="flex items-center gap-2 text-xs text-ink">
                             <span
                               aria-hidden="true"
                               className="inline-block h-2.5 w-2.5 shrink-0"
-                              style={{ backgroundColor: SERIES_COLORS[idx % SERIES_COLORS.length] }}
+                              style={{ backgroundColor: seriesColors[idx % seriesColors.length] }}
                             />
                             <span className="truncate max-w-[160px]">{game.title}</span>
                           </div>
@@ -687,31 +687,31 @@ export function ComparePage() {
             {/* 3. Structured Metadata Comparison Table */}
             <ScrollReveal y={24} duration={0.58}>
             <section aria-label="Metadata comparison table" className="space-y-5">
-              <div className="border-b border-[#373936] pb-4">
-                <p className="editorial-kicker text-[#A7A29E]">03 · Archival Specs</p>
-                <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#F1EEE8]">
+              <div className="border-b border-hairline pb-4">
+                <p className="editorial-kicker text-ink-muted">03 · Archival Specs</p>
+                <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-ink">
                   Play Record &amp; Metadata
                 </h2>
               </div>
 
-              <div className="overflow-x-auto border border-[#373936] bg-[#222222]">
+              <div className="overflow-x-auto border border-hairline bg-surface">
                 <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[#373936] bg-[#1C1D1B]">
-                      <th className="w-44 px-5 py-4 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#A7A29E]">
+                    <tr className="border-b border-hairline bg-band">
+                      <th className="w-44 px-5 py-4 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted">
                         Attribute
                       </th>
                       {selectedGames.map((game) => (
                         <th
                           key={game.id}
-                          className="px-5 py-4 font-display text-sm font-bold text-[#F1EEE8]"
+                          className="px-5 py-4 font-display text-sm font-bold text-ink"
                         >
                           {game.title}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#373936]">
+                  <tbody className="divide-y divide-hairline">
                     {[
                       {
                         label: 'Hours Played',
@@ -752,14 +752,14 @@ export function ComparePage() {
                         mono: true,
                       },
                     ].map((spec) => (
-                      <tr key={spec.label} className="hover:bg-[#1C1D1B]/70 transition-colors">
-                        <td className="px-5 py-3.5 text-xs uppercase tracking-[0.12em] text-[#A7A29E]">
+                      <tr key={spec.label} className="hover:bg-band/80 transition-colors">
+                        <td className="px-5 py-3.5 text-xs uppercase tracking-[0.12em] text-ink-muted">
                           {spec.label}
                         </td>
                         {selectedGames.map((game) => (
                           <td
                             key={game.id}
-                            className={`px-5 py-3.5 text-[#F1EEE8] ${
+                            className={`px-5 py-3.5 text-ink ${
                               spec.mono ? 'font-mono tabular-nums' : ''
                             }`}
                           >
@@ -779,9 +779,9 @@ export function ComparePage() {
             <section aria-label="Written review comparison" className="space-y-6">
               <div className="space-y-4">
                 <div>
-                  <p className="editorial-kicker text-[#8FA184]">04 · Critical Notes</p>
+                  <p className="editorial-kicker text-accent">04 · Critical Notes</p>
                   <MaskedHeading trigger="scroll">
-                    <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#F1EEE8]">
+                    <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-ink">
                       Written Reflections Side by Side
                     </h2>
                   </MaskedHeading>
@@ -801,103 +801,103 @@ export function ComparePage() {
                 {selectedGames.map((game, idx) => (
                   <article
                     key={game.id}
-                    className="flex flex-col border border-[#373936] bg-[#20211F] p-5 sm:p-6 space-y-6"
+                    className="flex flex-col border border-hairline bg-surface p-5 sm:p-6 space-y-6"
                   >
-                    <header className="flex items-start justify-between gap-3 border-b border-[#373936] pb-4">
+                    <header className="flex items-start justify-between gap-3 border-b border-hairline pb-4">
                       <div>
                         <span
                           aria-hidden="true"
                           className="mb-2 block h-[2px] w-8"
-                          style={{ backgroundColor: SERIES_COLORS[idx % SERIES_COLORS.length] }}
+                          style={{ backgroundColor: seriesColors[idx % seriesColors.length] }}
                         />
                         <Link
                           to={`/games/${game.slug}`}
                           state={{ coverSource: 'card', from: '/compare' }}
-                          className="font-display text-lg font-bold text-[#F1EEE8] hover:text-[#A4B59A] transition-colors"
+                          className="font-display text-lg font-bold text-ink hover:text-accent transition-colors"
                         >
                           {game.title}
                         </Link>
                       </div>
-                      <span className="font-mono text-xs text-[#8FA184] tabular-nums">
+                      <span className="font-mono text-xs text-accent tabular-nums">
                         {formatComparisonScore(game.rating)}
                       </span>
                     </header>
 
                     {/* Overall Thoughts */}
                     <div className="space-y-2">
-                      <h3 className="editorial-kicker text-[#A7A29E]">Overall Thoughts</h3>
+                      <h3 className="editorial-kicker text-ink-muted">Overall Thoughts</h3>
                       {game.overallThoughts ? (
                         <SpoilerGuard
                           isSpoiler={game.spoilers.wholeReview || game.spoilers.overallThoughts}
                           label="Overall thoughts contain spoilers"
                         >
-                          <p className="text-sm leading-relaxed text-[#D8D4CD]">
+                          <p className="text-sm leading-relaxed text-ink/85">
                             {game.overallThoughts}
                           </p>
                         </SpoilerGuard>
                       ) : (
-                        <p className="text-xs text-[#7E7B76]">No written thoughts logged yet.</p>
+                        <p className="text-xs text-ink-subtle">No written thoughts logged yet.</p>
                       )}
                     </div>
 
                     {/* What I Liked */}
-                    <div className="space-y-2 border-t border-[#373936] pt-5">
-                      <h3 className="editorial-kicker text-[#8FA184]">What I Liked</h3>
+                    <div className="space-y-2 border-t border-hairline pt-5">
+                      <h3 className="editorial-kicker text-accent">What I Liked</h3>
                       {game.liked.length > 0 ? (
                         <SpoilerGuard
                           isSpoiler={game.spoilers.wholeReview || game.spoilers.liked}
                           label="Highlights contain spoilers"
                         >
-                          <ul className="space-y-2 text-sm leading-relaxed text-[#D8D4CD]">
+                          <ul className="space-y-2 text-sm leading-relaxed text-ink/85">
                             {game.liked.map((point, i) => (
                               <li key={i} className="flex gap-2.5">
-                                <span className="font-mono text-[#8FA184]">+</span>
+                                <span className="font-mono text-accent">+</span>
                                 <span>{point}</span>
                               </li>
                             ))}
                           </ul>
                         </SpoilerGuard>
                       ) : (
-                        <p className="text-xs text-[#7E7B76]">None noted.</p>
+                        <p className="text-xs text-ink-subtle">None noted.</p>
                       )}
                     </div>
 
                     {/* What I Didn't Like */}
-                    <div className="space-y-2 border-t border-[#373936] pt-5">
-                      <h3 className="editorial-kicker text-[#A7A29E]">What I Didn&apos;t Like</h3>
+                    <div className="space-y-2 border-t border-hairline pt-5">
+                      <h3 className="editorial-kicker text-ink-muted">What I Didn&apos;t Like</h3>
                       {game.disliked.length > 0 ? (
                         <SpoilerGuard
                           isSpoiler={game.spoilers.wholeReview || game.spoilers.disliked}
                           label="Criticisms contain spoilers"
                         >
-                          <ul className="space-y-2 text-sm leading-relaxed text-[#A7A29E]">
+                          <ul className="space-y-2 text-sm leading-relaxed text-ink-muted">
                             {game.disliked.map((point, i) => (
                               <li key={i} className="flex gap-2.5">
-                                <span className="font-mono text-[#7E7B76]">−</span>
+                                <span className="font-mono text-ink-subtle">−</span>
                                 <span>{point}</span>
                               </li>
                             ))}
                           </ul>
                         </SpoilerGuard>
                       ) : (
-                        <p className="text-xs text-[#7E7B76]">None noted.</p>
+                        <p className="text-xs text-ink-subtle">None noted.</p>
                       )}
                     </div>
 
                     {/* Favourite Moment */}
-                    <div className="space-y-2 border-t border-[#373936] pt-5">
-                      <h3 className="editorial-kicker text-[#8FA184]">Favourite Moment</h3>
+                    <div className="space-y-2 border-t border-hairline pt-5">
+                      <h3 className="editorial-kicker text-accent">Favourite Moment</h3>
                       {game.favoriteMoment ? (
                         <SpoilerGuard
                           isSpoiler={game.spoilers.wholeReview || game.spoilers.favoriteMoment}
                           label="Favourite moment contains spoilers"
                         >
-                          <blockquote className="text-sm italic leading-relaxed text-[#F1EEE8]/90">
+                          <blockquote className="text-sm italic leading-relaxed text-ink/90">
                             &ldquo;{game.favoriteMoment}&rdquo;
                           </blockquote>
                         </SpoilerGuard>
                       ) : (
-                        <p className="text-xs text-[#7E7B76]">None recorded.</p>
+                        <p className="text-xs text-ink-subtle">None recorded.</p>
                       )}
                     </div>
                   </article>

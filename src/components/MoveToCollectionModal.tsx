@@ -71,14 +71,14 @@ export function MoveToCollectionModal() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
-            className="w-full max-w-lg border border-[#373936] bg-[#171717] p-6 sm:p-7 space-y-6"
+            className="w-full max-w-lg border border-hairline bg-canvas p-6 sm:p-7 space-y-6 shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#373936] pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-hairline pb-4">
               <div>
-                <p className="editorial-kicker text-[#8FA184]">Collection Transfer</p>
+                <p className="editorial-kicker text-accent">Collection Transfer</p>
                 <h2
                   id="transfer-modal-title"
-                  className="mt-1 font-display text-2xl font-bold text-[#F1EEE8]"
+                  className="mt-1 font-display text-2xl font-bold text-ink"
                 >
                   Move to My Collection
                 </h2>
@@ -88,15 +88,15 @@ export function MoveToCollectionModal() {
                 disabled={submitting}
                 onClick={closeTransferModal}
                 aria-label="Close modal"
-                className="flex h-9 w-9 items-center justify-center text-[#A7A29E] hover:text-[#F1EEE8] cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center text-ink-muted hover:text-ink cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             {/* Game preview */}
-            <div className="flex gap-4 border border-[#373936] bg-[#222222] p-3.5">
-              <div className="aspect-[3/4] w-16 shrink-0 overflow-hidden bg-[#171717]">
+            <div className="flex gap-4 border border-hairline bg-surface p-3.5">
+              <div className="aspect-[3/4] w-16 shrink-0 overflow-hidden bg-canvas">
                 <CoverArtwork
                   src={transferTarget.coverUrl}
                   alt={`${transferTarget.title} cover`}
@@ -106,10 +106,10 @@ export function MoveToCollectionModal() {
                 />
               </div>
               <div className="min-w-0 flex-1 space-y-1">
-                <p className="font-display text-lg font-bold text-[#F1EEE8] truncate">
+                <p className="font-display text-lg font-bold text-ink truncate">
                   {transferTarget.title}
                 </p>
-                <p className="text-xs text-[#A7A29E]">
+                <p className="text-xs text-ink-muted">
                   {[
                     transferTarget.developer,
                     getDisplayWishlistPlatform(transferTarget),
@@ -119,7 +119,7 @@ export function MoveToCollectionModal() {
                     .join(' · ') || 'Metadata preserved automatically'}
                 </p>
                 {transferTarget.genres.length > 0 && (
-                  <p className="text-[11px] text-[#7E7B76] truncate">
+                  <p className="text-[11px] text-ink-subtle truncate">
                     {transferTarget.genres.join(' · ')}
                   </p>
                 )}
@@ -127,17 +127,17 @@ export function MoveToCollectionModal() {
             </div>
 
             {duplicate ? (
-              <div className="border border-[#BDA36C]/45 bg-[#222222] p-4 space-y-3">
-                <div className="flex items-start gap-2.5 text-sm text-[#F1EEE8]">
+              <div className="border border-accent/45 bg-surface p-4 space-y-3">
+                <div className="flex items-start gap-2.5 text-sm text-ink">
                   <AlertTriangle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#BDA36C]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-accent"
                     aria-hidden="true"
                   />
                   <div className="space-y-1">
                     <p className="font-medium">Already in your played collection</p>
-                    <p className="text-xs leading-relaxed text-[#D8D4CD]">
+                    <p className="text-xs leading-relaxed text-ink/85">
                       &ldquo;{duplicate.title}&rdquo; is already logged as{' '}
-                      <span className="text-[#8FA184]">{duplicate.status}</span>. To avoid
+                      <span className="text-accent">{duplicate.status}</span>. To avoid
                       creating a duplicate entry, you can open the existing log or remove this
                       item from Want to Play.
                     </p>
@@ -147,7 +147,7 @@ export function MoveToCollectionModal() {
                   <Link
                     to={`/games/${duplicate.slug}`}
                     onClick={closeTransferModal}
-                    className="inline-flex items-center gap-1.5 border border-[#373936] px-3.5 py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#8FA184]"
+                    className="inline-flex items-center gap-1.5 border border-hairline px-3.5 py-2 text-xs font-medium uppercase tracking-[0.12em] text-ink hover:border-accent hover:text-accent"
                   >
                     <span>Open Existing Entry</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -156,7 +156,7 @@ export function MoveToCollectionModal() {
                     type="button"
                     disabled={submitting}
                     onClick={() => void handleConfirm(true)}
-                    className="btn-tactile inline-flex items-center gap-1.5 bg-[#8FA184] px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#171717] hover:bg-[#A4B59A] cursor-pointer disabled:opacity-50"
+                    className="btn-tactile inline-flex items-center gap-1.5 bg-accent px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-on-accent hover:bg-accent-hover cursor-pointer disabled:opacity-50"
                   >
                     {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     <span>Remove from Wishlist Only</span>
@@ -166,7 +166,7 @@ export function MoveToCollectionModal() {
             ) : (
               <>
                 <div className="space-y-2.5">
-                  <label className="block editorial-kicker text-[#A7A29E]">
+                  <label className="block editorial-kicker text-ink-muted">
                     Select Initial Status in Collection
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -180,8 +180,8 @@ export function MoveToCollectionModal() {
                           aria-pressed={active}
                           className={`min-h-[42px] border px-3 text-xs font-medium uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                             active
-                              ? 'border-[#8FA184] bg-[#8FA184] text-[#171717]'
-                              : 'border-[#373936] bg-[#222222] text-[#A7A29E] hover:border-[#8FA184]/50 hover:text-[#F1EEE8]'
+                              ? 'border-accent bg-accent text-on-accent'
+                              : 'border-hairline bg-surface text-ink-muted hover:border-accent/60 hover:text-ink'
                           }`}
                         >
                           {option}
@@ -189,7 +189,7 @@ export function MoveToCollectionModal() {
                       );
                     })}
                   </div>
-                  <p className="text-xs text-[#A7A29E] leading-relaxed">
+                  <p className="text-xs text-ink-muted leading-relaxed">
                     Title, artwork, developer, platform, genres, release year, and your personal
                     note will transfer into your played archive. The wishlist item is removed only
                     after the transfer succeeds.
@@ -197,17 +197,17 @@ export function MoveToCollectionModal() {
                 </div>
 
                 {error && (
-                  <p role="alert" className="border border-rose-500/35 bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-200">
+                  <p role="alert" className="border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-200">
                     {error}
                   </p>
                 )}
 
-                <div className="flex items-center justify-end gap-3 border-t border-[#373936] pt-4">
+                <div className="flex items-center justify-end gap-3 border-t border-hairline pt-4">
                   <button
                     type="button"
                     disabled={submitting}
                     onClick={closeTransferModal}
-                    className="btn-tactile min-h-[40px] border border-[#373936] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#A7A29E] hover:text-[#F1EEE8] cursor-pointer"
+                    className="btn-tactile min-h-[40px] border border-hairline px-4 text-xs font-medium uppercase tracking-[0.14em] text-ink-muted hover:text-ink cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -215,7 +215,7 @@ export function MoveToCollectionModal() {
                     type="button"
                     disabled={submitting}
                     onClick={() => void handleConfirm(false)}
-                    className="btn-tactile inline-flex min-h-[40px] items-center gap-2 bg-[#8FA184] px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] cursor-pointer disabled:opacity-50"
+                    className="btn-tactile inline-flex min-h-[40px] items-center gap-2 bg-accent px-5 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover cursor-pointer disabled:opacity-50"
                   >
                     {submitting ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

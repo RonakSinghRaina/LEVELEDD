@@ -37,7 +37,7 @@ export function ToastContainer() {
               duration: prefersReducedMotion ? 0.12 : 0.24,
               ease: EASE_EDITORIAL,
             }}
-            className="pointer-events-auto flex items-start gap-3 border border-[#373936] bg-[#222222] px-4 py-3 text-sm text-[#F1EEE8] max-w-sm shadow-[0_18px_40px_-14px_rgba(0,0,0,0.9)]"
+            className="pointer-events-auto flex items-start gap-3 border border-hairline bg-surface px-4 py-3 text-sm text-ink max-w-sm shadow-2xl"
           >
             {toast.tone === 'success' && (
               <motion.span
@@ -46,7 +46,7 @@ export function ToastContainer() {
                 transition={SPRING_FAVORITE}
                 className="mt-0.5 shrink-0"
               >
-                <Check className="h-4 w-4 text-[#8FA184]" aria-hidden="true" />
+                <Check className="h-4 w-4 text-accent" aria-hidden="true" />
               </motion.span>
             )}
             {toast.tone === 'error' && (
@@ -56,7 +56,7 @@ export function ToastContainer() {
                 transition={SPRING_FAVORITE}
                 className="mt-0.5 shrink-0"
               >
-                <AlertCircle className="h-4 w-4 text-rose-400" aria-hidden="true" />
+                <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
               </motion.span>
             )}
             <span className="min-w-0 flex-1 break-words leading-snug">
@@ -66,7 +66,7 @@ export function ToastContainer() {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="btn-tactile ml-auto shrink-0 p-0.5 text-[#A7A29E] hover:text-[#F1EEE8] transition-colors cursor-pointer"
+              className="btn-tactile ml-auto shrink-0 p-0.5 text-ink-muted hover:text-ink transition-colors cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>

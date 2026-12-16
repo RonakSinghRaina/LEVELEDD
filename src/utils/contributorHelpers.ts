@@ -144,13 +144,28 @@ export function filterGamesByAuthor(
   );
 }
 
+export function sanitizeSlugForRules(rawSlug: string | undefined, fallbackTitle: string): string {
+  const candidate = (rawSlug || '').trim().toLowerCase().slice(0, BLUEPRINT_LIMITS.slugMaxLength);
+  if (candidate && BLUEPRINT_LIMITS.slugPattern.test(candidate)) {
+    return candidate;
+  }
+  const derived = fallbackTitle
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, BLUEPRINT_LIMITS.slugMaxLength);
+  return derived || 'game';
+}
+
 export function buildRevisionSnapshot(
   game: GameEntry,
   ownerDisplayName: string = DEFAULT_OWNER_DISPLAY_NAME
 ): ReviewRevisionSnapshot {
   return {
-    title: game.title.slice(0, BLUEPRINT_LIMITS.titleMaxLength),
-    slug: game.slug.slice(0, BLUEPRINT_LIMITS.slugMaxLength),
+    title: game.title.slice(0, BLUEPRINT_LIMITS.titleMaxLength) || 'Untitled Game',
+    slug: sanitizeSlugForRules(game.slug, game.title),
     status: game.status,
     rating: game.rating,
     hoursPlayed: game.hoursPlayed,

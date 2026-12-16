@@ -231,18 +231,18 @@ export function ManageContributorsModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 8 }}
             transition={prefersReducedMotion ? { duration: 0.1 } : SPRING_MODAL}
-            className="my-6 w-full max-w-3xl border border-[#373936] bg-[#171717] shadow-[0_32px_72px_-20px_rgba(0,0,0,0.95)]"
+            className="my-6 w-full max-w-3xl border border-hairline bg-canvas shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-[#373936] px-5 py-4 sm:px-7">
+            <div className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4 sm:px-7">
               <div className="space-y-1">
-                <p className="editorial-kicker text-[#8FA184]">
+                <p className="editorial-kicker text-accent">
                   {isOwner ? 'Owner Administration' : 'Archive Activity'}
                 </p>
                 <h2
                   id="manage-contributors-title"
-                  className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]"
+                  className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.02em] text-ink"
                 >
                   {isOwner ? 'Contributors & Activity' : 'Recent Revision Activity'}
                 </h2>
@@ -251,22 +251,22 @@ export function ManageContributorsModal() {
                 type="button"
                 onClick={closeManageContributors}
                 aria-label="Close contributors modal"
-                className="btn-tactile flex h-10 w-10 items-center justify-center border border-transparent text-[#A7A29E] hover:border-[#373936] hover:bg-[#222222] hover:text-[#F1EEE8] cursor-pointer"
+                className="btn-tactile flex h-10 w-10 items-center justify-center border border-transparent text-ink-muted hover:border-hairline hover:bg-surface hover:text-ink cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {/* Tabs */}
-            <div className="flex border-b border-[#373936] bg-[#1B1C1A] px-5 sm:px-7">
+            <div className="flex border-b border-hairline bg-band px-5 sm:px-7">
               {isOwner && (
                 <button
                   type="button"
                   onClick={() => setActiveTab('contributors')}
                   className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                     activeTab === 'contributors'
-                      ? 'border-[#8FA184] text-[#8FA184]'
-                      : 'border-transparent text-[#A7A29E] hover:text-[#F1EEE8]'
+                      ? 'border-accent text-ink'
+                      : 'border-transparent text-ink-muted hover:text-ink'
                   }`}
                 >
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
@@ -278,8 +278,8 @@ export function ManageContributorsModal() {
                 onClick={() => setActiveTab('activity')}
                 className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                   activeTab === 'activity' || !isOwner
-                    ? 'border-[#8FA184] text-[#8FA184]'
-                    : 'border-transparent text-[#A7A29E] hover:text-[#F1EEE8]'
+                    ? 'border-accent text-ink'
+                    : 'border-transparent text-ink-muted hover:text-ink'
                 }`}
               >
                 <History className="h-3.5 w-3.5" aria-hidden="true" />
@@ -294,13 +294,13 @@ export function ManageContributorsModal() {
                   {/* Invite Form */}
                   <form
                     onSubmit={handleInviteSubmit}
-                    className="border border-[#373936] bg-[#222222] p-4 sm:p-5 space-y-4"
+                    className="border border-hairline bg-surface p-4 sm:p-5 space-y-4"
                   >
                     <div className="space-y-1">
-                      <h3 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#F1EEE8]">
+                      <h3 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-ink">
                         Invite a Friend by Google Email
                       </h3>
-                      <p className="text-xs text-[#A7A29E] leading-relaxed">
+                      <p className="text-xs text-ink-muted leading-relaxed">
                         Invited friends can sign in with their verified Google account to publish
                         reviews and edit or delete only their own entries. Only their public display
                         name appears on the site—email addresses remain private.
@@ -311,9 +311,9 @@ export function ManageContributorsModal() {
                       <div className="sm:col-span-6 space-y-1">
                         <label
                           htmlFor="contributor-email"
-                          className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]"
+                          className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted"
                         >
-                          Google Email <span className="text-[#8FA184]">*</span>
+                          Google Email <span className="text-accent">*</span>
                         </label>
                         <input
                           id="contributor-email"
@@ -322,16 +322,16 @@ export function ManageContributorsModal() {
                           value={emailInput}
                           onChange={(e) => setEmailInput(e.target.value)}
                           placeholder="friend@gmail.com"
-                          className="min-h-[40px] w-full border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
+                          className="min-h-[40px] w-full border border-hairline bg-canvas px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                         />
                       </div>
 
                       <div className="sm:col-span-6 space-y-1">
                         <label
                           htmlFor="contributor-name"
-                          className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]"
+                          className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted"
                         >
-                          Public Display Name <span className="text-[#7E7B76]">(Optional)</span>
+                          Public Display Name <span className="text-ink-subtle">(Optional)</span>
                         </label>
                         <input
                           id="contributor-name"
@@ -340,23 +340,23 @@ export function ManageContributorsModal() {
                           value={displayNameInput}
                           onChange={(e) => setDisplayNameInput(e.target.value)}
                           placeholder="e.g. Alex"
-                          className="min-h-[40px] w-full border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
+                          className="min-h-[40px] w-full border border-hairline bg-canvas px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                         />
                       </div>
                     </div>
 
-                    {formError && <p className="text-xs text-rose-300">{formError}</p>}
+                    {formError && <p className="text-xs text-rose-600 dark:text-rose-300">{formError}</p>}
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E]">
-                        <ShieldCheck className="h-3.5 w-3.5 text-[#8FA184]" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+                        <ShieldCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                         <span>Enforced server-side in Firestore Security Rules</span>
                       </span>
 
                       <button
                         type="submit"
                         disabled={submittingInvite}
-                        className="btn-tactile inline-flex min-h-[38px] items-center gap-2 bg-[#8FA184] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] disabled:opacity-50 cursor-pointer"
+                        className="btn-tactile inline-flex min-h-[38px] items-center gap-2 bg-accent px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover disabled:opacity-50 cursor-pointer"
                       >
                         {submittingInvite ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -370,36 +370,36 @@ export function ManageContributorsModal() {
 
                   {/* Contributors List */}
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between border-b border-[#373936] pb-2">
-                      <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A7A29E]">
+                    <div className="flex items-center justify-between border-b border-hairline pb-2">
+                      <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
                         Approved &amp; Revoked Contributors
                       </h3>
-                      <span className="font-mono text-[11px] tabular-nums text-[#7E7B76]">
+                      <span className="font-mono text-[11px] tabular-nums text-ink-subtle">
                         {contributors.length} total
                       </span>
                     </div>
 
                     {contributorsError ? (
-                      <p className="border border-rose-500/35 bg-rose-950/30 p-4 text-xs text-rose-200">
+                      <p className="border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200">
                         {contributorsError}
                       </p>
                     ) : loadingContributors ? (
                       <div className="space-y-2">
-                        <div className="skeleton-shimmer h-16 border border-[#373936]" />
-                        <div className="skeleton-shimmer h-16 border border-[#373936]" />
+                        <div className="skeleton-shimmer h-16 border border-hairline" />
+                        <div className="skeleton-shimmer h-16 border border-hairline" />
                       </div>
                     ) : contributors.length === 0 ? (
-                      <div className="border border-[#373936] bg-[#222222]/60 px-5 py-10 text-center space-y-1.5">
-                        <p className="font-display text-base font-bold text-[#F1EEE8]">
+                      <div className="border border-hairline bg-surface/70 px-5 py-10 text-center space-y-1.5">
+                        <p className="font-display text-base font-bold text-ink">
                           No contributors invited yet
                         </p>
-                        <p className="text-xs text-[#A7A29E] max-w-md mx-auto">
+                        <p className="text-xs text-ink-muted max-w-md mx-auto">
                           Add a friend&apos;s Google email above so they can sign in and contribute
                           their own reviews to the archive.
                         </p>
                       </div>
                     ) : (
-                      <ul className="divide-y divide-[#373936] border border-[#373936] bg-[#222222]">
+                      <ul className="divide-y divide-hairline border border-hairline bg-surface">
                         {contributors.map((record) => {
                           const isBusy = busyEmail === record.email;
                           const isActive = record.status === 'active';
@@ -410,23 +410,23 @@ export function ManageContributorsModal() {
                             >
                               <div className="min-w-0 space-y-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-display text-base font-bold text-[#F1EEE8]">
+                                  <span className="font-display text-base font-bold text-ink">
                                     {record.displayName}
                                   </span>
                                   <span
                                     className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
                                       isActive
-                                        ? 'border-[#8FA184]/60 bg-[#8FA184]/12 text-[#8FA184]'
-                                        : 'border-[#373936] bg-[#171717] text-[#A7A29E]'
+                                        ? 'border-accent/60 bg-accent/12 text-accent'
+                                        : 'border-hairline bg-canvas text-ink-muted'
                                     }`}
                                   >
                                     {isActive ? 'Active' : 'Revoked'}
                                   </span>
                                 </div>
-                                <p className="font-mono text-xs text-[#A7A29E] break-all">
+                                <p className="font-mono text-xs text-ink-muted break-all">
                                   {record.email}
                                 </p>
-                                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7E7B76]">
+                                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
                                   Invited {formatIsoDateTime(record.invitedAt)}
                                   {' · '}
                                   {record.joinedAt
@@ -442,8 +442,8 @@ export function ManageContributorsModal() {
                                   onClick={() => void handleToggleStatus(record)}
                                   className={`btn-tactile inline-flex min-h-[34px] items-center gap-1.5 border px-3 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-50 ${
                                     isActive
-                                      ? 'border-[#373936] text-[#A7A29E] hover:border-amber-400/50 hover:text-amber-200'
-                                      : 'border-[#8FA184]/60 text-[#8FA184] hover:bg-[#8FA184]/15'
+                                      ? 'border-hairline text-ink-muted hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-amber-200'
+                                      : 'border-accent/60 text-accent hover:bg-accent/15'
                                   }`}
                                 >
                                   {isBusy ? (
@@ -461,7 +461,7 @@ export function ManageContributorsModal() {
                                   disabled={isBusy}
                                   onClick={() => void handleDeleteRecord(record)}
                                   aria-label={`Remove ${record.displayName} permanently`}
-                                  className="btn-tactile flex h-[34px] w-[34px] items-center justify-center border border-[#373936] text-[#A7A29E] hover:border-rose-400/60 hover:text-rose-300 cursor-pointer disabled:opacity-50"
+                                  className="btn-tactile flex h-[34px] w-[34px] items-center justify-center border border-hairline text-ink-muted hover:border-rose-500/60 hover:text-rose-600 dark:hover:text-rose-300 cursor-pointer disabled:opacity-50"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -476,33 +476,33 @@ export function ManageContributorsModal() {
               ) : (
                 /* Activity & Immutable Revision History Tab */
                 <div className="space-y-4">
-                  <p className="text-xs text-[#A7A29E] leading-relaxed">
+                  <p className="text-xs text-ink-muted leading-relaxed">
                     Every edit or deletion automatically records an immutable snapshot before the
                     change is applied. Revision history is read-only and visible to the archive
                     owner and active contributors.
                   </p>
 
                   {revisionsError ? (
-                    <p className="border border-rose-500/35 bg-rose-950/30 p-4 text-xs text-rose-200">
+                    <p className="border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200">
                       {revisionsError}
                     </p>
                   ) : loadingRevisions ? (
                     <div className="space-y-2">
-                      <div className="skeleton-shimmer h-20 border border-[#373936]" />
-                      <div className="skeleton-shimmer h-20 border border-[#373936]" />
+                      <div className="skeleton-shimmer h-20 border border-hairline" />
+                      <div className="skeleton-shimmer h-20 border border-hairline" />
                     </div>
                   ) : revisions.length === 0 ? (
-                    <div className="border border-[#373936] bg-[#222222]/60 px-5 py-10 text-center space-y-1.5">
-                      <p className="font-display text-base font-bold text-[#F1EEE8]">
+                    <div className="border border-hairline bg-surface/70 px-5 py-10 text-center space-y-1.5">
+                      <p className="font-display text-base font-bold text-ink">
                         No revision snapshots recorded yet
                       </p>
-                      <p className="text-xs text-[#A7A29E] max-w-md mx-auto">
+                      <p className="text-xs text-ink-muted max-w-md mx-auto">
                         Whenever you or an invited contributor edits or deletes a review, the
                         previous version will be archived here automatically.
                       </p>
                     </div>
                   ) : (
-                    <ul className="divide-y divide-[#373936] border border-[#373936] bg-[#222222]">
+                    <ul className="divide-y divide-hairline border border-hairline bg-surface">
                       {revisions.map((rev) => {
                         const currentGame = gamesById.get(rev.reviewId) ?? null;
                         const changes = summarizeRevisionChanges(rev.previousData, currentGame);
@@ -516,8 +516,8 @@ export function ManageContributorsModal() {
                                   <span
                                     className={`border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
                                       rev.action === 'delete'
-                                        ? 'border-rose-500/40 bg-rose-950/40 text-rose-200'
-                                        : 'border-[#8FA184]/50 bg-[#8FA184]/12 text-[#8FA184]'
+                                        ? 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-200'
+                                        : 'border-accent/50 bg-accent/12 text-accent'
                                     }`}
                                   >
                                     {rev.action === 'delete' ? 'Deleted' : 'Edited'}
@@ -526,20 +526,20 @@ export function ManageContributorsModal() {
                                     <Link
                                       to={`/games/${currentGame.slug}`}
                                       onClick={closeManageContributors}
-                                      className="font-display text-sm font-bold text-[#F1EEE8] hover:text-[#8FA184] transition-colors"
+                                      className="font-display text-sm font-bold text-ink hover:text-accent transition-colors"
                                     >
                                       {rev.reviewTitle}
                                     </Link>
                                   ) : (
-                                    <span className="font-display text-sm font-bold text-[#A7A29E]">
+                                    <span className="font-display text-sm font-bold text-ink-muted">
                                       {rev.reviewTitle}
                                     </span>
                                   )}
                                 </div>
 
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E]">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
                                   <span>By {rev.editorDisplayName}</span>
-                                  <span aria-hidden="true" className="text-[#373936]">/</span>
+                                  <span aria-hidden="true" className="text-hairline">/</span>
                                   <span className="inline-flex items-center gap-1">
                                     <Clock className="h-3 w-3" aria-hidden="true" />
                                     {formatIsoTimestampFull(rev.revisedAt)}
@@ -551,7 +551,7 @@ export function ManageContributorsModal() {
                                 type="button"
                                 onClick={() => setExpandedRevId(isExpanded ? null : rev.id)}
                                 aria-expanded={isExpanded}
-                                className="inline-flex items-center gap-1 border border-[#373936] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] cursor-pointer"
+                                className="inline-flex items-center gap-1 border border-hairline px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted hover:border-accent hover:text-ink cursor-pointer"
                               >
                                 <span>{isExpanded ? 'Hide Snapshot' : 'Previous Version'}</span>
                                 <ChevronDown
@@ -560,11 +560,11 @@ export function ManageContributorsModal() {
                               </button>
                             </div>
 
-                            <p className="text-xs text-[#C8D0C1]/85">{changes.join(' · ')}</p>
+                            <p className="text-xs text-accent-soft">{changes.join(' · ')}</p>
 
                             {isExpanded && (
-                              <div className="border border-[#373936] bg-[#171717] p-3.5 space-y-2 text-xs">
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E]">
+                              <div className="border border-hairline bg-canvas p-3.5 space-y-2 text-xs">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
                                   <span>Status: {rev.previousData.status}</span>
                                   <span>Score: {formatRating(rev.previousData.rating)}</span>
                                   {rev.previousData.hoursPlayed !== null && (
@@ -573,7 +573,7 @@ export function ManageContributorsModal() {
                                   <span>Author: {rev.previousData.authorDisplayName}</span>
                                 </div>
                                 {rev.previousData.overallThoughts && (
-                                  <p className="text-[#F1EEE8]/80 leading-relaxed whitespace-pre-line">
+                                  <p className="text-ink/80 leading-relaxed whitespace-pre-line">
                                     {rev.previousData.overallThoughts.slice(0, 600)}
                                     {rev.previousData.overallThoughts.length > 600 ? '...' : ''}
                                   </p>

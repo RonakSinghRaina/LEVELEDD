@@ -165,7 +165,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             ? window.location.hostname
             : 'this domain';
         setAuthError(
-          `Domain "${currentHost}" is not yet authorised in Firebase Authentication. Open Firebase Console → Authentication → Settings → Authorised domains and add "${currentHost}".`
+          `Domain "${currentHost}" is not yet authorised in Firebase Authentication (project: aesthetic-rookery-66t0w). Open Firebase Console → Authentication → Settings → Authorised domains and add "${currentHost}".`
         );
       } else {
         setAuthError(

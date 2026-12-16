@@ -162,18 +162,18 @@ export function ImportExportModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 8 }}
             transition={prefersReducedMotion ? { duration: 0.1 } : SPRING_MODAL}
-            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto border border-[#373936] bg-[#171717] p-6 space-y-6 shadow-[0_32px_72px_-20px_rgba(0,0,0,0.95)]"
+            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto border border-hairline bg-canvas p-6 space-y-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#373936] pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-hairline pb-4">
               <div>
                 <h2
                   id="import-export-title"
-                  className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]"
+                  className="font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.02em] text-ink"
                 >
                   Backup &amp; Restore Collection
                 </h2>
-                <p className="text-xs text-[#A7A29E] mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Export your complete Firestore collection as JSON or safely import a previous backup.
                 </p>
               </div>
@@ -182,26 +182,26 @@ export function ImportExportModal() {
                 disabled={importing}
                 onClick={() => setImportExportOpen(false)}
                 aria-label="Close modal"
-                className="btn-tactile border border-[#373936] p-1.5 text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] transition-colors cursor-pointer disabled:opacity-40"
+                className="btn-tactile border border-hairline p-1.5 text-ink-muted hover:border-accent hover:text-ink transition-colors cursor-pointer disabled:opacity-40"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Export Section */}
-            <section className="border border-[#373936] bg-[#222222] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <section className="border border-hairline bg-surface p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#F1EEE8]">
+                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ink">
                   Export JSON Backup
                 </h3>
-                <p className="text-xs text-[#A7A29E] mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Includes all {games.length} {games.length === 1 ? 'game' : 'games'} with reviews, ratings, moments, and artwork URLs.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleExport}
-                className="btn-tactile inline-flex min-h-[40px] items-center justify-center gap-2 bg-[#8FA184] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] transition-colors shrink-0 cursor-pointer"
+                className="btn-tactile inline-flex min-h-[40px] items-center justify-center gap-2 bg-accent px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover transition-colors shrink-0 cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Download JSON</span>
@@ -211,17 +211,17 @@ export function ImportExportModal() {
             {/* Import Section */}
             <section className="space-y-4">
               <div>
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#F1EEE8]">
+                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ink">
                   Import JSON Backup
                 </h3>
-                <p className="text-xs text-[#A7A29E] mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Files are validated and checked for duplicate IDs or slugs before anything is written to Firestore. Existing entries are never deleted.
                 </p>
               </div>
 
-              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-[#373936] bg-[#222222] px-4 py-6 text-center hover:border-[#8FA184] transition-colors">
-                <Upload className="h-5 w-5 text-[#8FA184]" aria-hidden="true" />
-                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#F1EEE8]">
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-hairline bg-surface px-4 py-6 text-center hover:border-accent transition-colors">
+                <Upload className="h-5 w-5 text-accent" aria-hidden="true" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
                   Choose a .json backup file to validate
                 </span>
                 <input
@@ -239,9 +239,9 @@ export function ImportExportModal() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-                    className="border border-rose-500/35 bg-rose-950/35 p-4 text-xs text-rose-200 flex items-start gap-2.5"
+                    className="border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200 flex items-start gap-2.5"
                   >
-                    <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
                     <span>{parseError}</span>
                   </motion.div>
                 )}
@@ -254,39 +254,39 @@ export function ImportExportModal() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                     transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
-                    className="space-y-4 border border-[#373936] bg-[#222222] p-4"
+                    className="space-y-4 border border-hairline bg-surface p-4"
                   >
                     <div className="grid grid-cols-3 gap-3 text-center">
-                      <div className="border border-[#373936] bg-[#171717] p-3">
-                        <p className="font-mono text-xl font-semibold text-[#8FA184]">
+                      <div className="border border-hairline bg-canvas p-3">
+                        <p className="font-mono text-xl font-semibold text-accent">
                           {analysis.newGames.length}
                         </p>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E]">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
                           New Games
                         </p>
                       </div>
-                      <div className="border border-[#373936] bg-[#171717] p-3">
-                        <p className="font-mono text-xl font-semibold text-[#F1EEE8]">
+                      <div className="border border-hairline bg-canvas p-3">
+                        <p className="font-mono text-xl font-semibold text-ink">
                           {analysis.conflicts.length}
                         </p>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E]">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
                           Conflicts
                         </p>
                       </div>
-                      <div className="border border-[#373936] bg-[#171717] p-3">
-                        <p className="font-mono text-xl font-semibold text-rose-300">
+                      <div className="border border-hairline bg-canvas p-3">
+                        <p className="font-mono text-xl font-semibold text-rose-600 dark:text-rose-300">
                           {analysis.invalidEntries.length}
                         </p>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E]">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
                           Invalid
                         </p>
                       </div>
                     </div>
 
                     {analysis.invalidEntries.length > 0 && (
-                      <div className="space-y-1 text-xs text-rose-300">
+                      <div className="space-y-1 text-xs text-rose-700 dark:text-rose-300">
                         <p className="font-medium">Invalid entries skipped automatically:</p>
-                        <ul className="list-disc pl-5 space-y-0.5 text-rose-200/80">
+                        <ul className="list-disc pl-5 space-y-0.5 text-rose-700/85 dark:text-rose-200/80">
                           {analysis.invalidEntries.slice(0, 5).map((inv) => (
                             <li key={inv.index}>
                               Row #{inv.index + 1}: {inv.reason}
@@ -297,12 +297,12 @@ export function ImportExportModal() {
                     )}
 
                     {analysis.conflicts.length > 0 && (
-                      <div className="space-y-3 border-t border-[#373936] pt-3">
-                        <p className="text-xs font-medium text-[#8FA184]">
+                      <div className="space-y-3 border-t border-hairline pt-3">
+                        <p className="text-xs font-medium text-accent">
                           {analysis.conflicts.length} conflicting{' '}
                           {analysis.conflicts.length === 1 ? 'entry' : 'entries'} detected (matching ID, slug, or title):
                         </p>
-                        <ul className="max-h-28 overflow-y-auto space-y-1 text-xs text-[#A7A29E]">
+                        <ul className="max-h-28 overflow-y-auto space-y-1 text-xs text-ink-muted">
                           {analysis.conflicts.map((c, idx) => (
                             <li key={idx}>
                               &ldquo;{c.incoming.title}&rdquo; matches existing &ldquo;{c.existing.title}&rdquo; ({c.reason})
@@ -311,7 +311,7 @@ export function ImportExportModal() {
                         </ul>
 
                         <div className="space-y-2 pt-1">
-                          <p className="text-xs font-medium text-[#F1EEE8]">
+                          <p className="text-xs font-medium text-ink">
                             Choose conflict strategy:
                           </p>
                           {(
@@ -327,14 +327,14 @@ export function ImportExportModal() {
                           ).map(([val, label]) => (
                             <label
                               key={val}
-                              className="flex items-center gap-2.5 text-xs text-[#F1EEE8]/85 cursor-pointer"
+                              className="flex items-center gap-2.5 text-xs text-ink/85 cursor-pointer"
                             >
                               <input
                                 type="radio"
                                 name="conflict-strategy"
                                 checked={strategy === val}
                                 onChange={() => setStrategy(val)}
-                                className="accent-[#8FA184]"
+                                className="accent-accent"
                               />
                               <span>{label}</span>
                             </label>
@@ -348,7 +348,7 @@ export function ImportExportModal() {
                         type="button"
                         disabled={importing}
                         onClick={() => setAnalysis(null)}
-                        className="btn-tactile border border-[#373936] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7A29E] hover:text-[#F1EEE8] transition-colors cursor-pointer"
+                        className="btn-tactile border border-hairline px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted hover:text-ink transition-colors cursor-pointer"
                       >
                         Clear
                       </button>
@@ -360,7 +360,7 @@ export function ImportExportModal() {
                             (analysis.conflicts.length === 0 || strategy === 'skip'))
                         }
                         onClick={() => void handleCommitImport()}
-                        className="btn-tactile inline-flex items-center gap-2 bg-[#8FA184] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] transition-colors cursor-pointer disabled:opacity-45"
+                        className="btn-tactile inline-flex items-center gap-2 bg-accent px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover transition-colors cursor-pointer disabled:opacity-45"
                       >
                         {importing ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

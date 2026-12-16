@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useInView } from 'motion/react';
+import { useTheme } from '../context/ThemeContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { EASE_EDITORIAL } from '../lib/motion';
 import { getRatingTier, RATING_SCALE_LEGEND } from '../utils/editorialHelpers';
@@ -27,6 +28,7 @@ export function RatingRing({
   tooltipAlign = 'left',
   tooltipPosition = 'bottom',
 }: RatingRingProps) {
+  const { chartPalette } = useTheme();
   const { prefersReducedMotion } = useMotionPreferences();
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { once: true, amount: 0.35 });
@@ -99,9 +101,9 @@ export function RatingRing({
   const ringCore = (
     <div
       ref={containerRef}
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-full bg-[#171717]/94 border border-[#373936] ${
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-full bg-canvas/94 border border-hairline ${
         interactiveScale
-          ? 'transition-colors duration-200 hover:border-[#8FA184] focus-visible:ring-1 focus-visible:ring-[#8FA184]'
+          ? 'transition-colors duration-200 hover:border-accent focus-visible:ring-1 focus-visible:ring-accent'
           : ''
       } ${className}`}
       style={{ width: px, height: px }}
@@ -125,7 +127,7 @@ export function RatingRing({
           cy={px / 2}
           r={radius}
           fill="none"
-          stroke="rgba(241, 238, 232, 0.12)"
+          stroke={chartPalette.ringTrack}
           strokeWidth={stroke}
         />
         {rating !== null && (
@@ -134,7 +136,7 @@ export function RatingRing({
             cy={px / 2}
             r={radius}
             fill="none"
-            stroke="#8FA184"
+            stroke={chartPalette.ringFill}
             strokeWidth={stroke}
             strokeLinecap="butt"
             strokeDasharray={circumference}
@@ -152,7 +154,7 @@ export function RatingRing({
       </svg>
       <span
         className={`absolute font-mono font-semibold tabular-nums tracking-tight ${
-          rating !== null ? 'text-[#F1EEE8]' : 'text-[#A7A29E]'
+          rating !== null ? 'text-ink' : 'text-ink-muted'
         } ${textClass}`}
       >
         {label}
@@ -195,27 +197,27 @@ export function RatingRing({
                 : { opacity: 0, y: tooltipPosition === 'top' ? 4 : -4 }
             }
             transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
-            className={`pointer-events-none absolute ${alignClass} ${positionClass} z-50 w-64 border border-[#373936] bg-[#20211F] p-4 text-left shadow-[0_24px_48px_-16px_rgba(0,0,0,0.9)]`}
+            className={`pointer-events-none absolute ${alignClass} ${positionClass} z-50 w-64 border border-hairline bg-surface p-4 text-left shadow-2xl`}
           >
-            <div className="flex items-baseline justify-between gap-2 border-b border-[#373936] pb-2.5">
-              <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-[#8FA184]">
+            <div className="flex items-baseline justify-between gap-2 border-b border-hairline pb-2.5">
+              <span className="font-display text-xs font-bold uppercase tracking-[0.06em] text-accent">
                 {activeTier.label}
               </span>
-              <span className="font-mono text-[11px] tabular-nums text-[#A7A29E]">
+              <span className="font-mono text-[11px] tabular-nums text-ink-muted">
                 {rating !== null ? `${rating} / 10` : 'Unrated'}
               </span>
             </div>
-            <p className="mt-2.5 text-xs text-[#F1EEE8]/85 leading-relaxed">
+            <p className="mt-2.5 text-xs text-ink/85 leading-relaxed">
               {activeTier.description}
             </p>
-            <div className="mt-3 space-y-1 border-t border-[#373936] pt-2.5">
+            <div className="mt-3 space-y-1 border-t border-hairline pt-2.5">
               {RATING_SCALE_LEGEND.slice(0, 5).map((tier) => {
                 const isCurrent = tier.label === activeTier.label;
                 return (
                   <div
                     key={tier.label}
                     className={`flex items-center justify-between text-[11px] ${
-                      isCurrent ? 'text-[#8FA184] font-medium' : 'text-[#A7A29E]/75'
+                      isCurrent ? 'text-accent font-medium' : 'text-ink-muted/80'
                     }`}
                   >
                     <span>{tier.label}</span>

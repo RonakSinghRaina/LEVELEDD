@@ -159,7 +159,7 @@ export function OpeningIntro() {
       role="presentation"
       data-testid="opening-intro"
       aria-label="Leveled introduction"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#171717] select-none transition-opacity ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-canvas select-none transition-opacity ease-[cubic-bezier(0.16,1,0.3,1)] ${
         prefersReducedMotion ? 'duration-150' : 'duration-[420ms]'
       } ${isFading ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
     >
@@ -173,7 +173,7 @@ export function OpeningIntro() {
           className="pointer-events-none absolute inset-y-0 left-0 w-[38vw] max-w-lg"
           style={{
             background:
-              'linear-gradient(90deg, transparent 0%, rgba(143, 161, 132, 0.11) 50%, transparent 100%)',
+              'linear-gradient(90deg, transparent 0%, color-mix(in oklab, var(--accent-sage) 16%, transparent) 50%, transparent 100%)',
           }}
         />
       )}
@@ -183,7 +183,7 @@ export function OpeningIntro() {
           isFading && !prefersReducedMotion ? '-translate-y-2 scale-[0.985]' : 'translate-y-0 scale-100'
         }`}
       >
-        {/* Sequential minimalist level markers in Sage Green */}
+        {/* Sequential minimalist level markers in Moody Sage / Botanical Lichen */}
         <div aria-hidden="true" className="mb-7 flex items-center gap-2.5">
           {LEVEL_MARKERS.map((step) => (
             <motion.span
@@ -199,23 +199,23 @@ export function OpeningIntro() {
                 delay: prefersReducedMotion ? 0 : 0.14 + step * 0.07,
                 ease: EASE_EDITORIAL,
               }}
-              className="block h-3.5 w-[2px] bg-[#8FA184]"
+              className="block h-3.5 w-[2px] bg-accent"
             />
           ))}
         </div>
 
-        {/* Wide Syne Wordmark with restrained Antique Gold hairline */}
+        {/* Wide Syne Wordmark with restrained Sage hairline */}
         <div className="relative flex items-center justify-center">
           <motion.span
             aria-hidden="true"
             initial={{ scaleX: prefersReducedMotion ? 1 : 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: 0.62, delay: 0.22, ease: EASE_EDITORIAL }}
-            className="pointer-events-none absolute inset-x-[-28px] top-1/2 h-px bg-[#BDA36C]/55"
+            className="pointer-events-none absolute inset-x-[-28px] top-1/2 h-px bg-accent/55"
           />
           <p
             aria-label="LEVELED"
-            className="font-display relative z-10 flex items-center justify-center text-4xl sm:text-6xl font-extrabold tracking-[0.22em] text-[#F1EEE8] pl-[0.22em]"
+            className="font-display relative z-10 flex items-center justify-center text-4xl sm:text-6xl font-extrabold tracking-[0.22em] text-ink pl-[0.22em]"
           >
             {WORDMARK_LETTERS.map((char, idx) => (
               <span key={`${char}-${idx}`} className="inline-block overflow-hidden py-1">
@@ -236,8 +236,8 @@ export function OpeningIntro() {
           </p>
         </div>
 
-        {/* Thin Sage Green progress line */}
-        <div className="mt-5 h-px w-52 sm:w-64 overflow-hidden bg-[#373936]">
+        {/* Thin Sage progress line */}
+        <div className="mt-5 h-px w-52 sm:w-64 overflow-hidden bg-hairline">
           <motion.div
             initial={{ scaleX: prefersReducedMotion ? 1 : 0 }}
             animate={{ scaleX: 1 }}
@@ -247,7 +247,7 @@ export function OpeningIntro() {
               ease: EASE_EDITORIAL,
             }}
             style={{ transformOrigin: 'left center' }}
-            className="h-full w-full bg-[#8FA184]"
+            className="h-full w-full bg-accent"
           />
         </div>
 
@@ -260,7 +260,7 @@ export function OpeningIntro() {
             delay: prefersReducedMotion ? 0 : 0.82,
             ease: EASE_EDITORIAL,
           }}
-          className="mt-5 text-xs sm:text-sm tracking-[0.18em] uppercase text-[#A7A29E]"
+          className="mt-5 text-xs sm:text-sm tracking-[0.18em] uppercase text-ink-muted"
         >
           A record of everything I&apos;ve played.
         </motion.p>
@@ -269,7 +269,7 @@ export function OpeningIntro() {
       <button
         type="button"
         onClick={dismiss}
-        className="btn-tactile fixed right-5 bottom-5 sm:right-8 sm:bottom-8 z-20 inline-flex min-h-[38px] items-center border border-[#373936] bg-[#171717] px-3.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] cursor-pointer"
+        className="btn-tactile fixed right-5 bottom-5 sm:right-8 sm:bottom-8 z-20 inline-flex min-h-[38px] items-center border border-hairline bg-canvas px-3.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted hover:border-accent hover:text-ink cursor-pointer"
       >
         Skip Intro
       </button>

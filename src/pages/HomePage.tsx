@@ -185,15 +185,15 @@ export function HomePage() {
   if (dbError) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="border border-[#373936] bg-[#222222] p-8 text-center space-y-4">
-          <h1 className="font-display text-2xl font-bold text-[#F1EEE8]">
+        <div className="border border-hairline bg-surface p-8 text-center space-y-4">
+          <h1 className="font-display text-2xl font-bold text-ink">
             Unable to load the collection
           </h1>
-          <p className="text-sm text-[#A7A29E] max-w-md mx-auto leading-relaxed">{dbError}</p>
+          <p className="text-sm text-ink-muted max-w-md mx-auto leading-relaxed">{dbError}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="btn-tactile bg-[#8FA184] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] cursor-pointer"
+            className="btn-tactile bg-accent px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover cursor-pointer"
           >
             Try Again
           </button>
@@ -207,13 +207,13 @@ export function HomePage() {
       <ScrollProgressBar label="Archive scroll progress" />
 
       {hasSampleEntries && (
-        <div className="border-b border-[#373936] bg-[#1C1D1B]">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-[#A7A29E] sm:px-6 lg:px-8">
+        <div className="border-b border-hairline bg-band">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-ink-muted sm:px-6 lg:px-8">
             <p>
-              <span className="font-medium uppercase tracking-[0.14em] text-[#8FA184]">
+              <span className="font-medium uppercase tracking-[0.14em] text-accent">
                 Sample Showcase
               </span>
-              <span className="mx-2 text-[#373936]">/</span>
+              <span className="mx-2 text-hairline">/</span>
               {isUsingPreviewSamples
                 ? 'Displaying sample entries so you can explore the layout. Sign in as owner to begin logging your own games.'
                 : 'Your archive includes clearly marked sample entries that can be deleted from Owner Studio.'}
@@ -225,7 +225,7 @@ export function HomePage() {
       {loading ? (
         <section
           aria-label="Loading featured game"
-          className="skeleton-shimmer h-[540px] sm:h-[640px] w-full border-b border-[#373936]"
+          className="skeleton-shimmer h-[540px] sm:h-[640px] w-full border-b border-hairline"
         />
       ) : featuredGame ? (
         <HeroSpotlight
@@ -261,13 +261,13 @@ export function HomePage() {
             <div className="space-y-6">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">
-                  <p className="editorial-kicker text-[#8FA184]">04 · Complete Catalogue</p>
+                  <p className="editorial-kicker text-accent">04 · Complete Catalogue</p>
                   <MaskedHeading trigger="scroll">
-                    <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#F1EEE8]">
+                    <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-ink">
                       Full Archive
                     </h2>
                   </MaskedHeading>
-                  <p className="text-sm text-[#A7A29E] tabular-nums">
+                  <p className="text-sm text-ink-muted tabular-nums">
                     {loading
                       ? 'Loading archive...'
                       : `${filteredGames.length} of ${games.length} ${games.length === 1 ? 'title' : 'titles'} shown`}
@@ -277,7 +277,7 @@ export function HomePage() {
                 <div
                   role="group"
                   aria-label="Collection view mode"
-                  className="inline-flex self-start border border-[#373936] bg-[#20211F] p-0.5"
+                  className="inline-flex self-start border border-hairline bg-surface p-0.5"
                 >
                   {(
                     [
@@ -293,7 +293,7 @@ export function HomePage() {
                         onClick={() => setViewMode(id)}
                         aria-pressed={active}
                         className={`btn-tactile relative inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors whitespace-nowrap cursor-pointer ${
-                          active ? 'text-[#171717]' : 'text-[#A7A29E] hover:text-[#F1EEE8]'
+                          active ? 'text-on-accent' : 'text-ink-muted hover:text-ink'
                         }`}
                       >
                         {active && (
@@ -301,7 +301,7 @@ export function HomePage() {
                             layoutId={prefersReducedMotion ? undefined : 'home-view-mode-bg'}
                             transition={SPRING_NAV_INDICATOR}
                             aria-hidden="true"
-                            className="absolute inset-0 bg-[#C8D0C1]"
+                            className="absolute inset-0 bg-accent"
                           />
                         )}
                         <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
@@ -316,12 +316,12 @@ export function HomePage() {
           </ScrollReveal>
 
           <ScrollReveal y={16} delay={0.06} duration={0.52}>
-            <div className="border border-[#373936] bg-[#20211F] p-4 sm:p-5 space-y-4">
+            <div className="border border-hairline bg-surface p-4 sm:p-5 space-y-4">
             {!loading && games.length > 0 && (
               <div
                 role="group"
                 aria-label="Quick status filter"
-                className="flex flex-wrap items-center gap-1.5 border-b border-[#373936] pb-3.5"
+                className="flex flex-wrap items-center gap-1.5 border-b border-hairline pb-3.5"
               >
                 {(['All', ...GAME_STATUSES] as const).map((status) => {
                   const active = filters.status === status;
@@ -333,7 +333,7 @@ export function HomePage() {
                       onClick={() => setFilters((prev) => ({ ...prev, status }))}
                       aria-pressed={active}
                       className={`btn-tactile relative inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors whitespace-nowrap cursor-pointer ${
-                        active ? 'text-[#171717]' : 'text-[#A7A29E] hover:text-[#F1EEE8]'
+                        active ? 'text-on-accent' : 'text-ink-muted hover:text-ink'
                       }`}
                     >
                       {active && (
@@ -341,13 +341,13 @@ export function HomePage() {
                           layoutId={prefersReducedMotion ? undefined : 'home-status-pill'}
                           transition={SPRING_NAV_INDICATOR}
                           aria-hidden="true"
-                          className="absolute inset-0 bg-[#8FA184]"
+                          className="absolute inset-0 bg-accent"
                         />
                       )}
                       <span className="relative z-10">{status}</span>
                       <span
                         className={`relative z-10 font-mono text-[11px] tabular-nums ${
-                          active ? 'text-[#171717]/75' : 'text-[#7E7B76]'
+                          active ? 'text-on-accent/75' : 'text-ink-subtle'
                         }`}
                       >
                         {count}
@@ -361,7 +361,7 @@ export function HomePage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
               <div className="relative sm:col-span-2 lg:col-span-6">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#A7A29E]"
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
                   aria-hidden="true"
                 />
                 <input
@@ -370,7 +370,7 @@ export function HomePage() {
                   onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
                   placeholder="Search titles, studios, contributors, tags..."
                   aria-label="Search games by title"
-                  className="min-h-[42px] w-full border border-[#373936] bg-[#171717] pr-3 pl-10 text-sm text-[#F1EEE8] placeholder:text-[#7E7B76] focus:border-[#8FA184] focus:outline-none"
+                  className="min-h-[42px] w-full border border-hairline bg-canvas pr-3 pl-10 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                 />
               </div>
 
@@ -379,18 +379,18 @@ export function HomePage() {
                   aria-label="Filter by contributor"
                   value={filters.author ?? 'All'}
                   onChange={(e) => setFilters((prev) => ({ ...prev, author: e.target.value }))}
-                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#8FA184] focus:outline-none cursor-pointer ${
+                  className={`min-h-[42px] w-full border bg-canvas px-3 text-sm focus:border-accent focus:outline-none cursor-pointer ${
                     filters.author && filters.author !== 'All'
-                      ? 'border-[#8FA184] text-[#8FA184]'
-                      : 'border-[#373936] text-[#F1EEE8]'
+                      ? 'border-accent text-accent'
+                      : 'border-hairline text-ink'
                   }`}
                 >
-                  <option value="All">All Contributors</option>
+                  <option value="All" className="bg-canvas text-ink">All Contributors</option>
                   {availableAuthors.map((author) => (
                     <option
                       key={author.value}
                       value={author.value}
-                      className="bg-[#171717] text-[#F1EEE8]"
+                      className="bg-canvas text-ink"
                     >
                       By {author.label} ({author.count})
                     </option>
@@ -405,14 +405,14 @@ export function HomePage() {
                   onChange={(e) =>
                     setFilters((prev) => ({ ...prev, sortBy: e.target.value as SortOption }))
                   }
-                  className="min-h-[42px] w-full border border-[#373936] bg-[#171717] px-3 text-sm text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none cursor-pointer"
+                  className="min-h-[42px] w-full border border-hairline bg-canvas px-3 text-sm text-ink focus:border-accent focus:outline-none cursor-pointer"
                 >
-                  <option value="rating-desc">Highest Rated</option>
-                  <option value="rating-asc">Lowest Rated</option>
-                  <option value="finished-desc">Recently Finished</option>
-                  <option value="finished-asc">Oldest Finished</option>
-                  <option value="title-asc">Title (A–Z)</option>
-                  <option value="title-desc">Title (Z–A)</option>
+                  <option value="rating-desc" className="bg-canvas text-ink">Highest Rated</option>
+                  <option value="rating-asc" className="bg-canvas text-ink">Lowest Rated</option>
+                  <option value="finished-desc" className="bg-canvas text-ink">Recently Finished</option>
+                  <option value="finished-asc" className="bg-canvas text-ink">Oldest Finished</option>
+                  <option value="title-asc" className="bg-canvas text-ink">Title (A–Z)</option>
+                  <option value="title-desc" className="bg-canvas text-ink">Title (Z–A)</option>
                 </select>
               </div>
 
@@ -421,15 +421,15 @@ export function HomePage() {
                   aria-label="Filter by platform"
                   value={filters.platform}
                   onChange={(e) => setFilters((prev) => ({ ...prev, platform: e.target.value }))}
-                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#8FA184] focus:outline-none cursor-pointer ${
+                  className={`min-h-[42px] w-full border bg-canvas px-3 text-sm focus:border-accent focus:outline-none cursor-pointer ${
                     filters.platform !== 'All'
-                      ? 'border-[#8FA184] text-[#8FA184]'
-                      : 'border-[#373936] text-[#F1EEE8]'
+                      ? 'border-accent text-accent'
+                      : 'border-hairline text-ink'
                   }`}
                 >
-                  <option value="All">All Platforms</option>
+                  <option value="All" className="bg-canvas text-ink">All Platforms</option>
                   {availablePlatforms.map((p) => (
-                    <option key={p} value={p} className="bg-[#171717] text-[#F1EEE8]">
+                    <option key={p} value={p} className="bg-canvas text-ink">
                       {p}
                     </option>
                   ))}
@@ -441,15 +441,15 @@ export function HomePage() {
                   aria-label="Filter by genre"
                   value={filters.genre}
                   onChange={(e) => setFilters((prev) => ({ ...prev, genre: e.target.value }))}
-                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#8FA184] focus:outline-none cursor-pointer ${
+                  className={`min-h-[42px] w-full border bg-canvas px-3 text-sm focus:border-accent focus:outline-none cursor-pointer ${
                     filters.genre !== 'All'
-                      ? 'border-[#8FA184] text-[#8FA184]'
-                      : 'border-[#373936] text-[#F1EEE8]'
+                      ? 'border-accent text-accent'
+                      : 'border-hairline text-ink'
                   }`}
                 >
-                  <option value="All">All Genres</option>
+                  <option value="All" className="bg-canvas text-ink">All Genres</option>
                   {availableGenres.map((g) => (
-                    <option key={g} value={g} className="bg-[#171717] text-[#F1EEE8]">
+                    <option key={g} value={g} className="bg-canvas text-ink">
                       {g}
                     </option>
                   ))}
@@ -461,15 +461,15 @@ export function HomePage() {
                   aria-label="Filter by status"
                   value={filters.status}
                   onChange={(e) => setFilters((prev) => ({ ...prev, status: e.target.value }))}
-                  className={`min-h-[42px] w-full border bg-[#171717] px-3 text-sm focus:border-[#8FA184] focus:outline-none cursor-pointer ${
+                  className={`min-h-[42px] w-full border bg-canvas px-3 text-sm focus:border-accent focus:outline-none cursor-pointer ${
                     filters.status !== 'All'
-                      ? 'border-[#8FA184] text-[#8FA184]'
-                      : 'border-[#373936] text-[#F1EEE8]'
+                      ? 'border-accent text-accent'
+                      : 'border-hairline text-ink'
                   }`}
                 >
-                  <option value="All">All Statuses</option>
+                  <option value="All" className="bg-canvas text-ink">All Statuses</option>
                   {GAME_STATUSES.map((s) => (
-                    <option key={s} value={s} className="bg-[#171717] text-[#F1EEE8]">
+                    <option key={s} value={s} className="bg-canvas text-ink">
                       {s}
                     </option>
                   ))}
@@ -484,7 +484,7 @@ export function HomePage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
-                  className="flex flex-wrap items-center justify-between gap-2 border-t border-[#373936] pt-3 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3 text-xs"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     {activeFilterChips.map((chip) => (
@@ -493,7 +493,7 @@ export function HomePage() {
                         type="button"
                         onClick={chip.onRemove}
                         aria-label={`Remove filter ${chip.label}`}
-                        className="inline-flex items-center gap-1.5 border border-[#8FA184]/50 bg-[#8FA184]/12 px-2.5 py-1 text-xs text-[#8FA184] hover:bg-[#8FA184]/20 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 border border-accent/50 bg-accent/12 px-2.5 py-1 text-xs text-accent hover:bg-accent/20 cursor-pointer"
                       >
                         <span>{chip.label}</span>
                         <X className="h-3 w-3" aria-hidden="true" />
@@ -504,7 +504,7 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#8FA184] hover:text-[#C8D0C1] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-accent hover:text-ink cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Clear all</span>
@@ -526,11 +526,11 @@ export function HomePage() {
               ))}
             </div>
           ) : games.length === 0 ? (
-            <div className="border border-[#373936] bg-[#20211F] px-6 py-16 text-center space-y-4">
-              <h3 className="font-display text-2xl font-bold text-[#F1EEE8]">
+            <div className="border border-hairline bg-surface px-6 py-16 text-center space-y-4">
+              <h3 className="font-display text-2xl font-bold text-ink">
                 Your game archive is empty
               </h3>
-              <p className="text-sm text-[#A7A29E] max-w-md mx-auto leading-relaxed">
+              <p className="text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
                 No games have been logged yet. When you add your first title, its cover artwork,
                 rating, and personal review will appear here automatically.
               </p>
@@ -539,7 +539,7 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={openAddGame}
-                    className="btn-tactile inline-flex items-center gap-2 bg-[#8FA184] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] cursor-pointer"
+                    className="btn-tactile inline-flex items-center gap-2 bg-accent px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover cursor-pointer"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>Add First Review</span>
@@ -548,17 +548,17 @@ export function HomePage() {
               )}
             </div>
           ) : filteredGames.length === 0 ? (
-            <div className="border border-[#373936] bg-[#20211F] px-6 py-14 text-center space-y-4">
-              <h3 className="font-display text-xl font-bold text-[#F1EEE8]">
+            <div className="border border-hairline bg-surface px-6 py-14 text-center space-y-4">
+              <h3 className="font-display text-xl font-bold text-ink">
                 No matching games found
               </h3>
-              <p className="text-sm text-[#A7A29E] max-w-md mx-auto">
+              <p className="text-sm text-ink-muted max-w-md mx-auto">
                 Try broadening your search terms or clearing one of your active filters.
               </p>
               <button
                 type="button"
                 onClick={clearFilters}
-                className="btn-tactile inline-flex items-center gap-2 border border-[#8FA184] px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#8FA184] hover:bg-[#8FA184]/12 cursor-pointer"
+                className="btn-tactile inline-flex items-center gap-2 border border-accent px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-accent hover:bg-accent/12 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear All Filters</span>
@@ -571,7 +571,7 @@ export function HomePage() {
               ))}
             </div>
           ) : (
-            <div className="divide-y divide-[#373936] border border-[#373936] bg-[#20211F]">
+            <div className="divide-y divide-hairline border border-hairline bg-surface">
               {filteredGames.map((game, index) => (
                 <motion.div
                   key={game.id}
@@ -587,19 +587,19 @@ export function HomePage() {
                   <Link
                     to={`/games/${game.slug}`}
                     state={{ coverSource: 'card', from: '/' }}
-                    className="group flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6 hover:bg-[#1C1D1B] transition-colors"
+                    className="group flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6 hover:bg-surface-hover transition-colors"
                   >
                     <span
                       className={`w-7 shrink-0 font-mono text-xs tabular-nums transition-colors ${
                         index === 0
-                          ? 'text-[#BDA36C] font-semibold'
-                          : 'text-[#7E7B76] group-hover:text-[#8FA184]'
+                          ? 'text-accent font-semibold'
+                          : 'text-ink-subtle group-hover:text-accent'
                       }`}
                     >
                       {String(index + 1).padStart(2, '0')}
                     </span>
 
-                    <div className="aspect-[3/4] w-12 sm:w-14 shrink-0 overflow-hidden bg-[#171717]">
+                    <div className="aspect-[3/4] w-12 sm:w-14 shrink-0 overflow-hidden bg-canvas">
                       <CoverArtwork
                         src={game.coverUrl}
                         alt={`${game.title} cover artwork`}
@@ -611,29 +611,29 @@ export function HomePage() {
 
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="font-display text-base sm:text-lg font-bold text-[#F1EEE8] group-hover:text-[#A4B59A] transition-colors truncate">
+                        <h3 className="font-display text-base sm:text-lg font-bold text-ink group-hover:text-accent transition-colors truncate">
                           {game.title}
                         </h3>
                         {game.isFavorite && (
                           <Star
-                            className="h-3.5 w-3.5 shrink-0 fill-[#BDA36C] text-[#BDA36C]"
+                            className="h-3.5 w-3.5 shrink-0 fill-gold text-gold"
                             aria-label="Favourite"
                           />
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#A7A29E]">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-muted">
                         <span>{game.status}</span>
-                        <span aria-hidden="true" className="text-[#373936]">
+                        <span aria-hidden="true" className="text-hairline">
                           /
                         </span>
                         <span>{getDisplayPlatform(game)}</span>
-                        <span aria-hidden="true" className="text-[#373936]">
+                        <span aria-hidden="true" className="text-hairline">
                           /
                         </span>
-                        <span className="text-[#C8D0C1]/85">By {getGameAuthorLabel(game)}</span>
+                        <span className="text-accent-soft">By {getGameAuthorLabel(game)}</span>
                         {game.dateFinished && (
                           <>
-                            <span aria-hidden="true" className="text-[#373936] hidden sm:inline">
+                            <span aria-hidden="true" className="text-hairline hidden sm:inline">
                               /
                             </span>
                             <span className="hidden sm:inline">
@@ -644,7 +644,7 @@ export function HomePage() {
                       </div>
                     </div>
 
-                    <span className="font-mono text-sm font-semibold tabular-nums text-[#8FA184]">
+                    <span className="font-mono text-sm font-semibold tabular-nums text-accent">
                       {game.rating !== null ? formatRating(game.rating) : '—'}
                     </span>
                   </Link>

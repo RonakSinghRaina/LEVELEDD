@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteDoc,
   doc,
   limit,
   onSnapshot,
@@ -7,6 +8,7 @@ import {
   serverTimestamp,
   setDoc,
   Timestamp,
+  updateDoc,
   writeBatch,
   type DocumentData,
 } from 'firebase/firestore';
@@ -29,6 +31,7 @@ import {
   buildRevisionSnapshot,
   generateRevisionId,
   sanitizePublicDisplayName,
+  sanitizeSlugForRules,
 } from '../utils/contributorHelpers';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import { SAMPLE_GAMES } from './sampleGames';
@@ -387,11 +390,12 @@ export async function updateGameDocWithRevision(
     DEFAULT_OWNER_DISPLAY_NAME
   ).slice(0, BLUEPRINT_LIMITS.authorDisplayNameMaxLength);
 
+  const safeReviewSlug = sanitizeSlugForRules(existingGame.slug, existingGame.title);
   const revisionPayload = {
     id: revisionId,
     reviewId: existingGame.id,
     reviewTitle: existingGame.title.slice(0, BLUEPRINT_LIMITS.titleMaxLength) || 'Untitled Game',
-    reviewSlug: existingGame.slug.slice(0, BLUEPRINT_LIMITS.slugMaxLength) || 'game',
+    reviewSlug: safeReviewSlug,
     action: 'update',
     editorUid: uid,
     editorDisplayName: safeEditorName,
@@ -406,8 +410,20 @@ export async function updateGameDocWithRevision(
       batch.set(doc(db, REVISIONS_COLLECTION, revisionId), revisionPayload);
       await batch.commit();
     });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
+  } catch (batchError) {
+    // Isolate whether the failure was on /games or on /gameRevisions so edits are never blocked by audit-log issues
+    try {
+      await commitWithTokenRetry(() =>
+        updateDoc(doc(db, GAMES_COLLECTION, existingGame.id), updatePayload)
+      );
+      try {
+        await setDoc(doc(db, REVISIONS_COLLECTION, revisionId), revisionPayload);
+      } catch (revErr) {
+        console.warn('Review updated, but revision snapshot could not be recorded:', revErr);
+      }
+    } catch (directError) {
+      handleFirestoreError(directError || batchError, OperationType.UPDATE, path);
+    }
   }
 }
 
@@ -429,11 +445,12 @@ export async function deleteGameDocWithRevision(
     DEFAULT_OWNER_DISPLAY_NAME
   ).slice(0, BLUEPRINT_LIMITS.authorDisplayNameMaxLength);
 
+  const safeReviewSlug = sanitizeSlugForRules(existingGame.slug, existingGame.title);
   const revisionPayload = {
     id: revisionId,
     reviewId: existingGame.id,
     reviewTitle: existingGame.title.slice(0, BLUEPRINT_LIMITS.titleMaxLength) || 'Untitled Game',
-    reviewSlug: existingGame.slug.slice(0, BLUEPRINT_LIMITS.slugMaxLength) || 'game',
+    reviewSlug: safeReviewSlug,
     action: 'delete',
     editorUid: uid,
     editorDisplayName: safeEditorName,
@@ -448,8 +465,12 @@ export async function deleteGameDocWithRevision(
       batch.delete(doc(db, GAMES_COLLECTION, existingGame.id));
       await batch.commit();
     });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, path);
+  } catch (batchError) {
+    try {
+      await commitWithTokenRetry(() => deleteDoc(doc(db, GAMES_COLLECTION, existingGame.id)));
+    } catch (directError) {
+      handleFirestoreError(directError || batchError, OperationType.DELETE, path);
+    }
   }
 }
 

@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts';
 import { useGames } from '../context/GamesContext';
+import { useTheme } from '../context/ThemeContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import {
   EASE_EDITORIAL,
@@ -33,6 +34,7 @@ import { DrawingDivider, MaskedHeading, RevealOnMount } from '../components/Scro
 
 export function StatsPage() {
   const { games, loading, dbError, hasSampleEntries } = useGames();
+  const { chartPalette } = useTheme();
   const { prefersReducedMotion } = useMotionPreferences();
   const [includeSamples, setIncludeSamples] = useState(true);
   const [authorFilter, setAuthorFilter] = useState('All');
@@ -57,8 +59,8 @@ export function StatsPage() {
       <header className="space-y-4 pb-2">
         <RevealOnMount delay={0.03} y={10} duration={0.44}>
           <div className="flex items-center gap-3">
-            <span className="h-px w-8 bg-[#BDA36C]/70" aria-hidden="true" />
-            <p className="editorial-kicker text-[#8FA184]">Archive Report</p>
+            <span className="h-px w-8 bg-accent/70" aria-hidden="true" />
+            <p className="editorial-kicker text-accent">Archive Report</p>
           </div>
         </RevealOnMount>
 
@@ -66,14 +68,14 @@ export function StatsPage() {
           <div className="space-y-2.5">
             <MaskedHeading delay={0.08}>
               <h1
-                className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
+                className="font-display font-extrabold uppercase tracking-[-0.03em] text-ink leading-[0.98]"
                 style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
               >
                 Collection Statistics
               </h1>
             </MaskedHeading>
             <RevealOnMount delay={0.14} y={12} duration={0.5}>
-              <p className="text-sm sm:text-base text-[#A7A29E] max-w-xl leading-relaxed">
+              <p className="text-sm sm:text-base text-ink-muted max-w-xl leading-relaxed">
                 Computed strictly from your played game archive. Titles saved in Want to Play remain completely isolated from every figure below.
               </p>
             </RevealOnMount>
@@ -86,10 +88,10 @@ export function StatsPage() {
                   aria-label="Filter statistics by contributor"
                   value={authorFilter}
                   onChange={(e) => setAuthorFilter(e.target.value)}
-                  className={`min-h-[38px] border bg-[#20211F] px-3 font-mono text-[11px] uppercase tracking-[0.12em] focus:border-[#8FA184] focus:outline-none cursor-pointer ${
+                  className={`min-h-[38px] border bg-surface px-3 font-mono text-[11px] uppercase tracking-[0.12em] focus:border-accent focus:outline-none cursor-pointer ${
                     authorFilter !== 'All'
-                      ? 'border-[#8FA184] text-[#8FA184]'
-                      : 'border-[#373936] text-[#F1EEE8]'
+                      ? 'border-accent text-accent'
+                      : 'border-hairline text-ink'
                   }`}
                 >
                   <option value="All">All Contributors</option>
@@ -97,7 +99,7 @@ export function StatsPage() {
                     <option
                       key={author.value}
                       value={author.value}
-                      className="bg-[#171717] text-[#F1EEE8]"
+                      className="bg-canvas text-ink"
                     >
                       By {author.label} ({author.count})
                     </option>
@@ -106,7 +108,7 @@ export function StatsPage() {
               )}
 
               {hasSampleEntries && (
-                <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7A29E]">
+                <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
                   <button
                     type="button"
                     role="switch"
@@ -114,14 +116,14 @@ export function StatsPage() {
                     onClick={() => setIncludeSamples((v) => !v)}
                     className={`relative inline-flex h-6 w-11 shrink-0 items-center border transition-colors duration-200 cursor-pointer ${
                       includeSamples
-                        ? 'border-[#8FA184] bg-[#8FA184]/20'
-                        : 'border-[#373936] bg-[#20211F]'
+                        ? 'border-accent bg-accent/20'
+                        : 'border-hairline bg-surface'
                     }`}
                   >
                     <motion.span
                       animate={{ x: includeSamples ? 22 : 4 }}
                       transition={prefersReducedMotion ? { duration: 0.08 } : SPRING_NAV_INDICATOR}
-                      className="inline-block h-3.5 w-3.5 bg-[#8FA184]"
+                      className="inline-block h-3.5 w-3.5 bg-accent"
                     />
                   </button>
                   <span>Include sample entries</span>
@@ -138,7 +140,7 @@ export function StatsPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-              className="text-xs text-[#8FA184]"
+              className="text-xs text-accent"
             >
               Note: Sample entries are currently included in these figures for preview purposes. Toggle off above or remove sample entries in Owner Mode to view only your personal history.
             </motion.p>
@@ -148,7 +150,7 @@ export function StatsPage() {
       </header>
 
       {dbError ? (
-        <div className="editorial-panel p-8 text-center text-sm text-[#A7A29E]">
+        <div className="editorial-panel p-8 text-center text-sm text-ink-muted">
           {dbError}
         </div>
       ) : loading ? (
@@ -157,7 +159,7 @@ export function StatsPage() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="skeleton-shimmer h-36 border border-[#373936]"
+                className="skeleton-shimmer h-36 border border-hairline"
               />
             ))}
           </div>
@@ -165,7 +167,7 @@ export function StatsPage() {
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="skeleton-shimmer h-72 border border-[#373936]"
+                className="skeleton-shimmer h-72 border border-hairline"
               />
             ))}
           </div>
@@ -181,10 +183,10 @@ export function StatsPage() {
               transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
               className="editorial-panel px-6 py-16 text-center space-y-3"
             >
-              <h2 className="font-display text-2xl font-bold uppercase text-[#F1EEE8]">
+              <h2 className="font-display text-2xl font-bold uppercase text-ink">
                 Not enough data yet
               </h2>
-              <p className="text-sm text-[#A7A29E] max-w-md mx-auto">
+              <p className="text-sm text-ink-muted max-w-md mx-auto">
                 {hasSampleEntries && !includeSamples
                   ? 'You have no personal games logged yet beyond the sample entries. Add your first game or toggle sample entries back on to preview the charts.'
                   : 'Add games to your collection to generate live ratings, playtime, genre, and yearly completion charts.'}
@@ -199,28 +201,28 @@ export function StatsPage() {
               transition={{ duration: 0.26, ease: EASE_EDITORIAL }}
               className="space-y-10"
             >
-              {/* Smoked Charcoal-Olive Primary KPI Band */}
+              {/* Primary KPI Band */}
               <RevealOnMount delay={0.22} y={20} duration={0.56}>
                 <section aria-label="Core statistics">
                   <div className="editorial-surface-pale-sage p-7 sm:p-10">
                     <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
                       <div className="space-y-2">
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A7A29E]">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
                           Total Games Logged
                         </p>
-                        <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#F1EEE8] leading-none">
+                        <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-ink leading-none">
                           <AnimatedNumber value={stats.totalGames} duration={0.65} />
                         </p>
-                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A7A29E] tabular-nums">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted tabular-nums">
                           {stats.ratedCount} rated · {stats.unratedCount} unrated
                         </p>
                       </div>
 
-                      <div className="space-y-2 sm:border-l sm:border-[#373936] sm:pl-8">
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A7A29E]">
+                      <div className="space-y-2 sm:border-l sm:border-hairline sm:pl-8">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
                           Average Rating
                         </p>
-                        <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#8FA184] leading-none">
+                        <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-accent leading-none">
                           {stats.averageRating !== null ? (
                             <AnimatedNumber
                               value={stats.averageRating}
@@ -231,26 +233,26 @@ export function StatsPage() {
                             '—'
                           )}
                         </p>
-                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A7A29E]">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
                           {stats.ratedCount > 0
                             ? `${getRatingTier(stats.averageRating).label} · out of 10`
                             : 'No ratings recorded yet'}
                         </p>
                       </div>
 
-                      <div className="space-y-2 sm:border-l sm:border-[#373936] sm:pl-8">
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A7A29E]">
+                      <div className="space-y-2 sm:border-l sm:border-hairline sm:pl-8">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
                           Total Hours Played
                         </p>
-                        <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#F1EEE8] leading-none">
+                        <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-ink leading-none">
                           <AnimatedNumber
                             value={stats.totalHoursPlayed}
                             formatLocale
                             duration={0.78}
                           />
-                          <span className="ml-1 text-2xl text-[#A7A29E]">h</span>
+                          <span className="ml-1 text-2xl text-ink-muted">h</span>
                         </p>
-                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A7A29E]">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
                           Across entries with hours logged
                         </p>
                       </div>
@@ -274,20 +276,20 @@ export function StatsPage() {
                   <div className="space-y-6">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <div>
-                        <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                        <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-ink">
                           Collection Progress
                         </h2>
-                        <p className="text-xs text-[#A7A29E] mt-0.5">
+                        <p className="text-xs text-ink-muted mt-0.5">
                           Completed titles relative to your played archive
                         </p>
                       </div>
-                      <span className="font-mono text-xl font-semibold tabular-nums text-[#8FA184]">
+                      <span className="font-mono text-xl font-semibold tabular-nums text-accent">
                         <AnimatedNumber value={progress.completionRate} duration={0.72} />%
                       </span>
                     </div>
 
                     <div className="space-y-2">
-                      <div className="h-2 w-full overflow-hidden bg-[#373936]">
+                      <div className="h-2 w-full overflow-hidden bg-hairline">
                         <motion.div
                           initial={
                             prefersReducedMotion
@@ -301,10 +303,10 @@ export function StatsPage() {
                             ease: EASE_EDITORIAL,
                           }}
                           style={{ transformOrigin: 'left' }}
-                          className="h-full w-full bg-[#8FA184]"
+                          className="h-full w-full bg-accent"
                         />
                       </div>
-                      <p className="font-mono text-[11px] uppercase tracking-[0.1em] tabular-nums text-[#A7A29E]">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.1em] tabular-nums text-ink-muted">
                         {progress.completed} of {progress.total}{' '}
                         {progress.total === 1 ? 'title' : 'titles'} marked Completed
                       </p>
@@ -319,12 +321,12 @@ export function StatsPage() {
                       ].map((item) => (
                         <div
                           key={item.label}
-                          className="border-t border-[#373936] pt-3 space-y-1"
+                          className="border-t border-hairline pt-3 space-y-1"
                         >
-                          <p className="font-mono text-2xl font-semibold tabular-nums text-[#F1EEE8]">
+                          <p className="font-mono text-2xl font-semibold tabular-nums text-ink">
                             <AnimatedNumber value={item.value} duration={0.6} />
                           </p>
-                          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
+                          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
                             {item.label}
                           </p>
                         </div>
@@ -348,10 +350,10 @@ export function StatsPage() {
                     <Link
                       to={`/games/${topSpotlight.slug}`}
                       state={{ coverSource: 'spotlight', from: '/stats' }}
-                      className="group editorial-panel block h-full p-6 sm:p-8 transition-all duration-300 hover:border-[#8FA184]/80 hover:shadow-[0_18px_36px_-22px_rgba(143,161,132,0.28)]"
+                      className="group editorial-panel block h-full p-6 sm:p-8 transition-all duration-300 hover:border-accent/80 hover:shadow-xl"
                     >
                       <div className="flex h-full items-center gap-5">
-                        <div className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936] group-hover:border-[#8FA184] transition-colors">
+                        <div className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-hairline group-hover:border-accent transition-colors">
                           <CoverArtwork
                             src={topSpotlight.coverUrl}
                             alt={`${topSpotlight.title} cover artwork`}
@@ -362,24 +364,24 @@ export function StatsPage() {
                         </div>
 
                         <div className="min-w-0 flex-1 space-y-2.5">
-                          <p className="editorial-kicker text-[#BDA36C]">Highest-Rated Title</p>
-                          <h2 className="font-display text-lg sm:text-xl font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A4B59A] transition-colors leading-tight line-clamp-2">
+                          <p className="editorial-kicker text-accent">Highest-Rated Title</p>
+                          <h2 className="font-display text-lg sm:text-xl font-bold uppercase tracking-[-0.01em] text-ink group-hover:text-accent transition-colors leading-tight line-clamp-2">
                             {topSpotlight.title}
                           </h2>
-                          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A7A29E]">
+                          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
                             {getDisplayPlatform(topSpotlight)} / {topSpotlight.releaseYear}
                           </p>
 
                           <div className="flex items-center gap-3 pt-1">
                             <RatingRing rating={topSpotlight.rating} size="sm" />
-                            <div className="text-xs text-[#A7A29E]">
-                              <p className="font-mono text-[#8FA184] tabular-nums">
+                            <div className="text-xs text-ink-muted">
+                              <p className="font-mono text-accent tabular-nums">
                                 {formatRating(topSpotlight.rating)} / 10
                                 {stats.highestRatedGames.length > 1
                                   ? ` (+${stats.highestRatedGames.length - 1} tied)`
                                   : ''}
                               </p>
-                              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E] group-hover:text-[#F1EEE8] transition-colors">
+                              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted group-hover:text-ink transition-colors">
                                 <span>Read entry</span>
                                 <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                               </span>
@@ -390,8 +392,8 @@ export function StatsPage() {
                     </Link>
                   ) : (
                     <div className="editorial-panel flex h-full flex-col justify-center p-6 text-center space-y-2">
-                      <p className="editorial-kicker text-[#A7A29E]">Highest-Rated Title</p>
-                      <p className="font-display text-xl font-bold uppercase text-[#A7A29E]">
+                      <p className="editorial-kicker text-ink-muted">Highest-Rated Title</p>
+                      <p className="font-display text-xl font-bold uppercase text-ink-muted">
                         No rated games yet
                       </p>
                     </div>
@@ -408,11 +410,11 @@ export function StatsPage() {
                   transition={{ duration: prefersReducedMotion ? 0 : 0.58, ease: EASE_SMOOTH }}
                   className="editorial-panel p-6 sm:p-8 space-y-6"
                 >
-                  <div className="border-b border-[#373936] pb-4">
-                    <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                  <div className="border-b border-hairline pb-4">
+                    <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-ink">
                       Rating Distribution
                     </h2>
-                    <p className="text-xs text-[#A7A29E] mt-0.5">
+                    <p className="text-xs text-ink-muted mt-0.5">
                       Count of rated titles grouped by score (1–10)
                     </p>
                   </div>
@@ -423,33 +425,33 @@ export function StatsPage() {
                           data={stats.ratingDistribution}
                           margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
                         >
-                          <CartesianGrid stroke="#373936" vertical={false} />
+                          <CartesianGrid stroke={chartPalette.grid} vertical={false} />
                           <XAxis
                             dataKey="label"
-                            tick={{ fill: '#A7A29E', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                            axisLine={{ stroke: '#373936' }}
+                            tick={{ fill: chartPalette.tick, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                            axisLine={{ stroke: chartPalette.grid }}
                             tickLine={false}
                           />
                           <YAxis
                             allowDecimals={false}
-                            tick={{ fill: '#A7A29E', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                            tick={{ fill: chartPalette.tick, fontSize: 11, fontFamily: 'JetBrains Mono' }}
                             axisLine={false}
                             tickLine={false}
                           />
                           <Tooltip
-                            cursor={{ fill: 'rgba(143, 161, 132, 0.14)' }}
+                            cursor={{ fill: chartPalette.cursorFill }}
                             contentStyle={{
-                              backgroundColor: '#171717',
-                              border: '1px solid #373936',
+                              backgroundColor: chartPalette.tooltipBg,
+                              border: `1px solid ${chartPalette.tooltipBorder}`,
                               borderRadius: '0px',
                               fontSize: '12px',
-                              color: '#F1EEE8',
+                              color: chartPalette.tooltipText,
                             }}
                           />
                           <Bar
                             dataKey="count"
                             name="Games"
-                            fill="#8FA184"
+                            fill={chartPalette.barPrimary}
                             radius={[0, 0, 0, 0]}
                             maxBarSize={32}
                             isAnimationActive={!prefersReducedMotion}
@@ -460,7 +462,7 @@ export function StatsPage() {
                       </ResponsiveContainer>
                     </div>
                   ) : (
-                    <p className="py-12 text-center text-sm text-[#A7A29E]">
+                    <p className="py-12 text-center text-sm text-ink-muted">
                       Add ratings to see your score distribution.
                     </p>
                   )}
@@ -477,11 +479,11 @@ export function StatsPage() {
                   }}
                   className="editorial-panel p-6 sm:p-8 space-y-6"
                 >
-                  <div className="border-b border-[#373936] pb-4">
-                    <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                  <div className="border-b border-hairline pb-4">
+                    <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-ink">
                       Games Completed Per Year
                     </h2>
-                    <p className="text-xs text-[#A7A29E] mt-0.5">
+                    <p className="text-xs text-ink-muted mt-0.5">
                       Based on logged completion dates
                     </p>
                   </div>
@@ -492,33 +494,33 @@ export function StatsPage() {
                           data={stats.completedPerYear}
                           margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
                         >
-                          <CartesianGrid stroke="#373936" vertical={false} />
+                          <CartesianGrid stroke={chartPalette.grid} vertical={false} />
                           <XAxis
                             dataKey="year"
-                            tick={{ fill: '#A7A29E', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                            axisLine={{ stroke: '#373936' }}
+                            tick={{ fill: chartPalette.tick, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                            axisLine={{ stroke: chartPalette.grid }}
                             tickLine={false}
                           />
                           <YAxis
                             allowDecimals={false}
-                            tick={{ fill: '#A7A29E', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                            tick={{ fill: chartPalette.tick, fontSize: 11, fontFamily: 'JetBrains Mono' }}
                             axisLine={false}
                             tickLine={false}
                           />
                           <Tooltip
-                            cursor={{ fill: 'rgba(143, 161, 132, 0.14)' }}
+                            cursor={{ fill: chartPalette.cursorFill }}
                             contentStyle={{
-                              backgroundColor: '#171717',
-                              border: '1px solid #373936',
+                              backgroundColor: chartPalette.tooltipBg,
+                              border: `1px solid ${chartPalette.tooltipBorder}`,
                               borderRadius: '0px',
                               fontSize: '12px',
-                              color: '#F1EEE8',
+                              color: chartPalette.tooltipText,
                             }}
                           />
                           <Bar
                             dataKey="count"
                             name="Finished"
-                            fill="#F1EEE8"
+                            fill={chartPalette.barSecondary}
                             radius={[0, 0, 0, 0]}
                             maxBarSize={40}
                             isAnimationActive={!prefersReducedMotion}
@@ -529,7 +531,7 @@ export function StatsPage() {
                       </ResponsiveContainer>
                     </div>
                   ) : (
-                    <p className="py-12 text-center text-sm text-[#A7A29E]">
+                    <p className="py-12 text-center text-sm text-ink-muted">
                       Add completion dates to entries to track your yearly gaming history.
                     </p>
                   )}
@@ -545,17 +547,17 @@ export function StatsPage() {
                   transition={{ duration: prefersReducedMotion ? 0 : 0.58, ease: EASE_SMOOTH }}
                   className="editorial-panel p-6 sm:p-8 space-y-6"
                 >
-                  <div className="flex items-baseline justify-between gap-2 border-b border-[#373936] pb-4">
+                  <div className="flex items-baseline justify-between gap-2 border-b border-hairline pb-4">
                     <div>
-                      <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                      <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-ink">
                         Top Genres
                       </h2>
-                      <p className="text-xs text-[#A7A29E] mt-0.5">
+                      <p className="text-xs text-ink-muted mt-0.5">
                         Volume and average score across genres
                       </p>
                     </div>
                     {stats.mostCommonGenre && (
-                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8FA184] shrink-0">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent shrink-0">
                         Top: {stats.mostCommonGenre.name}
                       </span>
                     )}
@@ -568,17 +570,17 @@ export function StatsPage() {
                         return (
                           <div key={g.name} className="space-y-1.5">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="text-[#F1EEE8] font-medium">{g.name}</span>
-                              <span className="font-mono tabular-nums text-[#A7A29E]">
+                              <span className="text-ink font-medium">{g.name}</span>
+                              <span className="font-mono tabular-nums text-ink-muted">
                                 {g.count} {g.count === 1 ? 'game' : 'games'}
                                 {g.averageRating !== null && (
-                                  <span className="ml-2 text-[#8FA184]">
+                                  <span className="ml-2 text-accent">
                                     · Avg {g.averageRating.toFixed(1)}
                                   </span>
                                 )}
                               </span>
                             </div>
-                            <div className="h-1.5 w-full overflow-hidden bg-[#373936]">
+                            <div className="h-1.5 w-full overflow-hidden bg-hairline">
                               <motion.div
                                 initial={
                                   prefersReducedMotion ? { scaleX: fraction } : { scaleX: 0 }
@@ -593,7 +595,7 @@ export function StatsPage() {
                                   ease: EASE_EDITORIAL,
                                 }}
                                 style={{ transformOrigin: 'left' }}
-                                className="h-full w-full bg-[#8FA184]"
+                                className="h-full w-full bg-accent"
                               />
                             </div>
                           </div>
@@ -601,7 +603,7 @@ export function StatsPage() {
                       })}
                     </div>
                   ) : (
-                    <p className="py-8 text-center text-sm text-[#A7A29E]">No genres logged yet.</p>
+                    <p className="py-8 text-center text-sm text-ink-muted">No genres logged yet.</p>
                   )}
                 </motion.div>
 
@@ -616,17 +618,17 @@ export function StatsPage() {
                   }}
                   className="editorial-panel p-6 sm:p-8 space-y-6"
                 >
-                  <div className="flex items-baseline justify-between gap-2 border-b border-[#373936] pb-4">
+                  <div className="flex items-baseline justify-between gap-2 border-b border-hairline pb-4">
                     <div>
-                      <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                      <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-ink">
                         Platforms
                       </h2>
-                      <p className="text-xs text-[#A7A29E] mt-0.5">
+                      <p className="text-xs text-ink-muted mt-0.5">
                         Library count and average rating by platform
                       </p>
                     </div>
                     {stats.mostPlayedPlatform && (
-                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8FA184] shrink-0">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent shrink-0">
                         Top: {stats.mostPlayedPlatform.name}
                       </span>
                     )}
@@ -639,17 +641,17 @@ export function StatsPage() {
                         return (
                           <div key={p.name} className="space-y-1.5">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="text-[#F1EEE8] font-medium">{p.name}</span>
-                              <span className="font-mono tabular-nums text-[#A7A29E]">
+                              <span className="text-ink font-medium">{p.name}</span>
+                              <span className="font-mono tabular-nums text-ink-muted">
                                 {p.count} {p.count === 1 ? 'game' : 'games'}
                                 {p.averageRating !== null && (
-                                  <span className="ml-2 text-[#8FA184]">
+                                  <span className="ml-2 text-accent">
                                     · Avg {p.averageRating.toFixed(1)}
                                   </span>
                                 )}
                               </span>
                             </div>
-                            <div className="h-1.5 w-full overflow-hidden bg-[#373936]">
+                            <div className="h-1.5 w-full overflow-hidden bg-hairline">
                               <motion.div
                                 initial={
                                   prefersReducedMotion ? { scaleX: fraction } : { scaleX: 0 }
@@ -664,7 +666,7 @@ export function StatsPage() {
                                   ease: EASE_EDITORIAL,
                                 }}
                                 style={{ transformOrigin: 'left' }}
-                                className="h-full w-full bg-[#F1EEE8]"
+                                className="h-full w-full bg-accent-soft"
                               />
                             </div>
                           </div>
@@ -672,7 +674,7 @@ export function StatsPage() {
                       })}
                     </div>
                   ) : (
-                    <p className="py-8 text-center text-sm text-[#A7A29E]">
+                    <p className="py-8 text-center text-sm text-ink-muted">
                       No platform entries logged yet.
                     </p>
                   )}

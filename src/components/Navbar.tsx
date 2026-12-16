@@ -10,13 +10,16 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Moon,
   Plus,
+  Sun,
   Trash2,
   Users,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useGames } from '../context/GamesContext';
+import { useTheme } from '../context/ThemeContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useIntroReveal } from '../context/IntroRevealContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
@@ -59,6 +62,7 @@ export function Navbar() {
     removeAllSamples,
   } = useGames();
   const { openAddWishlist } = useWishlist();
+  const { isDark, toggleTheme } = useTheme();
   const { revealStage } = useIntroReveal();
   const { prefersReducedMotion } = useMotionPreferences();
   const { scrollY } = useScroll();
@@ -121,12 +125,12 @@ export function Navbar() {
         className={`sticky top-0 z-40 ${scrolled ? 'glass-nav-scrolled' : 'glass-nav'}`}
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          {/* Editorial Wordmark with sparse Antique Gold period */}
+          {/* Editorial Wordmark with sparse Moody Sage / Botanical Lichen period */}
           <Link
             to="/"
-            className="font-display text-lg font-extrabold uppercase tracking-[0.14em] text-[#F1EEE8] hover:text-[#A4B59A] transition-colors whitespace-nowrap shrink-0"
+            className="font-display text-lg font-extrabold uppercase tracking-[0.14em] text-ink hover:text-accent transition-colors whitespace-nowrap shrink-0"
           >
-            LEVELED<span className="text-[#BDA36C]">.</span>
+            LEVELED<span className="text-accent">.</span>
           </Link>
 
           {/* Primary 6-Section Minimalist Navigation */}
@@ -149,8 +153,8 @@ export function Navbar() {
                   className={({ isActive }) =>
                     `relative py-2 whitespace-nowrap shrink-0 transition-colors duration-200 ${
                       isActive
-                        ? 'text-[#A4B59A]'
-                        : 'text-[#A7A29E] hover:text-[#F1EEE8]'
+                        ? 'text-ink'
+                        : 'text-ink-muted hover:text-ink'
                     }`
                   }
                 >
@@ -162,7 +166,7 @@ export function Navbar() {
                           layoutId={prefersReducedMotion ? undefined : 'navbar-hover-indicator'}
                           transition={SPRING_NAV_INDICATOR}
                           aria-hidden="true"
-                          className="absolute right-0 bottom-0 left-0 h-px bg-[#F1EEE8]/30"
+                          className="absolute right-0 bottom-0 left-0 h-px bg-ink/30"
                         />
                       )}
                       {isActive && (
@@ -170,7 +174,7 @@ export function Navbar() {
                           layoutId={prefersReducedMotion ? undefined : 'navbar-active-indicator'}
                           transition={SPRING_NAV_INDICATOR}
                           aria-hidden="true"
-                          className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-[#8FA184]"
+                          className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-accent"
                         />
                       )}
                     </>
@@ -180,13 +184,47 @@ export function Navbar() {
             </nav>
           </LayoutGroup>
 
-          {/* Right Action */}
-          <div className="hidden lg:flex items-center shrink-0">
+          {/* Right Actions: Theme Switch + Primary Auth/Review Action */}
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="btn-tactile flex h-9 w-9 items-center justify-center border border-hairline text-ink-muted hover:border-accent hover:text-ink transition-colors cursor-pointer shrink-0"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {isDark ? (
+                  <motion.span
+                    key="icon-sun"
+                    initial={prefersReducedMotion ? false : { opacity: 0, rotate: -30, scale: 0.8 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, rotate: 30, scale: 0.8 }}
+                    transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
+                    className="inline-flex"
+                  >
+                    <Sun className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="icon-moon"
+                    initial={prefersReducedMotion ? false : { opacity: 0, rotate: 30, scale: 0.8 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, rotate: -30, scale: 0.8 }}
+                    transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
+                    className="inline-flex"
+                  >
+                    <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
+
             {canContribute ? (
               <button
                 type="button"
                 onClick={openAddGame}
-                className="btn-tactile inline-flex items-center gap-1.5 bg-[#8FA184] px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-tactile inline-flex items-center gap-1.5 bg-accent px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Add Review</span>
@@ -195,7 +233,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => void signOutUser()}
-                className="btn-tactile inline-flex items-center gap-1.5 border border-[#373936] px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-tactile inline-flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-ink whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Sign Out</span>
@@ -205,10 +243,10 @@ export function Navbar() {
                 type="button"
                 onClick={() => void signInWithGoogle()}
                 disabled={signingIn}
-                className="btn-tactile inline-flex items-center gap-1.5 border border-[#373936] px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                className="btn-tactile inline-flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-ink whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
               >
                 {signingIn ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#8FA184]" aria-hidden="true" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden="true" />
                 ) : (
                   <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
@@ -217,17 +255,31 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Compact Menu Trigger for Tablet & Mobile */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            className="btn-tactile flex lg:hidden h-10 items-center gap-2 border border-[#373936] px-3 text-[10px] font-medium uppercase tracking-[0.2em] text-[#F1EEE8] hover:border-[#8FA184] cursor-pointer"
-          >
-            <span>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
-            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
+          {/* Compact Controls for Tablet & Mobile */}
+          <div className="flex lg:hidden items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="btn-tactile flex h-10 w-10 items-center justify-center border border-hairline text-ink hover:border-accent cursor-pointer"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-accent" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4 text-accent" aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              className="btn-tactile flex h-10 items-center gap-2 border border-hairline px-3 text-[10px] font-medium uppercase tracking-[0.2em] text-ink hover:border-accent cursor-pointer"
+            >
+              <span>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile / Tablet Navigation Drawer */}
@@ -238,7 +290,7 @@ export function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
               transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-              className="lg:hidden border-t border-[#373936] bg-[#171717] px-4 py-5 space-y-4"
+              className="lg:hidden border-t border-hairline bg-canvas px-4 py-5 space-y-4"
             >
               <nav aria-label="Mobile navigation" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                 {NAV_ITEMS.map((item) => (
@@ -252,8 +304,8 @@ export function Navbar() {
                     className={({ isActive }) =>
                       `flex min-h-[44px] items-center border px-3.5 text-xs font-medium uppercase tracking-[0.16em] transition-colors ${
                         isActive
-                          ? 'border-[#8FA184] bg-[#8FA184]/14 text-[#A4B59A]'
-                          : 'border-[#373936] text-[#A7A29E] hover:border-[#8FA184]/50 hover:text-[#F1EEE8]'
+                          ? 'border-accent bg-accent/12 text-ink'
+                          : 'border-hairline text-ink-muted hover:border-accent/50 hover:text-ink'
                       }`
                     }
                   >
@@ -262,7 +314,7 @@ export function Navbar() {
                 ))}
               </nav>
 
-              <div className="border-t border-[#373936] pt-4 flex flex-col gap-2">
+              <div className="border-t border-hairline pt-4 flex flex-col gap-2">
                 {isOwner ? (
                   <>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -272,7 +324,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           openAddGame();
                         }}
-                        className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#8FA184] px-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717]"
+                        className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 bg-accent px-4 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover"
                       >
                         <Plus className="h-4 w-4" />
                         <span>Add Played Game</span>
@@ -283,7 +335,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           openAddWishlist();
                         }}
-                        className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#373936] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#F1EEE8]"
+                        className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 border border-hairline px-4 text-xs font-medium uppercase tracking-[0.14em] text-ink"
                       >
                         <BookmarkPlus className="h-4 w-4" />
                         <span>Add to Wishlist</span>
@@ -296,9 +348,9 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           openManageContributors('contributors');
                         }}
-                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-[#373936] px-3 text-xs text-[#F1EEE8]"
+                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-hairline px-3 text-xs text-ink"
                       >
-                        <Users className="h-3.5 w-3.5 text-[#8FA184]" />
+                        <Users className="h-3.5 w-3.5 text-accent" />
                         <span>Contributors</span>
                       </button>
                       <button
@@ -307,7 +359,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           openManageContributors('activity');
                         }}
-                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-[#373936] px-3 text-xs text-[#A7A29E]"
+                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-hairline px-3 text-xs text-ink-muted"
                       >
                         <History className="h-3.5 w-3.5" />
                         <span>Activity</span>
@@ -320,7 +372,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           setImportExportOpen(true);
                         }}
-                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-[#373936] px-3 text-xs text-[#A7A29E]"
+                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-hairline px-3 text-xs text-ink-muted"
                       >
                         <Download className="h-3.5 w-3.5" />
                         <span>Import / Export</span>
@@ -331,7 +383,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           void signOutUser();
                         }}
-                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-[#373936] px-3 text-xs text-[#A7A29E]"
+                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-hairline px-3 text-xs text-ink-muted"
                       >
                         <LogOut className="h-3.5 w-3.5" />
                         <span>Sign Out</span>
@@ -347,7 +399,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           openAddGame();
                         }}
-                        className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#8FA184] px-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#171717]"
+                        className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 bg-accent px-4 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover"
                       >
                         <Plus className="h-4 w-4" />
                         <span>Add Game Review</span>
@@ -358,7 +410,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           openAddWishlist();
                         }}
-                        className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#373936] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#F1EEE8]"
+                        className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 border border-hairline px-4 text-xs font-medium uppercase tracking-[0.14em] text-ink"
                       >
                         <BookmarkPlus className="h-4 w-4" />
                         <span>Add to Wishlist</span>
@@ -371,7 +423,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           openManageContributors('activity');
                         }}
-                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-[#373936] px-3 text-xs text-[#A7A29E]"
+                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-hairline px-3 text-xs text-ink-muted"
                       >
                         <History className="h-3.5 w-3.5" />
                         <span>Activity</span>
@@ -382,7 +434,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           setImportExportOpen(true);
                         }}
-                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-[#373936] px-3 text-xs text-[#A7A29E]"
+                        className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-hairline px-3 text-xs text-ink-muted"
                       >
                         <Download className="h-3.5 w-3.5" />
                         <span>Import / Export</span>
@@ -394,7 +446,7 @@ export function Navbar() {
                         setMobileMenuOpen(false);
                         void signOutUser();
                       }}
-                      className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-[#373936] text-xs uppercase tracking-[0.14em] text-[#A7A29E]"
+                      className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 border border-hairline text-xs uppercase tracking-[0.14em] text-ink-muted"
                     >
                       <LogOut className="h-4 w-4" />
                       <span>Sign Out ({authorDisplayName})</span>
@@ -407,7 +459,7 @@ export function Navbar() {
                       setMobileMenuOpen(false);
                       void signOutUser();
                     }}
-                    className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#373936] text-xs uppercase tracking-[0.14em] text-[#A7A29E]"
+                    className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 border border-hairline text-xs uppercase tracking-[0.14em] text-ink-muted"
                   >
                     <LogOut className="h-4 w-4" />
                     <span>Sign Out</span>
@@ -420,10 +472,10 @@ export function Navbar() {
                       void signInWithGoogle();
                     }}
                     disabled={signingIn}
-                    className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#373936] text-xs font-medium uppercase tracking-[0.14em] text-[#F1EEE8]"
+                    className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 border border-hairline text-xs font-medium uppercase tracking-[0.14em] text-ink"
                   >
                     {signingIn ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-[#8FA184]" />
+                      <Loader2 className="h-4 w-4 animate-spin text-accent" />
                     ) : (
                       <LogIn className="h-4 w-4" />
                     )}
@@ -444,17 +496,17 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-            className="border-b border-[#373936] bg-[#1B1C1A]"
+            className="border-b border-hairline bg-band"
           >
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 text-[11px] sm:px-6 lg:px-8">
-              <span className="font-mono uppercase tracking-[0.18em] text-[#8FA184]">
+              <span className="font-mono uppercase tracking-[0.18em] text-accent">
                 Owner Studio
               </span>
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={openAddWishlist}
-                  className="btn-tactile inline-flex items-center gap-1.5 text-[#F1EEE8] hover:text-[#A4B59A] cursor-pointer"
+                  className="btn-tactile inline-flex items-center gap-1.5 text-ink hover:text-accent cursor-pointer"
                 >
                   <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add to Wishlist</span>
@@ -465,7 +517,7 @@ export function Navbar() {
                     type="button"
                     disabled={busyAction}
                     onClick={() => void handleSyncCurated()}
-                    className="btn-tactile inline-flex items-center gap-1.5 text-[#8FA184] hover:text-[#C8D0C1] cursor-pointer disabled:opacity-50"
+                    className="btn-tactile inline-flex items-center gap-1.5 text-accent hover:text-accent-soft cursor-pointer disabled:opacity-50"
                   >
                     {busyAction ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -483,7 +535,7 @@ export function Navbar() {
                     type="button"
                     disabled={busyAction}
                     onClick={() => void handleSeedSamples()}
-                    className="btn-tactile inline-flex items-center gap-1.5 text-[#8FA184] hover:text-[#C8D0C1] cursor-pointer disabled:opacity-50"
+                    className="btn-tactile inline-flex items-center gap-1.5 text-accent hover:text-accent-soft cursor-pointer disabled:opacity-50"
                   >
                     {busyAction ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -498,7 +550,7 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={() => setConfirmClearSamples(true)}
-                    className="btn-tactile inline-flex items-center gap-1.5 text-[#A7A29E] hover:text-rose-300 cursor-pointer"
+                    className="btn-tactile inline-flex items-center gap-1.5 text-ink-muted hover:text-rose-300 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Remove Samples</span>
@@ -520,7 +572,7 @@ export function Navbar() {
                       type="button"
                       disabled={busyAction}
                       onClick={() => setConfirmClearSamples(false)}
-                      className="text-[#A7A29E] hover:text-[#F1EEE8] cursor-pointer"
+                      className="text-ink-muted hover:text-ink cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -530,16 +582,16 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => openManageContributors('contributors')}
-                  className="btn-tactile inline-flex items-center gap-1.5 text-[#F1EEE8] hover:text-[#A4B59A] cursor-pointer"
+                  className="btn-tactile inline-flex items-center gap-1.5 text-ink hover:text-accent cursor-pointer"
                 >
-                  <Users className="h-3.5 w-3.5 text-[#8FA184]" aria-hidden="true" />
+                  <Users className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                   <span>Manage Contributors</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => openManageContributors('activity')}
-                  className="btn-tactile inline-flex items-center gap-1.5 text-[#A7A29E] hover:text-[#F1EEE8] cursor-pointer"
+                  className="btn-tactile inline-flex items-center gap-1.5 text-ink-muted hover:text-ink cursor-pointer"
                 >
                   <History className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Activity</span>
@@ -548,7 +600,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setImportExportOpen(true)}
-                  className="btn-tactile inline-flex items-center gap-1.5 text-[#A7A29E] hover:text-[#F1EEE8] cursor-pointer"
+                  className="btn-tactile inline-flex items-center gap-1.5 text-ink-muted hover:text-ink cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Import / Export</span>
@@ -557,7 +609,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => void signOutUser()}
-                  className="btn-tactile inline-flex items-center gap-1.5 text-[#A7A29E] hover:text-[#F1EEE8] cursor-pointer"
+                  className="btn-tactile inline-flex items-center gap-1.5 text-ink-muted hover:text-ink cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Sign Out</span>
@@ -576,21 +628,21 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-            className="border-b border-[#373936] bg-[#1B1C1A]"
+            className="border-b border-hairline bg-band"
           >
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 text-[11px] sm:px-6 lg:px-8">
               <div className="flex items-center gap-2.5">
-                <span className="font-mono uppercase tracking-[0.18em] text-[#8FA184]">
+                <span className="font-mono uppercase tracking-[0.18em] text-accent">
                   Contributor
                 </span>
-                <span aria-hidden="true" className="text-[#373936]">/</span>
-                <span className="text-[#F1EEE8] font-medium">{authorDisplayName}</span>
+                <span aria-hidden="true" className="text-hairline">/</span>
+                <span className="text-ink font-medium">{authorDisplayName}</span>
               </div>
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={openAddWishlist}
-                  className="btn-tactile inline-flex items-center gap-1.5 text-[#F1EEE8] hover:text-[#A4B59A] cursor-pointer"
+                  className="btn-tactile inline-flex items-center gap-1.5 text-ink hover:text-accent cursor-pointer"
                 >
                   <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add to Wishlist</span>
@@ -598,7 +650,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => openManageContributors('activity')}
-                  className="btn-tactile inline-flex items-center gap-1.5 text-[#A7A29E] hover:text-[#F1EEE8] cursor-pointer"
+                  className="btn-tactile inline-flex items-center gap-1.5 text-ink-muted hover:text-ink cursor-pointer"
                 >
                   <History className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Activity</span>
@@ -606,7 +658,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setImportExportOpen(true)}
-                  className="btn-tactile inline-flex items-center gap-1.5 text-[#A7A29E] hover:text-[#F1EEE8] cursor-pointer"
+                  className="btn-tactile inline-flex items-center gap-1.5 text-ink-muted hover:text-ink cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Import / Export</span>
@@ -614,7 +666,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => void signOutUser()}
-                  className="btn-tactile inline-flex items-center gap-1.5 text-[#A7A29E] hover:text-[#F1EEE8] cursor-pointer"
+                  className="btn-tactile inline-flex items-center gap-1.5 text-ink-muted hover:text-ink cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Sign Out</span>
@@ -636,8 +688,8 @@ export function Navbar() {
             transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
             className={`border-b px-4 py-2.5 text-xs ${
               authError
-                ? 'border-rose-500/35 bg-rose-950/40 text-rose-200'
-                : 'border-[#8FA184]/35 bg-[#20211F] text-[#A4B59A]'
+                ? 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-200'
+                : 'border-accent/35 bg-surface text-accent-soft'
             }`}
           >
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 sm:px-2 lg:px-4">

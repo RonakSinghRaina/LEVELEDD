@@ -63,7 +63,7 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
   return (
     <section
       aria-label="Favourites and highest-rated gallery"
-      className="relative border-y border-[#373936] bg-[#1C1D1B]"
+      className="relative border-y border-hairline bg-band"
     >
       <div
         ref={wrapperRef}
@@ -82,9 +82,9 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
               <div className="space-y-6">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div className="space-y-1.5">
-                    <p className="editorial-kicker text-[#8FA184]">Curated Shelf</p>
+                    <p className="editorial-kicker text-accent">Curated Shelf</p>
                     <MaskedHeading trigger="scroll">
-                      <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#F1EEE8]">
+                      <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-ink">
                         Favourites &amp; Highest-Rated
                       </h2>
                     </MaskedHeading>
@@ -93,20 +93,20 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
                   <div className="flex items-center gap-4">
                     {enableStickyScroll && (
                       <div className="hidden items-center gap-3 lg:flex">
-                        <span className="font-mono text-xs text-[#8FA184] tabular-nums">
+                        <span className="font-mono text-xs text-accent tabular-nums">
                           {String(activeIndex + 1).padStart(2, '0')} / {String(games.length).padStart(2, '0')}
                         </span>
-                        <div className="h-[2px] w-24 overflow-hidden bg-[#373936]">
+                        <div className="h-[2px] w-24 overflow-hidden bg-hairline">
                           <motion.div
                             style={{ scaleX: scrollYProgress, transformOrigin: '0% 50%' }}
-                            className="h-full w-full bg-[#8FA184]"
+                            className="h-full w-full bg-accent"
                           />
                         </div>
                       </div>
                     )}
                     <Link
                       to="/rankings"
-                      className="group inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#A7A29E] hover:text-[#A4B59A] transition-colors"
+                      className="group inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-ink-muted hover:text-accent transition-colors"
                     >
                       <span>Full Rankings</span>
                       <ArrowUpRight
@@ -142,7 +142,7 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
                   state={{ coverSource: 'shelf', from: '/' }}
                   className="group relative flex w-[230px] sm:w-[260px] shrink-0 flex-col space-y-3.5"
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden border border-[#373936] bg-[#20211F] transition-all duration-300 group-hover:border-[#8FA184]/80 group-hover:shadow-[0_18px_36px_-22px_rgba(143,161,132,0.3)]">
+                  <div className="relative aspect-[3/4] w-full overflow-hidden border border-hairline bg-surface transition-all duration-300 group-hover:border-accent/80 group-hover:shadow-xl">
                     <CoverArtwork
                       src={game.coverUrl}
                       alt={`${game.title} cover artwork`}
@@ -151,14 +151,14 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
                       className="h-full w-full group-hover:[&_img]:scale-[1.045]"
                     />
                     <span
-                      className={`absolute top-3 left-3 bg-[#171717]/90 px-2 py-0.5 font-mono text-[10px] tracking-[0.16em] tabular-nums ${
-                        index === 0 ? 'text-[#BDA36C] font-semibold' : 'text-[#F1EEE8]'
+                      className={`absolute top-3 left-3 bg-canvas/90 px-2 py-0.5 font-mono text-[10px] tracking-[0.16em] tabular-nums ${
+                        index === 0 ? 'text-accent font-semibold' : 'text-ink'
                       }`}
                     >
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     {game.rating !== null && (
-                      <span className="absolute right-3 bottom-3 bg-[#171717]/92 px-2.5 py-1 font-mono text-xs font-semibold text-[#8FA184] tabular-nums">
+                      <span className="absolute right-3 bottom-3 bg-canvas/92 px-2.5 py-1 font-mono text-xs font-semibold text-accent tabular-nums">
                         {formatRating(game.rating)}
                       </span>
                     )}
@@ -166,17 +166,17 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
 
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5">
-                      <h3 className="font-display text-base font-bold text-[#F1EEE8] group-hover:text-[#A4B59A] transition-colors truncate">
+                      <h3 className="font-display text-base font-bold text-ink group-hover:text-accent transition-colors truncate">
                         {game.title}
                       </h3>
                       {game.isFavorite && (
                         <Star
-                          className="h-3.5 w-3.5 shrink-0 fill-[#BDA36C] text-[#BDA36C]"
+                          className="h-3.5 w-3.5 shrink-0 fill-gold text-gold"
                           aria-label="Favourite"
                         />
                       )}
                     </div>
-                    <p className="text-xs text-[#A7A29E]">
+                    <p className="text-xs text-ink-muted">
                       {getDisplayPlatform(game)} · {game.releaseYear}
                     </p>
                   </div>

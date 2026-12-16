@@ -243,8 +243,8 @@ export function GameDetailPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
-        <div className="skeleton-shimmer h-72 w-full border border-[#373936]" />
-        <div className="skeleton-shimmer h-44 w-full border border-[#373936]" />
+        <div className="skeleton-shimmer h-72 w-full border border-hairline" />
+        <div className="skeleton-shimmer h-44 w-full border border-hairline" />
       </div>
     );
   }
@@ -252,15 +252,15 @@ export function GameDetailPage() {
   if (!game) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center space-y-5">
-        <h1 className="font-display text-3xl font-bold uppercase text-[#F1EEE8]">
+        <h1 className="font-display text-3xl font-bold uppercase text-ink">
           Game entry not found
         </h1>
-        <p className="text-sm text-[#A7A29E]">
+        <p className="text-sm text-ink-muted">
           This entry may have been removed or the URL slug may have changed.
         </p>
         <Link
           to="/"
-          className="btn-tactile inline-flex items-center gap-2 bg-[#8FA184] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] transition-colors"
+          className="btn-tactile inline-flex items-center gap-2 bg-accent px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Return to Collection</span>
@@ -311,7 +311,7 @@ export function GameDetailPage() {
       {/* Wide Editorial Banner (Full Original Colour Artwork) */}
       <div
         ref={bannerRef}
-        className="relative h-72 sm:h-[360px] lg:h-[440px] w-full overflow-hidden border-b border-[#373936] bg-[#171717]"
+        className="relative h-72 sm:h-[360px] lg:h-[440px] w-full overflow-hidden border-b border-hairline bg-canvas"
       >
         {(game.bannerUrl || game.coverUrl) && (
           <motion.img
@@ -320,8 +320,8 @@ export function GameDetailPage() {
             aria-hidden="true"
             decoding="async"
             referrerPolicy="no-referrer"
-            initial={prefersReducedMotion ? { opacity: 0.56 } : { opacity: 0, scale: 1.04 }}
-            animate={{ opacity: 0.56, scale: 1 }}
+            initial={prefersReducedMotion ? { opacity: 0.52 } : { opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 0.52, scale: 1 }}
             transition={{ duration: prefersReducedMotion ? 0.14 : 0.6, ease: EASE_EDITORIAL }}
             style={
               disableParallax
@@ -333,13 +333,13 @@ export function GameDetailPage() {
             }`}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#171717] via-[#171717]/60 to-[#171717]/25" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#171717]/75 via-transparent to-[#171717]/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/70 to-canvas/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-canvas/80 via-transparent to-canvas/45" />
 
         <div className="absolute top-6 right-0 left-0 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
           <Link
             to={backPath}
-            className="btn-tactile group inline-flex items-center gap-2 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors whitespace-nowrap"
+            className="btn-tactile group inline-flex items-center gap-2 bg-canvas/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink border border-hairline hover:border-accent hover:text-accent transition-colors whitespace-nowrap"
           >
             <ArrowLeft
               className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
@@ -350,14 +350,14 @@ export function GameDetailPage() {
 
           <div className="flex items-center gap-2">
             {adjacent.total > 0 && (
-              <span className="hidden md:inline font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-[#A7A29E] bg-[#171717]/88 px-3 py-2 border border-[#373936]">
+              <span className="hidden md:inline font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-ink-muted bg-canvas/88 px-3 py-2 border border-hairline">
                 Entry {String(adjacent.position).padStart(2, '0')} /{' '}
                 {String(adjacent.total).padStart(2, '0')}
               </span>
             )}
             <Link
               to={`/compare?games=${game.slug}`}
-              className="btn-tactile hidden sm:inline-flex items-center gap-1.5 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors whitespace-nowrap"
+              className="btn-tactile hidden sm:inline-flex items-center gap-1.5 bg-canvas/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink border border-hairline hover:border-accent hover:text-accent transition-colors whitespace-nowrap"
             >
               <Scale className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Compare</span>
@@ -365,7 +365,7 @@ export function GameDetailPage() {
             <button
               type="button"
               onClick={() => void handleCopyShareLink()}
-              className="btn-tactile inline-flex items-center gap-1.5 bg-[#171717]/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] border border-[#373936] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer whitespace-nowrap"
+              className="btn-tactile inline-flex items-center gap-1.5 bg-canvas/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink border border-hairline hover:border-accent hover:text-accent transition-colors cursor-pointer whitespace-nowrap"
             >
               <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Copy Link</span>
@@ -376,12 +376,12 @@ export function GameDetailPage() {
 
       {/* Main Content Container */}
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <header className="relative -mt-28 sm:-mt-36 grid grid-cols-1 gap-6 sm:grid-cols-[195px_1fr] md:grid-cols-[235px_1fr] sm:gap-10 items-end pb-10 border-b border-[#373936]">
+        <header className="relative -mt-28 sm:-mt-36 grid grid-cols-1 gap-6 sm:grid-cols-[195px_1fr] md:grid-cols-[235px_1fr] sm:gap-10 items-end pb-10 border-b border-hairline">
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.54, delay: 0.05, ease: EASE_SMOOTH }}
-            className="w-40 sm:w-full overflow-hidden border border-[#373936] bg-[#222222] shadow-[0_28px_60px_-20px_rgba(0,0,0,0.9)]"
+            className="w-40 sm:w-full overflow-hidden border border-hairline bg-surface shadow-2xl dark:shadow-[0_28px_60px_-20px_rgba(0,0,0,0.9)]"
           >
             <CoverArtwork
               src={game.coverUrl}
@@ -403,33 +403,33 @@ export function GameDetailPage() {
             }}
             className="space-y-4"
           >
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7A29E]">
-              <span className="font-semibold text-[#F1EEE8]">{game.status}</span>
-              <span aria-hidden="true" className="text-[#373936]">/</span>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+              <span className="font-semibold text-ink">{game.status}</span>
+              <span aria-hidden="true" className="text-hairline">/</span>
               <span>{platformLabel}</span>
-              <span aria-hidden="true" className="text-[#373936]">/</span>
+              <span aria-hidden="true" className="text-hairline">/</span>
               <span className="tabular-nums">{game.releaseYear}</span>
-              <span aria-hidden="true" className="text-[#373936]">/</span>
-              <span className="text-[#C8D0C1]">By {authorLabel}</span>
+              <span aria-hidden="true" className="text-hairline">/</span>
+              <span className="text-accent-soft">By {authorLabel}</span>
               {readingMinutes > 0 && (
                 <>
-                  <span aria-hidden="true" className="text-[#373936] hidden sm:inline">/</span>
+                  <span aria-hidden="true" className="text-hairline hidden sm:inline">/</span>
                   <span className="hidden sm:inline">{readingMinutes} min read</span>
                 </>
               )}
               {game.isFavorite && (
                 <>
-                  <span aria-hidden="true" className="text-[#373936]">/</span>
-                  <span className="inline-flex items-center gap-1 text-[#BDA36C] font-semibold">
-                    <Star className="h-3.5 w-3.5 fill-[#BDA36C]" aria-hidden="true" />
+                  <span aria-hidden="true" className="text-hairline">/</span>
+                  <span className="inline-flex items-center gap-1 text-gold font-semibold">
+                    <Star className="h-3.5 w-3.5 fill-gold" aria-hidden="true" />
                     <span>Favourite</span>
                   </span>
                 </>
               )}
               {game.isSample && (
                 <>
-                  <span aria-hidden="true" className="text-[#373936]">/</span>
-                  <span className="text-[#8FA184]">Sample Entry</span>
+                  <span aria-hidden="true" className="text-hairline">/</span>
+                  <span className="text-accent">Sample Entry</span>
                 </>
               )}
             </div>
@@ -437,13 +437,13 @@ export function GameDetailPage() {
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div className="space-y-1.5 min-w-0">
                 {game.developer && (
-                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A7A29E]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
                     {game.developer}
                   </p>
                 )}
                 <MaskedHeading delay={0.14}>
                   <h1
-                    className="font-display font-extrabold uppercase tracking-[-0.03em] text-[#F1EEE8] leading-[0.98]"
+                    className="font-display font-extrabold uppercase tracking-[-0.03em] text-ink leading-[0.98]"
                     style={{ fontSize: 'clamp(2rem, 4.6vw, 3.6rem)' }}
                   >
                     {game.title}
@@ -460,10 +460,10 @@ export function GameDetailPage() {
                   tooltipPosition="bottom"
                 />
                 <div className="text-xs leading-snug">
-                  <p className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#8FA184]">
+                  <p className="font-display text-sm font-bold uppercase tracking-[0.04em] text-accent">
                     {ratingTier.label}
                   </p>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E] mt-0.5">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted mt-0.5">
                     {game.rating !== null ? 'Hover ring for scale' : 'Not yet rated'}
                   </p>
                 </div>
@@ -476,7 +476,7 @@ export function GameDetailPage() {
                   <button
                     type="button"
                     onClick={() => openEditGame(game)}
-                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 bg-[#8FA184] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171717] hover:bg-[#A4B59A] transition-colors cursor-pointer"
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 bg-accent px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover transition-colors cursor-pointer"
                   >
                     <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Edit Entry</span>
@@ -491,8 +491,8 @@ export function GameDetailPage() {
                     aria-pressed={game.isFavorite}
                     className={`btn-tactile relative inline-flex min-h-[38px] items-center gap-1.5 border px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-60 ${
                       game.isFavorite
-                        ? 'border-[#BDA36C] bg-[#BDA36C]/12 text-[#BDA36C]'
-                        : 'border-[#373936] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A]'
+                        ? 'border-gold bg-gold/12 text-gold'
+                        : 'border-hairline text-ink hover:border-gold hover:text-gold'
                     }`}
                   >
                     <span className="relative inline-flex items-center justify-center">
@@ -508,7 +508,7 @@ export function GameDetailPage() {
                         >
                           <Star
                             className={`h-3.5 w-3.5 ${
-                              game.isFavorite ? 'fill-[#BDA36C] text-[#BDA36C]' : ''
+                              game.isFavorite ? 'fill-gold text-gold' : ''
                             }`}
                             aria-hidden="true"
                           />
@@ -520,7 +520,7 @@ export function GameDetailPage() {
                           initial={{ scale: 0.7, opacity: 0.85 }}
                           animate={{ scale: 2.2, opacity: 0 }}
                           transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
-                          className="pointer-events-none absolute inset-0 rounded-full border border-[#BDA36C]"
+                          className="pointer-events-none absolute inset-0 rounded-full border border-gold"
                         />
                       )}
                     </span>
@@ -532,7 +532,7 @@ export function GameDetailPage() {
                   <button
                     type="button"
                     onClick={() => openDuplicateGame(game)}
-                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#373936] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer"
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-hairline px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink hover:border-accent hover:text-accent transition-colors cursor-pointer"
                   >
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Duplicate</span>
@@ -543,7 +543,7 @@ export function GameDetailPage() {
                   <button
                     type="button"
                     onClick={() => void chooseFeaturedGame(game.id)}
-                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#8FA184]/60 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8FA184] hover:bg-[#8FA184] hover:text-[#171717] transition-colors cursor-pointer"
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-accent/60 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-accent hover:bg-accent hover:border-accent hover:text-on-accent transition-colors cursor-pointer"
                   >
                     <Star className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Set as Home Featured</span>
@@ -554,7 +554,7 @@ export function GameDetailPage() {
                   <button
                     type="button"
                     onClick={() => setHistoryOpen(true)}
-                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-[#373936] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A7A29E] hover:border-[#8FA184] hover:text-[#F1EEE8] transition-colors cursor-pointer"
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-hairline px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-ink transition-colors cursor-pointer"
                   >
                     <History className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>History</span>
@@ -565,7 +565,7 @@ export function GameDetailPage() {
                   <button
                     type="button"
                     onClick={() => setDeleteConfirmOpen(true)}
-                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-rose-500/35 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-rose-300 hover:bg-rose-950/40 transition-colors cursor-pointer"
+                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-rose-300 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-rose-700 hover:bg-rose-50 dark:border-rose-500/35 dark:text-rose-300 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Delete</span>
@@ -593,10 +593,10 @@ export function GameDetailPage() {
                   >
                     <div className="space-y-3.5">
                       <div className="flex items-center justify-between gap-4">
-                        <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                        <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-ink">
                           Overall Thoughts
                         </h2>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A7A29E]">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
                           Personal Review
                         </span>
                       </div>
@@ -607,7 +607,7 @@ export function GameDetailPage() {
                       label="Overall thoughts contain story spoilers."
                     >
                       <p
-                        className={`text-base sm:text-[17px] text-[#F1EEE8]/88 leading-[1.85] max-w-[66ch] whitespace-pre-line ${
+                        className={`text-base sm:text-[17px] text-ink/88 leading-[1.85] max-w-[66ch] whitespace-pre-line ${
                           useDropCap ? 'editorial-dropcap' : ''
                         }`}
                       >
@@ -631,11 +631,11 @@ export function GameDetailPage() {
                         className="editorial-panel h-full p-6 sm:p-7"
                       >
                         <div className="space-y-4">
-                          <div className="flex items-baseline justify-between border-b border-[#8FA184]/45 pb-3">
-                            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#8FA184]">
+                          <div className="flex items-baseline justify-between border-b border-accent/45 pb-3">
+                            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-accent">
                               What I Liked
                             </h2>
-                            <span className="font-mono text-[11px] tabular-nums text-[#8FA184]">
+                            <span className="font-mono text-[11px] tabular-nums text-accent">
                               {String(game.liked.length).padStart(2, '0')}
                             </span>
                           </div>
@@ -643,12 +643,12 @@ export function GameDetailPage() {
                             isSpoiler={game.spoilers.liked}
                             label="Highlights list contains spoilers."
                           >
-                            <ul className="space-y-3 text-sm text-[#F1EEE8]/85 leading-relaxed">
+                            <ul className="space-y-3 text-sm text-ink/85 leading-relaxed">
                               {game.liked.map((point, idx) => (
                                 <li key={idx} className="flex items-start gap-3">
                                   <span
                                     aria-hidden="true"
-                                    className="font-mono text-xs text-[#8FA184] pt-0.5 tabular-nums shrink-0"
+                                    className="font-mono text-xs text-accent pt-0.5 tabular-nums shrink-0"
                                   >
                                     +
                                   </span>
@@ -674,11 +674,11 @@ export function GameDetailPage() {
                         className="editorial-panel h-full p-6 sm:p-7"
                       >
                         <div className="space-y-4">
-                          <div className="flex items-baseline justify-between border-b border-[#373936] pb-3">
-                            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-[#A7A29E]">
+                          <div className="flex items-baseline justify-between border-b border-hairline pb-3">
+                            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-ink-muted">
                               What I Didn&apos;t Like
                             </h2>
-                            <span className="font-mono text-[11px] tabular-nums text-[#A7A29E]">
+                            <span className="font-mono text-[11px] tabular-nums text-ink-muted">
                               {String(game.disliked.length).padStart(2, '0')}
                             </span>
                           </div>
@@ -686,12 +686,12 @@ export function GameDetailPage() {
                             isSpoiler={game.spoilers.disliked}
                             label="Criticisms list contains spoilers."
                           >
-                            <ul className="space-y-3 text-sm text-[#A7A29E] leading-relaxed">
+                            <ul className="space-y-3 text-sm text-ink-muted leading-relaxed">
                               {game.disliked.map((point, idx) => (
                                 <li key={idx} className="flex items-start gap-3">
                                   <span
                                     aria-hidden="true"
-                                    className="font-mono text-xs text-[#A7A29E] pt-0.5 tabular-nums shrink-0"
+                                    className="font-mono text-xs text-ink-muted pt-0.5 tabular-nums shrink-0"
                                   >
                                     −
                                   </span>
@@ -714,13 +714,13 @@ export function GameDetailPage() {
                     transition={{ duration: prefersReducedMotion ? 0 : 0.58, ease: EASE_SMOOTH }}
                     className="editorial-surface-pale-sage p-7 sm:p-9 space-y-3"
                   >
-                    <div className="flex items-center justify-between gap-3 border-b border-[#8FA184]/25 pb-3">
-                      <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8FA184]">
+                    <div className="flex items-center justify-between gap-3 border-b border-accent/30 pb-3">
+                      <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
                         Favourite Moment
                       </h2>
                       <span
                         aria-hidden="true"
-                        className="font-display text-3xl leading-none text-[#BDA36C]/45 select-none"
+                        className="font-display text-3xl leading-none text-accent/45 select-none"
                       >
                         &ldquo;
                       </span>
@@ -729,7 +729,7 @@ export function GameDetailPage() {
                       isSpoiler={game.spoilers.favoriteMoment}
                       label="This memorable scene contains spoilers."
                     >
-                      <blockquote className="font-display text-xl sm:text-2xl font-bold text-[#F1EEE8] leading-[1.45] max-w-[46ch]">
+                      <blockquote className="font-display text-xl sm:text-2xl font-bold text-ink leading-[1.45] max-w-[46ch]">
                         &ldquo;{game.favoriteMoment}&rdquo;
                       </blockquote>
                     </SpoilerGuard>
@@ -746,10 +746,10 @@ export function GameDetailPage() {
                   >
                     <div className="space-y-4">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                        <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-ink">
                           Category Breakdown
                         </h2>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
                           Independent of overall score
                         </span>
                       </div>
@@ -763,17 +763,17 @@ export function GameDetailPage() {
                         return (
                           <div key={key} className="space-y-1.5">
                             <div className="flex items-center justify-between text-sm">
-                              <span className="text-[#F1EEE8]">{label}</span>
-                              <span className="font-mono font-semibold tabular-nums text-[#8FA184]">
+                              <span className="text-ink">{label}</span>
+                              <span className="font-mono font-semibold tabular-nums text-accent">
                                 <AnimatedNumber
                                   value={score}
                                   decimals={hasDecimals ? 1 : 0}
                                   duration={0.55}
                                 />
-                                <span className="text-[#A7A29E]"> / 10</span>
+                                <span className="text-ink-muted"> / 10</span>
                               </span>
                             </div>
-                            <div className="h-1.5 w-full overflow-hidden bg-[#373936]">
+                            <div className="h-1.5 w-full overflow-hidden bg-hairline">
                               <motion.div
                                 initial={prefersReducedMotion ? { scaleX: fraction } : { scaleX: 0 }}
                                 whileInView={{ scaleX: fraction }}
@@ -784,7 +784,7 @@ export function GameDetailPage() {
                                   ease: EASE_EDITORIAL,
                                 }}
                                 style={{ transformOrigin: 'left' }}
-                                className="h-full w-full bg-[#8FA184]"
+                                className="h-full w-full bg-accent"
                               />
                             </div>
                           </div>
@@ -795,9 +795,9 @@ export function GameDetailPage() {
                 )}
 
                 {game.personalTags.length > 0 && (
-                  <section className="space-y-2 border-t border-[#373936] pt-6">
-                    <h2 className="editorial-kicker text-[#A7A29E]">Personal Notes &amp; Tags</h2>
-                    <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#F1EEE8]/85">
+                  <section className="space-y-2 border-t border-hairline pt-6">
+                    <h2 className="editorial-kicker text-ink-muted">Personal Notes &amp; Tags</h2>
+                    <p className="font-mono text-xs uppercase tracking-[0.12em] text-ink/85">
                       {game.personalTags.join(' / ')}
                     </p>
                   </section>
@@ -818,24 +818,24 @@ export function GameDetailPage() {
               }}
               className="editorial-panel p-6 space-y-4"
             >
-              <div className="flex items-baseline justify-between border-b border-[#373936] pb-3.5">
-                <h2 className="font-display text-base font-bold uppercase tracking-[0.04em] text-[#F1EEE8]">
+              <div className="flex items-baseline justify-between border-b border-hairline pb-3.5">
+                <h2 className="font-display text-base font-bold uppercase tracking-[0.04em] text-ink">
                   Archival Facts
                 </h2>
-                <span className="font-mono text-[11px] tabular-nums text-[#BDA36C]">
+                <span className="font-mono text-[11px] tabular-nums text-accent">
                   {game.releaseYear}
                 </span>
               </div>
-              <dl className="divide-y divide-[#373936]">
+              <dl className="divide-y divide-hairline">
                 {facts.map((fact) => (
                   <div
                     key={fact.label}
                     className="flex items-baseline justify-between gap-4 py-3 text-xs sm:text-sm"
                   >
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A7A29E] shrink-0">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted shrink-0">
                       {fact.label}
                     </dt>
-                    <dd className="text-right font-medium text-[#F1EEE8] break-words">
+                    <dd className="text-right font-medium text-ink break-words">
                       {fact.value}
                     </dd>
                   </div>
@@ -850,14 +850,14 @@ export function GameDetailPage() {
             <DrawingDivider />
             <div className="flex items-baseline justify-between pt-2">
               <div className="space-y-1.5">
-                <p className="editorial-kicker text-[#8FA184]">Captured Frames</p>
+                <p className="editorial-kicker text-accent">Captured Frames</p>
                 <MaskedHeading trigger="scroll">
-                  <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.02em] text-[#F1EEE8]">
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.02em] text-ink">
                     Screenshots
                   </h2>
                 </MaskedHeading>
               </div>
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#A7A29E] tabular-nums">
+              <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted tabular-nums">
                 {String(game.screenshots.length).padStart(2, '0')}{' '}
                 {game.screenshots.length === 1 ? 'Frame' : 'Frames'}
               </span>
@@ -879,7 +879,7 @@ export function GameDetailPage() {
                   whileHover={prefersReducedMotion ? undefined : { y: -3 }}
                   onClick={() => setLightboxState({ index: idx, direction: 0 })}
                   aria-label={`View screenshot ${idx + 1} of ${game.title} fullscreen`}
-                  className="group overflow-hidden border border-[#373936] bg-[#20211F] text-left transition-all duration-300 hover:border-[#8FA184]/80 hover:shadow-[0_18px_36px_-22px_rgba(143,161,132,0.3)] cursor-pointer"
+                  className="group overflow-hidden border border-hairline bg-surface text-left transition-all duration-300 hover:border-accent/80 hover:shadow-xl cursor-pointer"
                 >
                   <CoverArtwork
                     src={url}
@@ -905,13 +905,13 @@ export function GameDetailPage() {
                 <Link
                   to={`/games/${adjacent.prev.slug}`}
                   state={{ coverSource: 'card', from: backPath }}
-                  className="group editorial-panel flex items-center gap-4 p-4 sm:p-5 transition-colors hover:border-[#8FA184]"
+                  className="group editorial-panel flex items-center gap-4 p-4 sm:p-5 transition-colors hover:border-accent"
                 >
                   <ArrowLeft
-                    className="h-4 w-4 shrink-0 text-[#A7A29E] transition-transform duration-200 group-hover:-translate-x-1 group-hover:text-[#8FA184]"
+                    className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 group-hover:-translate-x-1 group-hover:text-accent"
                     aria-hidden="true"
                   />
-                  <div className="w-12 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936]">
+                  <div className="w-12 shrink-0 aspect-[3/4] overflow-hidden border border-hairline">
                     <CoverArtwork
                       src={adjacent.prev.coverUrl}
                       alt={`${adjacent.prev.title} cover`}
@@ -920,13 +920,13 @@ export function GameDetailPage() {
                     />
                   </div>
                   <div className="min-w-0 flex-1 space-y-0.5">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
                       Previous Entry
                     </p>
-                    <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A4B59A] transition-colors truncate">
+                    <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-ink group-hover:text-accent transition-colors truncate">
                       {adjacent.prev.title}
                     </p>
-                    <p className="font-mono text-xs tabular-nums text-[#A7A29E]">
+                    <p className="font-mono text-xs tabular-nums text-ink-muted">
                       {formatRating(adjacent.prev.rating)}
                       {adjacent.prev.rating !== null ? ' / 10' : ''}
                     </p>
@@ -940,21 +940,21 @@ export function GameDetailPage() {
                 <Link
                   to={`/games/${adjacent.next.slug}`}
                   state={{ coverSource: 'card', from: backPath }}
-                  className="group editorial-panel flex items-center justify-end gap-4 p-4 sm:p-5 text-right transition-colors hover:border-[#8FA184]"
+                  className="group editorial-panel flex items-center justify-end gap-4 p-4 sm:p-5 text-right transition-colors hover:border-accent"
                 >
                   <div className="min-w-0 flex-1 space-y-0.5">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7A29E]">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
                       Next Entry
                     </p>
-                    <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-[#F1EEE8] group-hover:text-[#A4B59A] transition-colors truncate">
+                    <p className="font-display text-sm sm:text-base font-bold uppercase tracking-[-0.01em] text-ink group-hover:text-accent transition-colors truncate">
                       {adjacent.next.title}
                     </p>
-                    <p className="font-mono text-xs tabular-nums text-[#A7A29E]">
+                    <p className="font-mono text-xs tabular-nums text-ink-muted">
                       {formatRating(adjacent.next.rating)}
                       {adjacent.next.rating !== null ? ' / 10' : ''}
                     </p>
                   </div>
-                  <div className="w-12 shrink-0 aspect-[3/4] overflow-hidden border border-[#373936]">
+                  <div className="w-12 shrink-0 aspect-[3/4] overflow-hidden border border-hairline">
                     <CoverArtwork
                       src={adjacent.next.coverUrl}
                       alt={`${adjacent.next.title} cover`}
@@ -963,26 +963,26 @@ export function GameDetailPage() {
                     />
                   </div>
                   <ArrowRight
-                    className="h-4 w-4 shrink-0 text-[#A7A29E] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#8FA184]"
+                    className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-accent"
                     aria-hidden="true"
                   />
                 </Link>
               ) : null}
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#A7A29E]">
+            <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-ink-muted">
               <p>End of entry — continue browsing the archive.</p>
               <div className="flex items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em]">
-                <Link to="/" className="text-[#8FA184] hover:text-[#F1EEE8] transition-colors">
+                <Link to="/" className="text-accent hover:text-ink transition-colors">
                   Home
                 </Link>
-                <Link to="/journal" className="hover:text-[#F1EEE8] transition-colors">
+                <Link to="/journal" className="hover:text-ink transition-colors">
                   Journal
                 </Link>
-                <Link to="/compare" className="hover:text-[#F1EEE8] transition-colors">
+                <Link to="/compare" className="hover:text-ink transition-colors">
                   Compare
                 </Link>
-                <Link to="/rankings" className="hover:text-[#F1EEE8] transition-colors">
+                <Link to="/rankings" className="hover:text-ink transition-colors">
                   Rankings
                 </Link>
               </div>
@@ -1010,7 +1010,7 @@ export function GameDetailPage() {
               type="button"
               onClick={() => setLightboxState(null)}
               aria-label="Close screenshot viewer"
-              className="btn-tactile fixed top-5 right-5 z-20 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer"
+              className="btn-tactile fixed top-5 right-5 z-20 flex h-11 w-11 items-center justify-center border border-white/20 bg-black/75 text-white hover:border-accent hover:text-accent transition-colors cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -1032,7 +1032,7 @@ export function GameDetailPage() {
                     );
                   }}
                   aria-label="Previous screenshot"
-                  className="btn-tactile fixed left-4 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer"
+                  className="btn-tactile fixed left-4 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center border border-white/20 bg-black/75 text-white hover:border-accent hover:text-accent transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -1050,7 +1050,7 @@ export function GameDetailPage() {
                     );
                   }}
                   aria-label="Next screenshot"
-                  className="btn-tactile fixed right-4 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center border border-[#373936] bg-[#171717]/88 text-[#F1EEE8] hover:border-[#8FA184] hover:text-[#A4B59A] transition-colors cursor-pointer"
+                  className="btn-tactile fixed right-4 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center border border-white/20 bg-black/75 text-white hover:border-accent hover:text-accent transition-colors cursor-pointer"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -1088,12 +1088,12 @@ export function GameDetailPage() {
                     duration: prefersReducedMotion ? 0.12 : 0.24,
                     ease: EASE_EDITORIAL,
                   }}
-                  className="max-h-[76vh] w-auto max-w-full border border-[#373936] object-contain mx-auto"
+                  className="max-h-[76vh] w-auto max-w-full border border-white/20 object-contain mx-auto"
                 />
               </AnimatePresence>
 
               <div className="flex flex-col items-center gap-2">
-                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#A7A29E] tabular-nums">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-white/75 tabular-nums">
                   {game.title} · {lightboxState.index + 1} / {game.screenshots.length}
                 </p>
                 {game.screenshots.length > 1 && (
@@ -1111,8 +1111,8 @@ export function GameDetailPage() {
                         }
                         className={`h-1.5 transition-all duration-200 cursor-pointer ${
                           idx === lightboxState.index
-                            ? 'w-6 bg-[#8FA184]'
-                            : 'w-2 bg-[#373936] hover:bg-[#A7A29E]'
+                            ? 'w-6 bg-accent'
+                            : 'w-2 bg-white/30 hover:bg-white/60'
                         }`}
                       />
                     ))}

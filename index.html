@@ -15,6 +15,21 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('leveled_theme_v1');
+          var root = document.documentElement;
+          if (saved === 'light') {
+            root.classList.remove('dark');
+            root.dataset.theme = 'light';
+          } else {
+            root.classList.add('dark');
+            root.dataset.theme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
@@ -25,7 +40,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#171717] text-[#F1EEE8] antialiased selection:bg-[#8FA184]/35 selection:text-[#F1EEE8]">
+  <body class="bg-canvas text-ink antialiased selection:bg-accent/30 selection:text-ink">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

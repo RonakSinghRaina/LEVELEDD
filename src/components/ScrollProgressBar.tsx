@@ -18,14 +18,14 @@ export function ScrollProgressBar({
   return (
     <div
       aria-label={label}
-      className={`pointer-events-none fixed right-0 left-0 ${offsetTopClass} z-30 h-[2px] bg-[#373936]/55`}
+      className={`pointer-events-none fixed right-0 left-0 ${offsetTopClass} z-30 h-[2px] bg-hairline/55`}
     >
       <motion.div
         style={{
           scaleX: prefersReducedMotion ? scrollYProgress : smoothProgress,
           transformOrigin: '0% 50%',
         }}
-        className="h-full w-full bg-[#8FA184]"
+        className="h-full w-full bg-accent"
       />
     </div>
   );

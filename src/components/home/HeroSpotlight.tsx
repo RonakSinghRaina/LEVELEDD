@@ -89,7 +89,7 @@ export function HeroSpotlight({
             : { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }
         }
         transition={curtainTransition}
-        className="relative bg-[#171717] pt-10 pb-36 sm:pt-14 sm:pb-48 lg:pt-16 lg:pb-56"
+        className="relative bg-canvas pt-10 pb-36 sm:pt-14 sm:pb-48 lg:pt-16 lg:pb-56"
       >
         {/* Subtle top archive timeline nodes */}
         <div
@@ -100,12 +100,12 @@ export function HeroSpotlight({
             <div key={dot} className="flex flex-col items-center gap-1.5">
               <span
                 className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                  idx === 1 ? 'border-[#8FA184]/80' : 'border-[#373936]'
+                  idx === 1 ? 'border-accent/85' : 'border-hairline'
                 }`}
               >
                 <span
                   className={`h-1 w-1 rounded-full ${
-                    idx === 1 ? 'bg-[#BDA36C]' : 'bg-[#A7A29E]/45'
+                    idx === 1 ? 'bg-accent' : 'bg-ink-muted/45'
                   }`}
                 />
               </span>
@@ -118,8 +118,8 @@ export function HeroSpotlight({
           aria-hidden="true"
           className="pointer-events-none absolute top-36 left-6 hidden flex-col items-center gap-3 xl:flex"
         >
-          <span className="h-10 w-px bg-[#BDA36C]/45" />
-          <span className="font-mono text-[10px] tracking-[0.26em] uppercase text-[#A7A29E]">
+          <span className="h-10 w-px bg-accent/50" />
+          <span className="font-mono text-[10px] tracking-[0.26em] uppercase text-ink-muted">
             {loggedCountLabel}
           </span>
         </div>
@@ -134,7 +134,7 @@ export function HeroSpotlight({
               delay: isChoreographedReveal ? 0.16 : isTabReturnReveal ? 0.04 : 0,
               ease: EASE_SMOOTH,
             }}
-            className="editorial-kicker text-[#A7A29E]"
+            className="editorial-kicker text-ink-muted"
           >
             Personal Archive · Featured Spotlight
           </motion.p>
@@ -150,7 +150,7 @@ export function HeroSpotlight({
                 ease: EASE_EDITORIAL,
               }}
               style={{ transformOrigin: 'center' }}
-              className="pointer-events-none hidden sm:block absolute inset-x-[-56px] top-1/2 h-px bg-[#BDA36C]/60"
+              className="pointer-events-none hidden sm:block absolute inset-x-[-56px] top-1/2 h-px bg-accent/60"
             />
             <div className="overflow-hidden relative z-10 px-1">
               <motion.h1
@@ -163,7 +163,7 @@ export function HeroSpotlight({
                   delay: isChoreographedReveal ? 0.18 : isTabReturnReveal ? 0.08 : 0,
                   ease: EASE_EDITORIAL,
                 }}
-                className="font-display text-[1.45rem] sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[0.04em] text-[#F1EEE8]"
+                className="font-display text-[1.45rem] sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[0.04em] text-ink"
               >
                 THE COLLECTION
               </motion.h1>
@@ -172,7 +172,7 @@ export function HeroSpotlight({
 
           <span
             aria-hidden="true"
-            className="mx-auto mt-2.5 block h-px w-16 bg-[#BDA36C]/60 sm:hidden"
+            className="mx-auto mt-2.5 block h-px w-16 bg-accent/60 sm:hidden"
           />
 
           <motion.p
@@ -183,12 +183,12 @@ export function HeroSpotlight({
               delay: isChoreographedReveal ? 0.28 : isTabReturnReveal ? 0.15 : 0,
               ease: EASE_SMOOTH,
             }}
-            className="mt-4 text-[11px] uppercase tracking-[0.32em] text-[#A7A29E]"
+            className="mt-4 text-[11px] uppercase tracking-[0.32em] text-ink-muted"
           >
             A record of everything I&apos;ve played.
           </motion.p>
 
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[#8FA184] xl:hidden">
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.24em] text-accent xl:hidden">
             {loggedCountLabel}
           </p>
         </div>
@@ -234,7 +234,7 @@ export function HeroSpotlight({
                     delay: metaDelay,
                     ease: EASE_SMOOTH,
                   }}
-                  className="pointer-events-none absolute -bottom-[46px] right-[5%] z-0 hidden select-none font-display text-[6.75rem] font-extrabold leading-[0.82] tracking-tight text-[#8FA184]/35 sm:block md:text-[7.75rem] md:-bottom-[54px] lg:right-[7%] lg:-bottom-[66px] lg:text-[9.25rem] tabular-nums"
+                  className="pointer-events-none absolute -bottom-[46px] right-[5%] z-0 hidden select-none font-display text-[6.75rem] font-extrabold leading-[0.82] tracking-tight text-accent/35 sm:block md:text-[7.75rem] md:-bottom-[54px] lg:right-[7%] lg:-bottom-[66px] lg:text-[9.25rem] tabular-nums"
                 >
                   {formatRating(featuredGame.rating)}
                 </motion.div>
@@ -255,7 +255,7 @@ export function HeroSpotlight({
                   delay: artDelay,
                   ease: EASE_SMOOTH,
                 }}
-                className="relative z-10 mx-auto w-full sm:w-[74%] border border-[#373936] bg-[#171717] shadow-[0_32px_64px_-20px_rgba(0,0,0,0.78)] transition-colors duration-300 hover:border-[#8FA184]/65"
+                className="relative z-10 mx-auto w-full sm:w-[74%] border border-hairline bg-canvas shadow-[0_32px_64px_-20px_rgba(0,0,0,0.78)] transition-colors duration-300 hover:border-accent/70"
               >
                 <Link
                   to={`/games/${featuredGame.slug}`}
@@ -295,7 +295,7 @@ export function HeroSpotlight({
                           delay: isChoreographedReveal || isTabReturnReveal ? artDelay + 0.08 : 0,
                           ease: EASE_SMOOTH,
                         }}
-                        className="w-[84px] shrink-0 sm:absolute sm:-bottom-10 sm:left-0 sm:z-20 sm:w-[178px] lg:w-[206px] border border-[#373936] bg-[#171717] shadow-lg sm:shadow-[0_28px_56px_-14px_rgba(0,0,0,0.82)] transition-colors duration-300 hover:border-[#8FA184]/65"
+                        className="w-[84px] shrink-0 sm:absolute sm:-bottom-10 sm:left-0 sm:z-20 sm:w-[178px] lg:w-[206px] border border-hairline bg-canvas shadow-lg sm:shadow-[0_28px_56px_-14px_rgba(0,0,0,0.82)] transition-colors duration-300 hover:border-accent/70"
                       >
                         <Link
                           to={`/games/${featuredGame.slug}`}
@@ -332,7 +332,7 @@ export function HeroSpotlight({
                           delay: isChoreographedReveal || isTabReturnReveal ? artDelay + 0.14 : 0,
                           ease: EASE_SMOOTH,
                         }}
-                        className="w-[84px] shrink-0 sm:absolute sm:top-6 sm:right-0 sm:z-20 sm:w-[138px] lg:top-8 lg:w-[164px] border border-[#373936] bg-[#171717] shadow-lg sm:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.75)] transition-colors duration-300 hover:border-[#8FA184]/65"
+                        className="w-[84px] shrink-0 sm:absolute sm:top-6 sm:right-0 sm:z-20 sm:w-[138px] lg:top-8 lg:w-[164px] border border-hairline bg-canvas shadow-lg sm:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.75)] transition-colors duration-300 hover:border-accent/70"
                       >
                         <Link
                           to={`/games/${featuredGame.slug}`}
@@ -359,7 +359,7 @@ export function HeroSpotlight({
                   {featuredGame.rating !== null && (
                     <div
                       aria-hidden="true"
-                      className="font-display text-5xl font-extrabold leading-none tracking-tight text-[#8FA184] tabular-nums sm:hidden"
+                      className="font-display text-5xl font-extrabold leading-none tracking-tight text-accent tabular-nums sm:hidden"
                     >
                       {formatRating(featuredGame.rating)}
                     </div>
@@ -380,34 +380,34 @@ export function HeroSpotlight({
             }}
             className="mx-auto mt-10 max-w-2xl sm:mt-24 space-y-6 text-left sm:text-center"
           >
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium uppercase tracking-[0.2em] text-[#A7A29E] sm:justify-center">
-              <span className="inline-flex items-center gap-1.5 border border-[#BDA36C]/40 bg-[#171717] px-2.5 py-0.5 font-semibold text-[#F1EEE8]">
-                <Star className="h-3 w-3 fill-[#BDA36C] text-[#BDA36C]" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium uppercase tracking-[0.2em] text-ink-muted sm:justify-center">
+              <span className="inline-flex items-center gap-1.5 border border-accent/45 bg-canvas px-2.5 py-0.5 font-semibold text-ink">
+                <Star className="h-3 w-3 fill-gold text-gold" aria-hidden="true" />
                 <span>Featured Entry</span>
               </span>
-              <span className="text-[#8FA184]/55">/</span>
-              <span className="text-[#C8D0C1]">
+              <span className="text-accent/55">/</span>
+              <span className="text-accent-soft">
                 {featuredGame.developer || getDisplayPlatform(featuredGame)}
               </span>
-              <span className="text-[#8FA184]/55">/</span>
+              <span className="text-accent/55">/</span>
               <span className="font-mono tabular-nums">{featuredGame.releaseYear}</span>
               {featuredGame.hoursPlayed !== null && (
                 <>
-                  <span className="text-[#8FA184]/55">/</span>
+                  <span className="text-accent/55">/</span>
                   <span className="font-mono tabular-nums">{featuredGame.hoursPlayed}h</span>
                 </>
               )}
             </div>
 
-            <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.03] tracking-tight text-[#F1EEE8]">
+            <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.03] tracking-tight text-ink">
               {featuredGame.title}
             </h2>
 
             {featuredGame.overallThoughts &&
               !featuredGame.spoilers.wholeReview &&
               !featuredGame.spoilers.overallThoughts && (
-                <p className="mx-auto max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#D8D4CD]">
-                  <strong className="font-semibold text-[#8FA184]">
+                <p className="mx-auto max-w-xl text-sm sm:text-[15px] leading-relaxed text-ink/85">
+                  <strong className="font-semibold text-accent">
                     {featuredGame.rating !== null
                       ? `${formatRating(featuredGame.rating)}/10 · ${tier.label} — `
                       : ''}
@@ -420,7 +420,7 @@ export function HeroSpotlight({
               <Link
                 to={`/games/${featuredGame.slug}`}
                 state={{ coverSource: 'featured', from: '/' }}
-                className="btn-tactile group inline-flex min-h-[46px] items-center gap-2.5 bg-[#8FA184] px-6 text-xs font-semibold uppercase tracking-[0.16em] text-[#171717] hover:bg-[#A4B59A]"
+                className="btn-tactile group inline-flex min-h-[46px] items-center gap-2.5 bg-accent px-6 text-xs font-semibold uppercase tracking-[0.16em] text-on-accent hover:bg-accent-hover"
               >
                 <span>Read Full Entry</span>
                 <ArrowRight
@@ -432,7 +432,7 @@ export function HeroSpotlight({
               <button
                 type="button"
                 onClick={scrollToArchive}
-                className="btn-tactile group inline-flex min-h-[46px] items-center gap-2 border border-[#8FA184]/45 px-5 text-xs font-medium uppercase tracking-[0.16em] text-[#F1EEE8] hover:border-[#8FA184] hover:bg-[#8FA184]/10 hover:text-[#A4B59A] cursor-pointer"
+                className="btn-tactile group inline-flex min-h-[46px] items-center gap-2 border border-hairline bg-canvas/55 px-5 text-xs font-medium uppercase tracking-[0.16em] text-ink hover:border-accent hover:bg-accent/10 hover:text-accent cursor-pointer"
               >
                 <span>Explore Archive</span>
                 <ArrowDown
@@ -446,7 +446,7 @@ export function HeroSpotlight({
               <div className="flex flex-wrap items-center gap-2.5 pt-2 sm:justify-center">
                 <label
                   htmlFor="featured-game-select"
-                  className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#A7A29E]"
+                  className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted"
                 >
                   Spotlight:
                 </label>
@@ -454,10 +454,10 @@ export function HeroSpotlight({
                   id="featured-game-select"
                   value={featuredGame.id}
                   onChange={(e) => void onSelectFeatured(e.target.value)}
-                  className="border border-[#373936] bg-[#171717] px-3 py-1.5 text-xs font-medium text-[#F1EEE8] focus:border-[#8FA184] focus:outline-none cursor-pointer"
+                  className="border border-hairline bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none cursor-pointer"
                 >
                   {favoriteGames.map((fav) => (
-                    <option key={fav.id} value={fav.id} className="bg-[#171717] text-[#F1EEE8]">
+                    <option key={fav.id} value={fav.id} className="bg-canvas text-ink">
                       {fav.title}
                     </option>
                   ))}

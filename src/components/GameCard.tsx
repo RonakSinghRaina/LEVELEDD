@@ -41,10 +41,10 @@ export function GameCard({
       }}
       whileHover={previewOnly || prefersReducedMotion ? undefined : { y: -3 }}
       whileTap={previewOnly || prefersReducedMotion ? undefined : { scale: 0.99 }}
-      className="group relative flex flex-col gap-3.5 focus-within:ring-1 focus-within:ring-[#8FA184] focus-within:ring-offset-4 focus-within:ring-offset-[#171717]"
+      className="group relative flex flex-col gap-3.5 focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-4 focus-within:ring-offset-canvas"
     >
       {/* Crisp 3:4 Portrait Cover Frame — Full Original Colour Artwork */}
-      <div className="relative aspect-[3/4] overflow-hidden border border-[#373936] bg-[#20211F] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:border-[#8FA184]/80 group-hover:shadow-[0_18px_36px_-18px_rgba(0,0,0,0.85)]">
+      <div className="relative aspect-[3/4] overflow-hidden border border-hairline bg-surface transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:border-accent/80 group-hover:shadow-xl">
         <CoverArtwork
           src={game.coverUrl}
           alt={`${game.title} cover artwork`}
@@ -60,45 +60,45 @@ export function GameCard({
           <RatingRing rating={game.rating} size="sm" />
         </div>
 
-        {/* Subtle Antique Gold Favourite Indicator */}
+        {/* Subtle Antique Gold / Bronze Favourite Indicator */}
         {game.isFavorite && (
           <div
-            className="absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center border border-[#BDA36C]/60 bg-[#171717]/90 text-[#BDA36C]"
+            className="absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center border border-gold/60 bg-canvas/90 text-gold"
             title="Favourite game"
           >
-            <Star className="h-3.5 w-3.5 fill-[#BDA36C]" aria-hidden="true" />
+            <Star className="h-3.5 w-3.5 fill-gold" aria-hidden="true" />
           </div>
         )}
       </div>
 
       {/* Clean Editorial Metadata */}
-      <div className="space-y-1.5 border-t border-[#373936] pt-3 transition-colors duration-300 group-hover:border-[#8FA184]/40">
+      <div className="space-y-1.5 border-t border-hairline pt-3 transition-colors duration-300 group-hover:border-accent/45">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="font-display text-[15px] font-bold uppercase tracking-[-0.01em] leading-snug text-[#F1EEE8] transition-colors duration-200 group-hover:text-[#A4B59A] line-clamp-1">
+          <h3 className="font-display text-[15px] font-bold uppercase tracking-[-0.01em] leading-snug text-ink transition-colors duration-200 group-hover:text-accent line-clamp-1">
             {game.title || 'Untitled Game'}
           </h3>
           {game.releaseYear > 0 && (
-            <span className="shrink-0 font-mono text-[10px] tabular-nums text-[#A7A29E]">
+            <span className="shrink-0 font-mono text-[10px] tabular-nums text-ink-muted">
               {game.releaseYear}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A7A29E] truncate">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted truncate">
           <span className="truncate">{game.status}</span>
-          <span aria-hidden="true" className="text-[#373936]">
+          <span aria-hidden="true" className="text-hairline">
             /
           </span>
           <span className="truncate">{platformLabel}</span>
           {game.isSample && (
             <>
-              <span aria-hidden="true" className="text-[#373936]">
+              <span aria-hidden="true" className="text-hairline">
                 /
               </span>
-              <span className="text-[#BDA36C]">Sample</span>
+              <span className="text-accent">Sample</span>
             </>
           )}
         </div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7E7B76] truncate">
+        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle truncate">
           By {authorLabel}
         </p>
       </div>

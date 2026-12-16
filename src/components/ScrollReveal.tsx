@@ -152,9 +152,9 @@ interface DrawingDividerProps {
 }
 
 const DIVIDER_TONE_CLASS = {
-  graphite: 'bg-[#373936]',
-  sage: 'bg-[#8FA184]/45',
-  gold: 'bg-[#BDA36C]/55',
+  graphite: 'bg-hairline',
+  sage: 'bg-accent/45',
+  gold: 'bg-gold/55',
 } as const;
 
 /**
