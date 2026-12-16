@@ -269,6 +269,15 @@ function buildFirestorePayload(
     payload.isSample = options.role === 'owner' ? Boolean(values.isSample) : false;
     payload.createdAt = serverTimestamp();
   } else {
+    const uid = auth.currentUser?.uid;
+    if (
+      uid &&
+      options.existingGame &&
+      !options.existingGame.createdByUid &&
+      options.existingGame.ownerId === uid
+    ) {
+      payload.createdByUid = uid;
+    }
     // Only owner can change isSample or backfill legacy attribution fields on update
     if (options.role === 'owner') {
       payload.isSample = Boolean(values.isSample);

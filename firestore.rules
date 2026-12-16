@@ -47,13 +47,7 @@ service cloud.firestore {
     // Master Gate: instant synchronous revocation if contributor doc is missing or status != 'active'
     function isApprovedContributor() {
       return isVerifiedUser()
-        && (
-          isActiveContributorDoc(request.auth.token.email.lower())
-          || (
-            request.auth.token.email != request.auth.token.email.lower()
-            && isActiveContributorDoc(request.auth.token.email)
-          )
-        );
+        && isActiveContributorDoc(userEmail());
     }
 
     function isOwnerOrContributor() {
@@ -300,17 +294,15 @@ service cloud.firestore {
           (
             isApprovedContributor()
             && isDocCreator(existing())
-            && incoming().ownerId == request.auth.uid
-            && ('createdByUid' in incoming())
-            && incoming().createdByUid == request.auth.uid
-            && (!('createdByUid' in existing()) || incoming().createdByUid == existing().createdByUid)
+            && (!('createdByUid' in existing()) || (('createdByUid' in incoming()) && incoming().createdByUid == existing().createdByUid))
+            && (!('createdByUid' in incoming()) || incoming().createdByUid == request.auth.uid)
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'slug', 'title', 'coverUrl', 'bannerUrl', 'platform', 'customPlatform',
               'genres', 'releaseYear', 'status', 'rating', 'hoursPlayed',
               'dateStarted', 'dateFinished', 'liked', 'disliked', 'overallThoughts',
               'isFavorite', 'developer', 'franchise', 'playthroughs', 'favoriteMoment',
               'personalTags', 'replayValue', 'screenshots', 'categoryRatings',
-              'spoilers', 'updatedAt'
+              'spoilers', 'createdByUid', 'updatedAt'
             ])
           )
         );

@@ -461,9 +461,12 @@ export function analyzeImportJson(rawText: string, existingGames: GameEntry[]): 
         ? r.slug.trim()
         : slugifyTitle(title);
 
+    const trimmedId = typeof r.id === 'string' ? r.id.trim() : '';
     const idCandidate =
-      typeof r.id === 'string' && BLUEPRINT_LIMITS.idPattern.test(r.id.trim())
-        ? r.id.trim()
+      trimmedId.length >= 1 &&
+      trimmedId.length <= BLUEPRINT_LIMITS.idMaxLength &&
+      BLUEPRINT_LIMITS.idPattern.test(trimmedId)
+        ? trimmedId
         : generateGameId(slugCandidate);
 
     if (seenImportIds.has(idCandidate)) {

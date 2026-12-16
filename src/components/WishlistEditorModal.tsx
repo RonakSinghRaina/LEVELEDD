@@ -153,7 +153,19 @@ export function WishlistEditorModal() {
       );
       closeWishlistEditor();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save wishlist entry.');
+      let message = 'Failed to save wishlist entry.';
+      if (err instanceof Error) {
+        try {
+          const parsed = JSON.parse(err.message) as { error?: string };
+          const rawErr = parsed?.error || err.message;
+          message = rawErr.toLowerCase().includes('insufficient permissions')
+            ? 'Missing or insufficient permissions. Ensure your Google account is an Active contributor and try signing out and back in.'
+            : rawErr;
+        } catch {
+          message = err.message;
+        }
+      }
+      setError(message);
     } finally {
       setSaving(false);
     }

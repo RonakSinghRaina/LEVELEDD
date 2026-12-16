@@ -40,11 +40,19 @@ export function MoveToCollectionModal() {
       await transferToCollection(transferTarget, status, overrideDuplicate);
       closeTransferModal();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Could not transfer this game right now. Your wishlist item was kept safely.'
-      );
+      let message = 'Could not transfer this game right now. Your wishlist item was kept safely.';
+      if (err instanceof Error) {
+        try {
+          const parsed = JSON.parse(err.message) as { error?: string };
+          const rawErr = parsed?.error || err.message;
+          message = rawErr.toLowerCase().includes('insufficient permissions')
+            ? 'Missing or insufficient permissions. Ensure your Google account is an Active contributor and try signing out and back in.'
+            : rawErr;
+        } catch {
+          message = err.message;
+        }
+      }
+      setError(message);
     } finally {
       setSubmitting(false);
     }
