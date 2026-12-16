@@ -32,7 +32,7 @@ export function sanitizePublicDisplayName(
   raw: string | null | undefined,
   fallback: string = DEFAULT_OWNER_DISPLAY_NAME
 ): string {
-  const cleaned = (raw || '').trim();
+  const cleaned = (raw || '').replace(/\s+/g, ' ').trim();
   if (!cleaned) return fallback;
   if (cleaned.includes('@')) {
     const localPart = cleaned.split('@')[0]?.replace(/[._-]+/g, ' ').trim();
@@ -163,18 +163,33 @@ export function buildRevisionSnapshot(
   game: GameEntry,
   ownerDisplayName: string = DEFAULT_OWNER_DISPLAY_NAME
 ): ReviewRevisionSnapshot {
+  const rawRating =
+    typeof game.rating === 'number' && Number.isFinite(game.rating)
+      ? Math.min(10, Math.max(0, Math.round(game.rating * 2) / 2))
+      : null;
+  const rawHours =
+    typeof game.hoursPlayed === 'number' && Number.isFinite(game.hoursPlayed)
+      ? Math.min(BLUEPRINT_LIMITS.maxHours, Math.max(0, game.hoursPlayed))
+      : null;
+
   return {
-    title: game.title.slice(0, BLUEPRINT_LIMITS.titleMaxLength) || 'Untitled Game',
+    title: game.title.trim().slice(0, BLUEPRINT_LIMITS.titleMaxLength) || 'Untitled Game',
     slug: sanitizeSlugForRules(game.slug, game.title),
     status: game.status,
-    rating: game.rating,
-    hoursPlayed: game.hoursPlayed,
+    rating: rawRating,
+    hoursPlayed: rawHours,
     platform: game.platform,
-    customPlatform: game.customPlatform.slice(0, BLUEPRINT_LIMITS.customPlatformMaxLength),
-    overallThoughts: game.overallThoughts.slice(0, BLUEPRINT_LIMITS.overallThoughtsMaxLength),
-    liked: game.liked.slice(0, BLUEPRINT_LIMITS.maxLiked).map((s) => s.slice(0, BLUEPRINT_LIMITS.bulletMaxLength)),
-    disliked: game.disliked.slice(0, BLUEPRINT_LIMITS.maxDisliked).map((s) => s.slice(0, BLUEPRINT_LIMITS.bulletMaxLength)),
-    favoriteMoment: game.favoriteMoment.slice(0, BLUEPRINT_LIMITS.favoriteMomentMaxLength),
+    customPlatform: game.customPlatform.trim().slice(0, BLUEPRINT_LIMITS.customPlatformMaxLength),
+    overallThoughts: game.overallThoughts.trim().slice(0, BLUEPRINT_LIMITS.overallThoughtsMaxLength),
+    liked: game.liked
+      .slice(0, BLUEPRINT_LIMITS.maxLiked)
+      .map((s) => s.trim().slice(0, BLUEPRINT_LIMITS.bulletMaxLength))
+      .filter(Boolean),
+    disliked: game.disliked
+      .slice(0, BLUEPRINT_LIMITS.maxDisliked)
+      .map((s) => s.trim().slice(0, BLUEPRINT_LIMITS.bulletMaxLength))
+      .filter(Boolean),
+    favoriteMoment: game.favoriteMoment.trim().slice(0, BLUEPRINT_LIMITS.favoriteMomentMaxLength),
     isFavorite: Boolean(game.isFavorite),
     authorDisplayName: getGameAuthorLabel(game, ownerDisplayName),
   };
@@ -227,4 +242,77 @@ export function generateRevisionId(reviewId: string): string {
   const stamp = Date.now().toString(36);
   const rand = Math.random().toString(36).slice(2, 8);
   return `rev-${safeBase}-${stamp}-${rand}`.slice(0, BLUEPRINT_LIMITS.idMaxLength);
+}
+
+interface ParsedFirestoreErr {
+  error?: unknown;
+  operationType?: unknown;
+  path?: unknown;
+  authInfo?: {
+    email?: unknown;
+    emailVerified?: unknown;
+  };
+}
+
+/**
+ * Formats Firestore SDK & handleFirestoreError JSON messages into actionable plain-English errors
+ * that preserve which operation/collection failed and which signed-in email was used.
+ */
+export function formatFirestoreActionError(
+  err: unknown,
+  fallback: string,
+  currentUserEmail?: string | null
+): string {
+  if (!(err instanceof Error)) {
+    return typeof err === 'string' && err.trim() ? err.trim() : fallback;
+  }
+
+  let rawMessage = err.message || fallback;
+  let operationType = '';
+  let collectionName = '';
+  let email = normalizeEmail(currentUserEmail);
+  let emailVerified: boolean | null = null;
+
+  try {
+    const parsed = JSON.parse(err.message) as ParsedFirestoreErr;
+    if (parsed && typeof parsed === 'object') {
+      if (typeof parsed.error === 'string' && parsed.error.trim()) {
+        rawMessage = parsed.error.trim();
+      }
+      if (typeof parsed.operationType === 'string') {
+        operationType = parsed.operationType.trim().toLowerCase();
+      }
+      if (typeof parsed.path === 'string' && parsed.path.trim()) {
+        collectionName = parsed.path.trim().split('/')[0] || '';
+      }
+      if (parsed.authInfo && typeof parsed.authInfo === 'object') {
+        if (typeof parsed.authInfo.email === 'string' && parsed.authInfo.email.trim()) {
+          email = normalizeEmail(parsed.authInfo.email);
+        }
+        if (typeof parsed.authInfo.emailVerified === 'boolean') {
+          emailVerified = parsed.authInfo.emailVerified;
+        }
+      }
+    }
+  } catch {
+    // err.message is plain text
+  }
+
+  const lower = rawMessage.toLowerCase();
+  const isPermissionError =
+    lower.includes('insufficient permissions') ||
+    lower.includes('permission-denied') ||
+    lower.includes('permission_denied');
+
+  if (isPermissionError) {
+    if (emailVerified === false) {
+      return 'Your Google account email is not verified. Please verify your email and sign in again.';
+    }
+    const opLabel = operationType || 'save';
+    const targetLabel = collectionName ? ` in "${collectionName}"` : '';
+    const accountLabel = email ? ` as ${email}` : '';
+    return `Permission denied while trying to ${opLabel}${targetLabel}${accountLabel}. Confirm this email is Active in Manage Contributors and push/deploy the latest code and Firestore rules.`;
+  }
+
+  return rawMessage || fallback;
 }

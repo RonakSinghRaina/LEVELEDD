@@ -6,12 +6,13 @@ import { useGames } from '../context/GamesContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { EASE_EDITORIAL, SPRING_MODAL } from '../lib/motion';
 import type { GameFormValues, ImportAnalysis } from '../types/game';
+import { formatFirestoreActionError } from '../utils/contributorHelpers';
 import { analyzeImportJson, generateGameId, slugifyTitle } from '../utils/gameCalculations';
 
 type ConflictStrategy = 'skip' | 'copy' | 'overwrite';
 
 export function ImportExportModal() {
-  const { isOwner } = useAuth();
+  const { user, isOwner } = useAuth();
   const {
     importExportOpen,
     setImportExportOpen,
@@ -135,7 +136,7 @@ export function ImportExportModal() {
       await importGamesBatch(batchItems);
       setImportExportOpen(false);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Import failed.', 'error');
+      showToast(formatFirestoreActionError(err, 'Import failed.', user?.email), 'error');
     } finally {
       setImporting(false);
     }

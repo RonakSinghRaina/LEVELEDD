@@ -20,6 +20,7 @@ import {
   type WishlistItem,
   type WishlistPriority,
 } from '../types/wishlist';
+import { buildWishlistFirestorePayload } from '../utils/firestorePayloads';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 
 const WISHLIST_COLLECTION = 'wishlist';
@@ -36,26 +37,6 @@ function normalizeTimestamp(val: unknown): string {
     return (val as { toDate: () => Date }).toDate().toISOString();
   }
   return new Date().toISOString();
-}
-
-function clampString(value: unknown, maxLength: number): string {
-  if (typeof value !== 'string') return '';
-  return value.trim().slice(0, maxLength);
-}
-
-function normalizeGenres(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const item of value) {
-    const cleaned = clampString(item, WISHLIST_LIMITS.genreMaxLength);
-    if (cleaned && !seen.has(cleaned.toLowerCase())) {
-      seen.add(cleaned.toLowerCase());
-      out.push(cleaned);
-    }
-    if (out.length >= WISHLIST_LIMITS.maxGenres) break;
-  }
-  return out;
 }
 
 export function deserializeWishlistItem(docId: string, data: DocumentData): WishlistItem {
@@ -103,61 +84,10 @@ function buildWishlistPayload(
   order: number,
   isCreate: boolean
 ): Record<string, unknown> {
-  const yearVal =
-    values.releaseYear === null ||
-    values.releaseYear === undefined ||
-    !Number.isFinite(Number(values.releaseYear))
-      ? null
-      : Math.min(
-          WISHLIST_LIMITS.maxYear,
-          Math.max(WISHLIST_LIMITS.minYear, Math.round(Number(values.releaseYear)))
-        );
-
-  const safeOrder = Math.min(
-    WISHLIST_LIMITS.maxOrder,
-    Math.max(0, Math.round(Number.isFinite(order) ? order : 0))
-  );
-
-  const safePlatform =
-    values.platform && GAME_PLATFORMS.includes(values.platform as GamePlatform)
-      ? values.platform
-      : '';
-
-  const payload: Record<string, unknown> = {
-    title: clampString(values.title, WISHLIST_LIMITS.titleMaxLength) || 'Untitled Game',
-    coverUrl: clampString(values.coverUrl, WISHLIST_LIMITS.urlMaxLength),
-    developer: clampString(values.developer, WISHLIST_LIMITS.developerMaxLength),
-    genres: normalizeGenres(values.genres),
-    releaseYear: yearVal,
-    expectedReleaseDate: clampString(
-      values.expectedReleaseDate,
-      WISHLIST_LIMITS.expectedReleaseDateMaxLength
-    ),
-    platform: safePlatform,
-    customPlatform:
-      safePlatform === 'Custom'
-        ? clampString(values.customPlatform, WISHLIST_LIMITS.customPlatformMaxLength)
-        : '',
-    priority: WISHLIST_PRIORITIES.includes(values.priority) ? values.priority : 'Medium',
-    note: clampString(values.note, WISHLIST_LIMITS.noteMaxLength),
-    dateAdded:
-      clampString(values.dateAdded, WISHLIST_LIMITS.dateMaxLength) ||
-      new Date().toISOString().slice(0, 10),
-    order: safeOrder,
-    updatedAt: serverTimestamp(),
-  };
-
-  if (isCreate) {
-    const uid = auth.currentUser?.uid;
-    if (!uid) {
-      throw new Error('You must be signed in with a verified account to modify Want to Play.');
-    }
-    payload.id = id;
-    payload.ownerId = uid;
-    payload.createdAt = serverTimestamp();
-  }
-
-  return payload;
+  return buildWishlistFirestorePayload(id, values, order, isCreate, {
+    actorUid: auth.currentUser?.uid || '',
+    serverTimestampValue: serverTimestamp(),
+  });
 }
 
 export function generateWishlistId(title: string): string {

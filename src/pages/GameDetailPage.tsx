@@ -36,7 +36,7 @@ import {
   getAdjacentGames,
   getRatingTier,
 } from '../utils/editorialHelpers';
-import { getGameAuthorLabel } from '../utils/contributorHelpers';
+import { formatFirestoreActionError, getGameAuthorLabel } from '../utils/contributorHelpers';
 import { CoverArtwork } from '../components/CoverArtwork';
 import { RatingRing } from '../components/RatingRing';
 import { AnimatedNumber } from '../components/AnimatedNumber';
@@ -80,7 +80,7 @@ export function GameDetailPage() {
     canDeleteEntry,
     showToast,
   } = useGames();
-  const { canContribute } = useAuth();
+  const { user, canContribute } = useAuth();
 
   const routeState = (location.state as DetailRouteState | null) ?? null;
   const backPath =
@@ -220,7 +220,10 @@ export function GameDetailPage() {
         window.setTimeout(() => setFavoriteBurst(false), 520);
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to update favourite status.', 'error');
+      showToast(
+        formatFirestoreActionError(err, 'Failed to update favourite status.', user?.email),
+        'error'
+      );
     } finally {
       setTogglingFavorite(false);
     }
@@ -234,7 +237,7 @@ export function GameDetailPage() {
       setDeleteConfirmOpen(false);
       navigate('/');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to delete game.', 'error');
+      showToast(formatFirestoreActionError(err, 'Failed to delete game.', user?.email), 'error');
     } finally {
       setDeleting(false);
     }
@@ -542,7 +545,14 @@ export function GameDetailPage() {
                 {canContribute && game.isFavorite && !isUsingPreviewSamples && !isCurrentlyFeatured && (
                   <button
                     type="button"
-                    onClick={() => void chooseFeaturedGame(game.id)}
+                    onClick={() =>
+                      void chooseFeaturedGame(game.id).catch((err) =>
+                        showToast(
+                          formatFirestoreActionError(err, 'Could not update featured game.', user?.email),
+                          'error'
+                        )
+                      )
+                    }
                     className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 border border-accent/60 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-accent hover:bg-accent hover:border-accent hover:text-on-accent transition-colors cursor-pointer"
                   >
                     <Star className="h-3.5 w-3.5" aria-hidden="true" />

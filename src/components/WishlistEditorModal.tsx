@@ -13,8 +13,10 @@ import {
   type WishlistFormValues,
   type WishlistPriority,
 } from '../types/wishlist';
+import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import { searchRawgGames } from '../lib/rawg';
+import { formatFirestoreActionError } from '../utils/contributorHelpers';
 import { CoverArtwork } from './CoverArtwork';
 import { EASE_EDITORIAL } from '../lib/motion';
 
@@ -45,6 +47,7 @@ function mapRawgPlatform(platforms: string[]): GamePlatform | '' {
 }
 
 export function WishlistEditorModal() {
+  const { user } = useAuth();
   const { editorState, closeWishlistEditor, saveWishlistItem } = useWishlist();
   const { open, mode, targetItem } = editorState;
 
@@ -153,19 +156,9 @@ export function WishlistEditorModal() {
       );
       closeWishlistEditor();
     } catch (err) {
-      let message = 'Failed to save wishlist entry.';
-      if (err instanceof Error) {
-        try {
-          const parsed = JSON.parse(err.message) as { error?: string };
-          const rawErr = parsed?.error || err.message;
-          message = rawErr.toLowerCase().includes('insufficient permissions')
-            ? 'Missing or insufficient permissions. Ensure your Google account is an Active contributor and try signing out and back in.'
-            : rawErr;
-        } catch {
-          message = err.message;
-        }
-      }
-      setError(message);
+      setError(
+        formatFirestoreActionError(err, 'Failed to save wishlist entry.', user?.email)
+      );
     } finally {
       setSaving(false);
     }

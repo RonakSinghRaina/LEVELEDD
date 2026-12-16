@@ -17,7 +17,7 @@ import {
   type ReplayValue,
   type YearMetric,
 } from '../types/game';
-import { normalizeCategoryRatings, normalizeSpoilers } from '../lib/gamesService';
+import { normalizeCategoryRatingsMap, normalizeSpoilersMap } from './firestorePayloads';
 
 export function getDisplayPlatform(game: Pick<GameEntry, 'platform' | 'customPlatform'>): string {
   if (game.platform === 'Custom' && game.customPlatform.trim()) {
@@ -104,6 +104,8 @@ export function validateGameForm(values: GameFormValues): Record<string, string>
 
   if (values.platform === 'Custom' && !values.customPlatform.trim()) {
     errors.customPlatform = 'Please enter the custom platform name.';
+  } else if (values.customPlatform.trim().length > BLUEPRINT_LIMITS.customPlatformMaxLength) {
+    errors.customPlatform = `Custom platform must be under ${BLUEPRINT_LIMITS.customPlatformMaxLength} characters.`;
   }
 
   if (
@@ -120,12 +122,28 @@ export function validateGameForm(values: GameFormValues): Record<string, string>
     }
   }
 
-  if (values.hoursPlayed !== null && (values.hoursPlayed < 0 || values.hoursPlayed > BLUEPRINT_LIMITS.maxHours)) {
-    errors.hoursPlayed = 'Hours played must be a positive number.';
+  if (
+    values.hoursPlayed !== null &&
+    (!Number.isFinite(values.hoursPlayed) ||
+      values.hoursPlayed < 0 ||
+      values.hoursPlayed > BLUEPRINT_LIMITS.maxHours)
+  ) {
+    errors.hoursPlayed = `Hours played must be between 0 and ${BLUEPRINT_LIMITS.maxHours.toLocaleString()}.`;
+  }
+
+  if (
+    values.playthroughs !== null &&
+    (!Number.isFinite(values.playthroughs) ||
+      values.playthroughs < 0 ||
+      values.playthroughs > BLUEPRINT_LIMITS.maxPlaythroughs)
+  ) {
+    errors.playthroughs = `Playthroughs must be between 0 and ${BLUEPRINT_LIMITS.maxPlaythroughs}.`;
   }
 
   if (values.genres.length > BLUEPRINT_LIMITS.maxGenres) {
     errors.genres = `Maximum ${BLUEPRINT_LIMITS.maxGenres} genres allowed.`;
+  } else if (values.genres.some((g) => g.trim().length > BLUEPRINT_LIMITS.bulletMaxLength)) {
+    errors.genres = `Each genre must be under ${BLUEPRINT_LIMITS.bulletMaxLength} characters.`;
   }
 
   if (values.overallThoughts.length > BLUEPRINT_LIMITS.overallThoughtsMaxLength) {
@@ -136,10 +154,20 @@ export function validateGameForm(values: GameFormValues): Record<string, string>
     errors.favoriteMoment = `Favourite moment must be under ${BLUEPRINT_LIMITS.favoriteMomentMaxLength} characters.`;
   }
 
+  if (values.developer.trim().length > BLUEPRINT_LIMITS.developerMaxLength) {
+    errors.developer = `Developer name must be under ${BLUEPRINT_LIMITS.developerMaxLength} characters.`;
+  }
+
+  if (values.franchise.trim().length > BLUEPRINT_LIMITS.franchiseMaxLength) {
+    errors.franchise = `Franchise name must be under ${BLUEPRINT_LIMITS.franchiseMaxLength} characters.`;
+  }
+
   if (values.screenshots.length > BLUEPRINT_LIMITS.maxScreenshots) {
     errors.screenshots = `Maximum ${BLUEPRINT_LIMITS.maxScreenshots} screenshots allowed.`;
   } else if (values.screenshots.some((u) => u.trim() && !isValidImageUrl(u.trim()))) {
     errors.screenshots = 'One or more screenshot URLs are invalid.';
+  } else if (values.screenshots.some((u) => u.trim().length > BLUEPRINT_LIMITS.urlMaxLength)) {
+    errors.screenshots = `Each screenshot URL must be under ${BLUEPRINT_LIMITS.urlMaxLength} characters.`;
   }
 
   return errors;
@@ -533,8 +561,8 @@ export function analyzeImportJson(rawText: string, existingGames: GameEntry[]): 
       screenshots: Array.isArray(r.screenshots)
         ? r.screenshots.filter((x): x is string => typeof x === 'string').slice(0, BLUEPRINT_LIMITS.maxScreenshots)
         : [],
-      categoryRatings: normalizeCategoryRatings(r.categoryRatings),
-      spoilers: normalizeSpoilers(r.spoilers),
+      categoryRatings: normalizeCategoryRatingsMap(r.categoryRatings),
+      spoilers: normalizeSpoilersMap(r.spoilers),
       isSample: Boolean(r.isSample),
       createdAt: typeof r.createdAt === 'string' ? r.createdAt : new Date().toISOString(),
       updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : new Date().toISOString(),

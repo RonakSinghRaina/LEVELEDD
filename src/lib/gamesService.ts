@@ -33,6 +33,12 @@ import {
   sanitizePublicDisplayName,
   sanitizeSlugForRules,
 } from '../utils/contributorHelpers';
+import {
+  buildGameFirestorePayload,
+  normalizeCategoryRatingsMap,
+  normalizeHalfStepValue,
+  normalizeSpoilersMap,
+} from '../utils/firestorePayloads';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import { SAMPLE_GAMES } from './sampleGames';
 
@@ -57,58 +63,8 @@ function clampString(value: unknown, maxLength: number): string {
   return value.trim().slice(0, maxLength);
 }
 
-function normalizeHalfStep(value: unknown): number | null {
-  if (value === null || value === undefined || value === '') return null;
-  const num = Number(value);
-  if (!Number.isFinite(num)) return null;
-  const clamped = Math.min(10, Math.max(0, Math.round(num * 2) / 2));
-  return clamped;
-}
-
-function normalizeStringList(value: unknown, maxItems: number, maxItemLen: number): string[] {
-  if (!Array.isArray(value)) return [];
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const item of value) {
-    const cleaned = clampString(item, maxItemLen);
-    if (cleaned && !seen.has(cleaned.toLowerCase())) {
-      seen.add(cleaned.toLowerCase());
-      out.push(cleaned);
-    }
-    if (out.length >= maxItems) break;
-  }
-  return out;
-}
-
-function normalizeBulletList(value: unknown, maxItems: number, maxItemLen: number): string[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .map((item) => clampString(item, maxItemLen))
-    .filter(Boolean)
-    .slice(0, maxItems);
-}
-
-export function normalizeCategoryRatings(raw: unknown): CategoryRatings {
-  const obj = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
-  return {
-    story: normalizeHalfStep(obj.story),
-    gameplay: normalizeHalfStep(obj.gameplay),
-    graphics: normalizeHalfStep(obj.graphics),
-    soundtrack: normalizeHalfStep(obj.soundtrack),
-    worldBuilding: normalizeHalfStep(obj.worldBuilding),
-  };
-}
-
-export function normalizeSpoilers(raw: unknown): SpoilerSettings {
-  const obj = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
-  return {
-    wholeReview: Boolean(obj.wholeReview),
-    overallThoughts: Boolean(obj.overallThoughts),
-    liked: Boolean(obj.liked),
-    disliked: Boolean(obj.disliked),
-    favoriteMoment: Boolean(obj.favoriteMoment),
-  };
-}
+export const normalizeCategoryRatings = normalizeCategoryRatingsMap;
+export const normalizeSpoilers = normalizeSpoilersMap;
 
 export function deserializeGame(docId: string, data: DocumentData): GameEntry {
   const platform: GamePlatform = GAME_PLATFORMS.includes(data.platform)
@@ -146,7 +102,7 @@ export function deserializeGame(docId: string, data: DocumentData): GameEntry {
         ? data.releaseYear
         : new Date().getFullYear(),
     status,
-    rating: normalizeHalfStep(data.rating),
+    rating: normalizeHalfStepValue(data.rating),
     hoursPlayed:
       typeof data.hoursPlayed === 'number' && Number.isFinite(data.hoursPlayed)
         ? data.hoursPlayed
@@ -195,102 +151,14 @@ function buildFirestorePayload(
   isCreate: boolean,
   options: PayloadOptions = {}
 ): Record<string, unknown> {
-  const yearNum = Math.min(
-    BLUEPRINT_LIMITS.maxYear,
-    Math.max(BLUEPRINT_LIMITS.minYear, Math.round(Number(values.releaseYear) || new Date().getFullYear()))
-  );
-
-  const hoursNum =
-    values.hoursPlayed === null ||
-    values.hoursPlayed === undefined ||
-    !Number.isFinite(Number(values.hoursPlayed))
-      ? null
-      : Math.min(BLUEPRINT_LIMITS.maxHours, Math.max(0, Number(values.hoursPlayed)));
-
-  const playthroughsNum =
-    values.playthroughs === null ||
-    values.playthroughs === undefined ||
-    !Number.isFinite(Number(values.playthroughs))
-      ? null
-      : Math.min(BLUEPRINT_LIMITS.maxPlaythroughs, Math.max(0, Math.round(Number(values.playthroughs))));
-
-  const payload: Record<string, unknown> = {
-    slug: clampString(slug, BLUEPRINT_LIMITS.slugMaxLength) || 'game',
-    title: clampString(values.title, BLUEPRINT_LIMITS.titleMaxLength) || 'Untitled Game',
-    coverUrl: clampString(values.coverUrl, BLUEPRINT_LIMITS.urlMaxLength),
-    bannerUrl: clampString(values.bannerUrl, BLUEPRINT_LIMITS.urlMaxLength),
-    platform: GAME_PLATFORMS.includes(values.platform) ? values.platform : 'PC',
-    customPlatform: clampString(values.customPlatform, BLUEPRINT_LIMITS.customPlatformMaxLength),
-    genres: normalizeStringList(values.genres, BLUEPRINT_LIMITS.maxGenres, BLUEPRINT_LIMITS.bulletMaxLength),
-    releaseYear: yearNum,
-    status: GAME_STATUSES.includes(values.status) ? values.status : 'Completed',
-    rating: normalizeHalfStep(values.rating),
-    hoursPlayed: hoursNum,
-    dateStarted: clampString(values.dateStarted, BLUEPRINT_LIMITS.dateMaxLength),
-    dateFinished: clampString(values.dateFinished, BLUEPRINT_LIMITS.dateMaxLength),
-    liked: normalizeBulletList(values.liked, BLUEPRINT_LIMITS.maxLiked, BLUEPRINT_LIMITS.bulletMaxLength),
-    disliked: normalizeBulletList(values.disliked, BLUEPRINT_LIMITS.maxDisliked, BLUEPRINT_LIMITS.bulletMaxLength),
-    overallThoughts: clampString(values.overallThoughts, BLUEPRINT_LIMITS.overallThoughtsMaxLength),
-    isFavorite: Boolean(values.isFavorite),
-    developer: clampString(values.developer, BLUEPRINT_LIMITS.developerMaxLength),
-    franchise: clampString(values.franchise, BLUEPRINT_LIMITS.franchiseMaxLength),
-    playthroughs: playthroughsNum,
-    favoriteMoment: clampString(values.favoriteMoment, BLUEPRINT_LIMITS.favoriteMomentMaxLength),
-    personalTags: normalizeStringList(
-      values.personalTags,
-      BLUEPRINT_LIMITS.maxPersonalTags,
-      BLUEPRINT_LIMITS.bulletMaxLength
-    ),
-    replayValue: REPLAY_VALUES.includes(values.replayValue as ReplayValue) ? values.replayValue : '',
-    screenshots: normalizeBulletList(
-      values.screenshots,
-      BLUEPRINT_LIMITS.maxScreenshots,
-      BLUEPRINT_LIMITS.urlMaxLength
-    ),
-    categoryRatings: normalizeCategoryRatings(values.categoryRatings),
-    spoilers: normalizeSpoilers(values.spoilers),
-    updatedAt: serverTimestamp(),
-  };
-
-  if (isCreate) {
-    const uid = auth.currentUser?.uid;
-    if (!uid) {
-      throw new Error('You must be signed in with a verified account to save games.');
-    }
-    const safeAuthor = sanitizePublicDisplayName(
-      options.authorDisplayName || auth.currentUser?.displayName,
-      DEFAULT_OWNER_DISPLAY_NAME
-    ).slice(0, BLUEPRINT_LIMITS.authorDisplayNameMaxLength);
-
-    payload.id = id;
-    payload.ownerId = uid;
-    payload.createdByUid = uid;
-    payload.authorDisplayName = safeAuthor;
-    payload.isSample = options.role === 'owner' ? Boolean(values.isSample) : false;
-    payload.createdAt = serverTimestamp();
-  } else {
-    const uid = auth.currentUser?.uid;
-    if (
-      uid &&
-      options.existingGame &&
-      !options.existingGame.createdByUid &&
-      options.existingGame.ownerId === uid
-    ) {
-      payload.createdByUid = uid;
-    }
-    // Only owner can change isSample or backfill legacy attribution fields on update
-    if (options.role === 'owner') {
-      payload.isSample = Boolean(values.isSample);
-      if (options.existingGame && !options.existingGame.authorDisplayName) {
-        payload.authorDisplayName = DEFAULT_OWNER_DISPLAY_NAME;
-      }
-      if (options.existingGame && !options.existingGame.createdByUid && options.existingGame.ownerId) {
-        payload.createdByUid = options.existingGame.ownerId;
-      }
-    }
-  }
-
-  return payload;
+  const uid = auth.currentUser?.uid || '';
+  return buildGameFirestorePayload(id, slug, values, isCreate, {
+    authorDisplayName: options.authorDisplayName || auth.currentUser?.displayName || undefined,
+    role: options.role,
+    existingGame: options.existingGame,
+    actorUid: uid,
+    serverTimestampValue: serverTimestamp(),
+  });
 }
 
 export function subscribeGames(

@@ -202,3 +202,87 @@ test('revision snapshot and change summary capture diffs and generate valid Fire
   assert.match(revId, /^[a-zA-Z0-9_-]+$/);
   assert.ok(revId.length <= 128);
 });
+
+import { formatFirestoreActionError } from './contributorHelpers';
+import { slugifyTitle, validateGameForm } from './gameCalculations';
+
+test('sanitizePublicDisplayName collapses newlines and whitespace cleanly', () => {
+  assert.equal(sanitizePublicDisplayName('Ronak\nSingh\t23'), 'Ronak Singh 23');
+});
+
+test('formatFirestoreActionError preserves operation, collection, and signed-in email context', () => {
+  const errJson = new Error(
+    JSON.stringify({
+      error: 'Missing or insufficient permissions.',
+      operationType: 'create',
+      path: 'games/test-game-abc123',
+      authInfo: {
+        email: 'Friend@Gmail.com',
+        emailVerified: true,
+      },
+    })
+  );
+  const formatted = formatFirestoreActionError(errJson, 'Fallback');
+  assert.match(formatted, /trying to create in "games" as friend@gmail\.com/i);
+
+  const unverifiedErr = new Error(
+    JSON.stringify({
+      error: 'PERMISSION_DENIED: Missing or insufficient permissions.',
+      operationType: 'create',
+      path: 'games/test-game-abc123',
+      authInfo: {
+        email: 'friend@gmail.com',
+        emailVerified: false,
+      },
+    })
+  );
+  assert.match(formatFirestoreActionError(unverifiedErr, 'Fallback'), /not verified/i);
+
+  const plainErr = new Error('Network unavailable');
+  assert.equal(formatFirestoreActionError(plainErr, 'Fallback'), 'Network unavailable');
+});
+
+test('slugifyTitle handles duplicates, non-ASCII titles, and length caps cleanly', () => {
+  assert.equal(slugifyTitle('Half-Life 2', ['half-life-2']), 'half-life-2-2');
+  assert.equal(slugifyTitle('Half-Life 2', ['half-life-2', 'half-life-2-2']), 'half-life-2-3');
+  assert.equal(slugifyTitle('龍が如く!!!', []), 'untitled-game');
+  const huge = slugifyTitle('A'.repeat(200), ['a'.repeat(100)]);
+  assert.ok(huge.length <= 120);
+  assert.match(huge, /^[a-z0-9-]+$/);
+});
+
+test('validateGameForm catches out-of-range playthroughs, developer, and customPlatform', () => {
+  const base = {
+    title: 'Elden Ring',
+    coverUrl: '',
+    bannerUrl: '',
+    platform: 'Custom' as const,
+    customPlatform: 'X'.repeat(70),
+    genres: ['RPG'],
+    releaseYear: 2022,
+    status: 'Completed' as const,
+    rating: 9,
+    hoursPlayed: 10,
+    dateStarted: '',
+    dateFinished: '',
+    liked: [],
+    disliked: [],
+    overallThoughts: '',
+    isFavorite: false,
+    developer: 'D'.repeat(130),
+    franchise: 'F'.repeat(130),
+    playthroughs: 120,
+    favoriteMoment: '',
+    personalTags: [],
+    replayValue: '' as const,
+    screenshots: [],
+    categoryRatings: { story: null, gameplay: null, graphics: null, soundtrack: null, worldBuilding: null },
+    spoilers: { wholeReview: false, overallThoughts: false, liked: false, disliked: false, favoriteMoment: false },
+    isSample: false,
+  };
+  const errs = validateGameForm(base);
+  assert.ok(errs.customPlatform);
+  assert.ok(errs.playthroughs);
+  assert.ok(errs.developer);
+  assert.ok(errs.franchise);
+});

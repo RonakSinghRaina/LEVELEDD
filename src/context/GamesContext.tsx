@@ -399,7 +399,7 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
         showToast('Removed sample preview entries.', 'neutral');
       }
     },
-    [role, isOwner, user?.uid, authorDisplayName, firestoreGames, featuredGameId, showToast]
+    [canContribute, role, isOwner, user?.uid, authorDisplayName, firestoreGames, featuredGameId, showToast]
   );
 
   const removeAllSamples = useCallback(async () => {

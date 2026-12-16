@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import type { ContributorRecord, UserRole } from '../types/game';
 import { auth, googleProvider, OWNER_EMAIL } from '../lib/firebase';
-import { claimContributorJoin, fetchContributorByEmail } from '../lib/contributorsService';
+import { claimContributorJoin, subscribeContributorByEmail } from '../lib/contributorsService';
 import {
   DEFAULT_OWNER_DISPLAY_NAME,
   normalizeEmail,
@@ -41,9 +41,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    let unsubContributor: (() => void) | null = null;
+    let joinedClaimedForUid = '';
+
+    const cleanupContributorSub = () => {
+      if (unsubContributor) {
+        unsubContributor();
+        unsubContributor = null;
+      }
+    };
 
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (!active) return;
+      cleanupContributorSub();
       setUser(firebaseUser);
       setAuthReady(true);
 
@@ -51,6 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setContributorProfile(null);
         setCheckingRole(false);
         setAuthNotice(null);
+        joinedClaimedForUid = '';
         return;
       }
 
@@ -71,17 +82,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Check Firestore /contributors/{email} allowlist for invited friend access
+      // Live-subscribe to Firestore /contributors/{email} so invites/restores/revocations sync immediately
       setCheckingRole(true);
-      void (async () => {
-        try {
-          const record = await fetchContributorByEmail(email);
+      unsubContributor = subscribeContributorByEmail(
+        email,
+        (record) => {
           if (!active) return;
           setContributorProfile(record);
+          setCheckingRole(false);
 
           if (record && record.status === 'active') {
             setAuthNotice(null);
-            if (!record.uid) {
+            // Force-refresh ID token once active contributor profile resolves so Firestore Rules
+            // always receive a fresh verified token claim on immediate writes.
+            void firebaseUser.getIdToken(true).catch(() => {});
+            if (!record.uid && joinedClaimedForUid !== firebaseUser.uid) {
+              joinedClaimedForUid = firebaseUser.uid;
               void claimContributorJoin(email, firebaseUser.uid);
             }
           } else if (record && record.status === 'revoked') {
@@ -93,20 +109,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               'Signed in as a read-only visitor. Ask the archive owner to add your Google email as an invited contributor to post reviews.'
             );
           }
-        } catch {
+        },
+        () => {
           if (!active) return;
           setContributorProfile(null);
+          setCheckingRole(false);
           setAuthNotice(
             'Signed in as a read-only visitor. Unable to verify contributor permissions right now.'
           );
-        } finally {
-          if (active) setCheckingRole(false);
         }
-      })();
+      );
     });
 
     return () => {
       active = false;
+      cleanupContributorSub();
       unsubscribe();
     };
   }, []);

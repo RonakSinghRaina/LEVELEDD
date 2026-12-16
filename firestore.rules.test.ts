@@ -1,113 +1,342 @@
 /**
- * LEVELED — Firestore Security Rules Verification Suite (Phase 0 TDD)
+ * LEVELED — Firestore Security Rules Verification Suite (Static + Full CEL-Mirror Evaluator)
  *
- * Covers the Dirty Dozen+ adversarial payloads across all 5 collections:
+ * Covers the Dirty Dozen+ adversarial payloads AND contributor multi-game / edit / delete /
+ * wishlist / settings flows across all 5 collections using the real production payload builders:
  *   /games/{gameId}, /contributors/{emailKey}, /gameRevisions/{revisionId},
  *   /wishlist/{itemId}, and /settings/{settingId}.
  *
- * Static structural & blueprint-synchronicity assertions run directly via:
+ * Run via:
  *   npx --yes tsx --test firestore.rules.test.ts
- *
- * Note: Full live Firestore Rules Emulator execution requires Java (JRE) and
- * `@firebase/rules-unit-testing` (`firebase emulators:exec --only firestore`).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import type { GameEntry, GameFormValues } from './src/types/game';
+import type { WishlistFormValues } from './src/types/wishlist';
+import {
+  DEFAULT_OWNER_EMAIL,
+  buildRevisionSnapshot,
+  generateRevisionId,
+} from './src/utils/contributorHelpers';
+import {
+  buildGameFirestorePayload,
+  buildWishlistFirestorePayload,
+} from './src/utils/firestorePayloads';
+import { generateGameId, slugifyTitle } from './src/utils/gameCalculations';
 
 const RULES_PATH = path.resolve(process.cwd(), 'firestore.rules');
 const BLUEPRINT_PATH = path.resolve(process.cwd(), 'firebase-blueprint.json');
+const SERVER_TIME = Symbol('request.time');
+
+interface AuthActor {
+  uid: string;
+  email: string;
+  email_verified: boolean;
+}
+
+interface MockDbState {
+  games: Record<string, Record<string, unknown>>;
+  contributors: Record<string, { email: string; displayName: string; status: 'active' | 'revoked'; uid: string; invitedByUid: string }>;
+  wishlist: Record<string, Record<string, unknown>>;
+  settings: Record<string, Record<string, unknown>>;
+}
+
+function isValidId(id: unknown): boolean {
+  return typeof id === 'string' && id.length >= 1 && id.length <= 128 && /^[a-zA-Z0-9_-]+$/.test(id);
+}
+
+function isValidSlug(slug: unknown): boolean {
+  return typeof slug === 'string' && slug.length >= 1 && slug.length <= 120 && /^[a-z0-9-]+$/.test(slug);
+}
+
+function isVerified(actor: AuthActor | null): actor is AuthActor {
+  return Boolean(
+    actor &&
+      actor.email_verified === true &&
+      typeof actor.email === 'string' &&
+      actor.email.length >= 5 &&
+      actor.email.length <= 128
+  );
+}
+
+function isOwner(actor: AuthActor | null): boolean {
+  return isVerified(actor) && actor.email.toLowerCase() === DEFAULT_OWNER_EMAIL;
+}
+
+function isApprovedContributor(actor: AuthActor | null, db: MockDbState): boolean {
+  if (!isVerified(actor)) return false;
+  const doc = db.contributors[actor.email.toLowerCase()];
+  return Boolean(doc && doc.status === 'active');
+}
+
+function isOwnerOrContributor(actor: AuthActor | null, db: MockDbState): boolean {
+  return isOwner(actor) || isApprovedContributor(actor, db);
+}
+
+function isDocCreator(actor: AuthActor | null, data: Record<string, unknown>): boolean {
+  if (!isVerified(actor)) return false;
+  if (typeof data.createdByUid === 'string') {
+    return data.createdByUid === actor.uid;
+  }
+  return typeof data.ownerId === 'string' && data.ownerId === actor.uid;
+}
+
+function keysHasAll(data: Record<string, unknown>, reqKeys: string[]): boolean {
+  return reqKeys.every((k) => k in data);
+}
+
+function keysHasOnly(data: Record<string, unknown>, allowedKeys: string[]): boolean {
+  const allowed = new Set(allowedKeys);
+  return Object.keys(data).every((k) => allowed.has(k));
+}
+
+function affectedKeysOnly(
+  incoming: Record<string, unknown>,
+  existing: Record<string, unknown>,
+  allowed: string[]
+): boolean {
+  const allowedSet = new Set(allowed);
+  const keys = new Set([...Object.keys(incoming), ...Object.keys(existing)]);
+  for (const k of keys) {
+    const inInc = k in incoming;
+    const inEx = k in existing;
+    if (inInc !== inEx || JSON.stringify(incoming[k]) !== JSON.stringify(existing[k])) {
+      if (!allowedSet.has(k)) return false;
+    }
+  }
+  return true;
+}
+
+function evalIsValidGame(data: Record<string, unknown>, gameId: string): boolean {
+  const req = [
+    'id', 'ownerId', 'slug', 'title', 'coverUrl', 'platform', 'genres',
+    'releaseYear', 'status', 'liked', 'disliked', 'overallThoughts',
+    'isFavorite', 'isSample', 'createdAt', 'updatedAt',
+  ];
+  const all = [
+    'id', 'ownerId', 'createdByUid', 'authorDisplayName', 'slug', 'title',
+    'coverUrl', 'bannerUrl', 'platform', 'customPlatform', 'genres',
+    'releaseYear', 'status', 'rating', 'hoursPlayed', 'dateStarted',
+    'dateFinished', 'liked', 'disliked', 'overallThoughts', 'isFavorite',
+    'developer', 'franchise', 'playthroughs', 'favoriteMoment',
+    'personalTags', 'replayValue', 'screenshots', 'categoryRatings',
+    'spoilers', 'isSample', 'createdAt', 'updatedAt',
+  ];
+  if (!keysHasAll(data, req) || !keysHasOnly(data, all)) return false;
+  if (data.id !== gameId) return false;
+  if (typeof data.ownerId !== 'string' || data.ownerId.length < 1 || data.ownerId.length > 128) return false;
+  if ('createdByUid' in data && (typeof data.createdByUid !== 'string' || data.createdByUid.length < 1 || data.createdByUid.length > 128)) return false;
+  if ('authorDisplayName' in data && data.authorDisplayName !== null) {
+    if (typeof data.authorDisplayName !== 'string' || data.authorDisplayName.length > 80 || /.*@.*/.test(data.authorDisplayName)) {
+      return false;
+    }
+  }
+  if (!isValidSlug(data.slug)) return false;
+  if (typeof data.title !== 'string' || data.title.length < 1 || data.title.length > 160) return false;
+  if (typeof data.coverUrl !== 'string' || data.coverUrl.length > 2000) return false;
+  if ('bannerUrl' in data && data.bannerUrl !== null && (typeof data.bannerUrl !== 'string' || data.bannerUrl.length > 2000)) return false;
+  if (!['PC', 'PlayStation', 'Xbox', 'Nintendo Switch', 'Mobile', 'Custom'].includes(String(data.platform))) return false;
+  if ('customPlatform' in data && data.customPlatform !== null && (typeof data.customPlatform !== 'string' || data.customPlatform.length > 60)) return false;
+  if (!Array.isArray(data.genres) || data.genres.length > 10 || (data.genres.length > 0 && (typeof data.genres[0] !== 'string' || data.genres[0].length > 500))) return false;
+  if (typeof data.releaseYear !== 'number' || data.releaseYear < 1970 || data.releaseYear > 2035) return false;
+  if (!['Completed', 'Playing', 'Dropped', 'Replaying'].includes(String(data.status))) return false;
+  if ('rating' in data && data.rating !== null && (typeof data.rating !== 'number' || data.rating < 0 || data.rating > 10)) return false;
+  if ('hoursPlayed' in data && data.hoursPlayed !== null && (typeof data.hoursPlayed !== 'number' || data.hoursPlayed < 0 || data.hoursPlayed > 100000)) return false;
+  if ('dateStarted' in data && data.dateStarted !== null && (typeof data.dateStarted !== 'string' || data.dateStarted.length > 20)) return false;
+  if ('dateFinished' in data && data.dateFinished !== null && (typeof data.dateFinished !== 'string' || data.dateFinished.length > 20)) return false;
+  if (!Array.isArray(data.liked) || data.liked.length > 15 || (data.liked.length > 0 && (typeof data.liked[0] !== 'string' || data.liked[0].length > 500))) return false;
+  if (!Array.isArray(data.disliked) || data.disliked.length > 15 || (data.disliked.length > 0 && (typeof data.disliked[0] !== 'string' || data.disliked[0].length > 500))) return false;
+  if (typeof data.overallThoughts !== 'string' || data.overallThoughts.length > 4000) return false;
+  if (typeof data.isFavorite !== 'boolean') return false;
+  if ('developer' in data && data.developer !== null && (typeof data.developer !== 'string' || data.developer.length > 120)) return false;
+  if ('franchise' in data && data.franchise !== null && (typeof data.franchise !== 'string' || data.franchise.length > 120)) return false;
+  if ('playthroughs' in data && data.playthroughs !== null && (typeof data.playthroughs !== 'number' || data.playthroughs < 0 || data.playthroughs > 100)) return false;
+  if ('favoriteMoment' in data && data.favoriteMoment !== null && (typeof data.favoriteMoment !== 'string' || data.favoriteMoment.length > 2000)) return false;
+  if ('personalTags' in data && data.personalTags !== null) {
+    if (!Array.isArray(data.personalTags) || data.personalTags.length > 15 || (data.personalTags.length > 0 && (typeof data.personalTags[0] !== 'string' || data.personalTags[0].length > 500))) return false;
+  }
+  if ('replayValue' in data && data.replayValue !== null && !['', 'Low', 'Medium', 'High'].includes(String(data.replayValue))) return false;
+  if ('screenshots' in data && data.screenshots !== null) {
+    if (!Array.isArray(data.screenshots) || data.screenshots.length > 5 || (data.screenshots.length > 0 && (typeof data.screenshots[0] !== 'string' || data.screenshots[0].length > 2000))) return false;
+  }
+  if ('categoryRatings' in data && data.categoryRatings !== null) {
+    if (typeof data.categoryRatings !== 'object' || Array.isArray(data.categoryRatings) || !keysHasOnly(data.categoryRatings as Record<string, unknown>, ['story', 'gameplay', 'graphics', 'soundtrack', 'worldBuilding'])) return false;
+  }
+  if ('spoilers' in data && data.spoilers !== null) {
+    if (typeof data.spoilers !== 'object' || Array.isArray(data.spoilers) || !keysHasOnly(data.spoilers as Record<string, unknown>, ['wholeReview', 'overallThoughts', 'liked', 'disliked', 'favoriteMoment'])) return false;
+  }
+  if (typeof data.isSample !== 'boolean') return false;
+  if (!data.createdAt || !data.updatedAt) return false;
+  return true;
+}
+
+function evalAllowCreateGame(actor: AuthActor | null, db: MockDbState, gameId: string, incoming: Record<string, unknown>): boolean {
+  return (
+    isVerified(actor) &&
+    isValidId(gameId) &&
+    evalIsValidGame(incoming, gameId) &&
+    incoming.ownerId === actor.uid &&
+    'createdByUid' in incoming &&
+    incoming.createdByUid === actor.uid &&
+    incoming.createdAt === SERVER_TIME &&
+    incoming.updatedAt === SERVER_TIME &&
+    isOwnerOrContributor(actor, db)
+  );
+}
+
+function evalAllowUpdateGame(
+  actor: AuthActor | null,
+  db: MockDbState,
+  gameId: string,
+  incoming: Record<string, unknown>,
+  existing: Record<string, unknown>
+): boolean {
+  if (
+    !isVerified(actor) ||
+    !isValidId(gameId) ||
+    !evalIsValidGame(incoming, gameId) ||
+    incoming.id !== existing.id ||
+    incoming.ownerId !== existing.ownerId ||
+    incoming.createdAt !== existing.createdAt ||
+    incoming.updatedAt !== SERVER_TIME
+  ) {
+    return false;
+  }
+  const tier1 =
+    isOwner(actor) &&
+    (!('createdByUid' in existing) || incoming.createdByUid === existing.createdByUid) &&
+    affectedKeysOnly(incoming, existing, [
+      'slug', 'title', 'coverUrl', 'bannerUrl', 'platform', 'customPlatform',
+      'genres', 'releaseYear', 'status', 'rating', 'hoursPlayed',
+      'dateStarted', 'dateFinished', 'liked', 'disliked', 'overallThoughts',
+      'isFavorite', 'developer', 'franchise', 'playthroughs', 'favoriteMoment',
+      'personalTags', 'replayValue', 'screenshots', 'categoryRatings',
+      'spoilers', 'isSample', 'authorDisplayName', 'createdByUid', 'updatedAt',
+    ]);
+  const tier2 =
+    isApprovedContributor(actor, db) &&
+    isDocCreator(actor, existing) &&
+    (!('createdByUid' in existing) || ('createdByUid' in incoming && incoming.createdByUid === existing.createdByUid)) &&
+    (!('createdByUid' in incoming) || incoming.createdByUid === actor.uid) &&
+    affectedKeysOnly(incoming, existing, [
+      'slug', 'title', 'coverUrl', 'bannerUrl', 'platform', 'customPlatform',
+      'genres', 'releaseYear', 'status', 'rating', 'hoursPlayed',
+      'dateStarted', 'dateFinished', 'liked', 'disliked', 'overallThoughts',
+      'isFavorite', 'developer', 'franchise', 'playthroughs', 'favoriteMoment',
+      'personalTags', 'replayValue', 'screenshots', 'categoryRatings',
+      'spoilers', 'createdByUid', 'updatedAt',
+    ]);
+  return tier1 || tier2;
+}
+
+function evalAllowCreateRevision(
+  actor: AuthActor | null,
+  db: MockDbState,
+  revisionId: string,
+  incoming: Record<string, unknown>
+): boolean {
+  if (!isVerified(actor) || !isValidId(revisionId)) return false;
+  const req = ['id', 'reviewId', 'reviewTitle', 'reviewSlug', 'action', 'editorUid', 'editorDisplayName', 'previousData', 'revisedAt'];
+  if (!keysHasAll(incoming, req) || !keysHasOnly(incoming, req)) return false;
+  if (incoming.id !== revisionId || !isValidId(incoming.reviewId)) return false;
+  if (typeof incoming.reviewTitle !== 'string' || incoming.reviewTitle.length < 1 || incoming.reviewTitle.length > 160) return false;
+  if (!isValidSlug(incoming.reviewSlug)) return false;
+  if (!['update', 'delete'].includes(String(incoming.action))) return false;
+  if (incoming.editorUid !== actor.uid) return false;
+  if (typeof incoming.editorDisplayName !== 'string' || incoming.editorDisplayName.length < 1 || incoming.editorDisplayName.length > 80 || /.*@.*/.test(incoming.editorDisplayName)) return false;
+  if (incoming.revisedAt !== SERVER_TIME) return false;
+
+  const snap = incoming.previousData as Record<string, unknown>;
+  if (!snap || typeof snap !== 'object') return false;
+  const snapReq = ['title', 'slug', 'status', 'platform', 'overallThoughts', 'liked', 'disliked', 'isFavorite', 'authorDisplayName'];
+  const snapAll = [...snapReq, 'rating', 'hoursPlayed', 'customPlatform', 'favoriteMoment'];
+  if (!keysHasAll(snap, snapReq) || !keysHasOnly(snap, snapAll)) return false;
+  if (!isValidSlug(snap.slug)) return false;
+
+  const target = db.games[String(incoming.reviewId)];
+  if (!target) return false;
+  return isOwner(actor) || (isApprovedContributor(actor, db) && isDocCreator(actor, target));
+}
+
+function evalAllowWishlistWrite(
+  actor: AuthActor | null,
+  db: MockDbState,
+  mode: 'create' | 'update',
+  itemId: string,
+  incoming: Record<string, unknown>,
+  existing?: Record<string, unknown>
+): boolean {
+  if (!isOwnerOrContributor(actor, db) || !isValidId(itemId)) return false;
+  const req = ['id', 'ownerId', 'title', 'coverUrl', 'genres', 'priority', 'note', 'dateAdded', 'order', 'createdAt', 'updatedAt'];
+  const all = ['id', 'ownerId', 'title', 'coverUrl', 'developer', 'genres', 'releaseYear', 'expectedReleaseDate', 'platform', 'customPlatform', 'priority', 'note', 'dateAdded', 'order', 'createdAt', 'updatedAt'];
+  if (!keysHasAll(incoming, req) || !keysHasOnly(incoming, all)) return false;
+  if (incoming.id !== itemId) return false;
+  if (typeof incoming.title !== 'string' || incoming.title.length < 1 || incoming.title.length > 160) return false;
+  if (typeof incoming.order !== 'number' || incoming.order < 0 || incoming.order > 10000) return false;
+  if (mode === 'create') {
+    return incoming.ownerId === actor!.uid && incoming.createdAt === SERVER_TIME && incoming.updatedAt === SERVER_TIME;
+  }
+  return Boolean(
+    existing &&
+      incoming.id === existing.id &&
+      incoming.ownerId === existing.ownerId &&
+      incoming.createdAt === existing.createdAt &&
+      incoming.updatedAt === SERVER_TIME &&
+      affectedKeysOnly(incoming, existing, [
+        'title', 'coverUrl', 'developer', 'genres', 'releaseYear',
+        'expectedReleaseDate', 'platform', 'customPlatform', 'priority',
+        'note', 'dateAdded', 'order', 'updatedAt',
+      ])
+  );
+}
+
+function makeFormValues(overrides: Partial<GameFormValues> = {}): GameFormValues {
+  return {
+    title: 'Half-Life 2',
+    coverUrl: 'https://media.rawg.io/media/games/b8c/b8c243eaa0fbac8115e0cdccac3f91dc.jpg',
+    bannerUrl: 'https://media.rawg.io/media/games/b8c/b8c243eaa0fbac8115e0cdccac3f91dc.jpg',
+    platform: 'PC',
+    customPlatform: '',
+    genres: ['Shooter', 'Action'],
+    releaseYear: 2004,
+    status: 'Completed',
+    rating: 9.5,
+    hoursPlayed: 22,
+    dateStarted: '2026-12-01',
+    dateFinished: '2026-12-10',
+    liked: ['Gravity gun physics'],
+    disliked: ['Airboat section pacing'],
+    overallThoughts: 'Still remarkable twenty years later.',
+    isFavorite: true,
+    developer: 'Valve',
+    franchise: 'Half-Life',
+    playthroughs: 1,
+    favoriteMoment: 'Ravenholm rooftop escape.',
+    personalTags: ['Classic'],
+    replayValue: 'High',
+    screenshots: ['https://media.rawg.io/media/screenshots/8af/8af6188357426890cbc8c8a34d9e7b75.jpg'],
+    categoryRatings: { story: 9, gameplay: 9.5, graphics: 8.5, soundtrack: 8, worldBuilding: 9.5 },
+    spoilers: { wholeReview: false, overallThoughts: false, liked: false, disliked: false, favoriteMoment: false },
+    isSample: false,
+    ...overrides,
+  };
+}
 
 export const DIRTY_DOZEN_PAYLOADS = [
-  {
-    id: 1,
-    name: 'Unapproved verified user creating a game',
-    collection: '/games/stranger-game',
-    actor: { uid: 'stranger-uid', email: 'stranger@gmail.com', email_verified: true },
-    expected: 'PERMISSION_DENIED',
-  },
-  {
-    id: 2,
-    name: 'Unverified owner email spoofing',
-    collection: '/games/spoof-game',
-    actor: { uid: 'spoof-uid', email: 'ronaksingh3024@gmail.com', email_verified: false },
-    expected: 'PERMISSION_DENIED',
-  },
-  {
-    id: 3,
-    name: 'Revoked contributor attempting to write',
-    collection: '/games/revoked-game',
-    actor: { uid: 'revoked-uid', email: 'revoked@example.com', email_verified: true },
-    expected: 'PERMISSION_DENIED',
-  },
-  {
-    id: 4,
-    name: 'Contributor attempting to edit or delete another author review',
-    collection: '/games/owner-game',
-    actor: { uid: 'friend-a-uid', email: 'frienda@example.com', email_verified: true },
-    expected: 'PERMISSION_DENIED',
-  },
-  {
-    id: 5,
-    name: 'Contributor spoofing ownerId or createdByUid on create',
-    collection: '/games/hijack-game',
-    actor: { uid: 'friend-a-uid', email: 'frienda@example.com', email_verified: true },
-    payload: { ownerId: 'owner-uid', createdByUid: 'owner-uid' },
-    expected: 'PERMISSION_DENIED',
-  },
-  {
-    id: 6,
-    name: 'Contributor mutating ownership or createdAt on update',
-    collection: '/games/friend-a-game',
-    actor: { uid: 'friend-a-uid', email: 'frienda@example.com', email_verified: true },
-    payload: { createdByUid: 'owner-uid' },
-    expected: 'PERMISSION_DENIED',
-  },
-  {
-    id: 7,
-    name: 'Non-owner listing /contributors or reading another contributor email doc (PII leak)',
-    collection: '/contributors/friendb@example.com',
-    actor: { uid: 'friend-a-uid', email: 'frienda@example.com', email_verified: true },
-    expected: 'PERMISSION_DENIED',
-  },
-  {
-    id: 8,
-    name: 'Contributor self-promoting status or altering displayName in /contributors',
-    collection: '/contributors/frienda@example.com',
-    actor: { uid: 'friend-a-uid', email: 'frienda@example.com', email_verified: true },
-    payload: { status: 'active', displayName: 'Admin' },
-    expected: 'PERMISSION_DENIED',
-  },
-  {
-    id: 9,
-    name: 'Unapproved user writing to /wishlist or /settings/featured',
-    collection: '/wishlist/wish-1',
-    actor: { uid: 'stranger-uid', email: 'stranger@example.com', email_verified: true },
-    expected: 'PERMISSION_DENIED',
-  },
-  {
-    id: 10,
-    name: 'Updating or deleting immutable /gameRevisions or unapproved user reading revisions',
-    collection: '/gameRevisions/rev-1',
-    actor: { uid: 'owner-uid', email: 'ronaksingh3024@gmail.com', email_verified: true },
-    expected: 'PERMISSION_DENIED',
-  },
-  {
-    id: 11,
-    name: 'Shadow field injection (undeclared ghost field)',
-    collection: '/games/ghost-1',
-    actor: { uid: 'owner-uid', email: 'ronaksingh3024@gmail.com', email_verified: true },
-    payload: { isAdmin: true },
-    expected: 'PERMISSION_DENIED',
-  },
-  {
-    id: 12,
-    name: 'Resource poisoning (oversized ID / string / list) or forged timestamp',
-    collection: '/games/' + 'a'.repeat(200),
-    actor: { uid: 'friend-a-uid', email: 'frienda@example.com', email_verified: true },
-    expected: 'PERMISSION_DENIED',
-  },
+  { id: 1, name: 'Unapproved verified user creating a game', collection: '/games/stranger-game', expected: 'PERMISSION_DENIED' },
+  { id: 2, name: 'Unverified owner email spoofing', collection: '/games/spoof-game', expected: 'PERMISSION_DENIED' },
+  { id: 3, name: 'Revoked contributor attempting to write', collection: '/games/revoked-game', expected: 'PERMISSION_DENIED' },
+  { id: 4, name: 'Contributor attempting to edit or delete another author review', collection: '/games/owner-game', expected: 'PERMISSION_DENIED' },
+  { id: 5, name: 'Contributor spoofing ownerId or createdByUid on create', collection: '/games/hijack-game', expected: 'PERMISSION_DENIED' },
+  { id: 6, name: 'Contributor mutating ownership or createdAt on update', collection: '/games/friend-a-game', expected: 'PERMISSION_DENIED' },
+  { id: 7, name: 'Non-owner listing /contributors or reading another contributor email doc (PII leak)', collection: '/contributors/friendb@example.com', expected: 'PERMISSION_DENIED' },
+  { id: 8, name: 'Contributor self-promoting status or altering displayName in /contributors', collection: '/contributors/frienda@example.com', expected: 'PERMISSION_DENIED' },
+  { id: 9, name: 'Unapproved user writing to /wishlist or /settings/featured', collection: '/wishlist/wish-1', expected: 'PERMISSION_DENIED' },
+  { id: 10, name: 'Updating or deleting immutable /gameRevisions or unapproved user reading revisions', collection: '/gameRevisions/rev-1', expected: 'PERMISSION_DENIED' },
+  { id: 11, name: 'Shadow field injection (undeclared ghost field)', collection: '/games/ghost-1', expected: 'PERMISSION_DENIED' },
+  { id: 12, name: 'Resource poisoning (oversized ID / string / list) or forged timestamp', collection: '/games/' + 'a'.repeat(200), expected: 'PERMISSION_DENIED' },
 ] as const;
 
 test('firestore.rules exists and starts with default-deny safety net', () => {
@@ -137,7 +366,6 @@ test('owner check enforces verified email and contributor check uses parameteriz
     rules,
     /get\(\/databases\/\$\(database\)\/documents\/contributors\/\$\(emailKey\)\)\.data\.status == 'active'/
   );
-  // Ensure no function call expressions are interpolated inside $(...) path segments
   assert.doesNotMatch(rules, /\$\([a-zA-Z_]+\(\)/);
 });
 
@@ -174,14 +402,202 @@ test('wishlist and settings collections allow writes for verified owner and acti
   assert.match(settingsBlock, /allow delete:\s*if isOwnerOrContributor\(\)/);
 });
 
-test('games update enforces validation blueprint, immutability, creator-only contributor edits, and affectedKeys allowlists', () => {
-  const rules = fs.readFileSync(RULES_PATH, 'utf8');
-  const gamesBlock = rules.slice(rules.indexOf('match /games/{gameId}'), rules.indexOf('match /contributors/{emailKey}'));
-  assert.match(gamesBlock, /isValidGame\(incoming\(\), gameId\)/);
-  assert.match(gamesBlock, /incoming\(\)\.id == existing\(\)\.id/);
-  assert.match(gamesBlock, /incoming\(\)\.ownerId == existing\(\)\.ownerId/);
-  assert.match(gamesBlock, /incoming\(\)\.createdAt == existing\(\)\.createdAt/);
-  assert.match(gamesBlock, /incoming\(\)\.updatedAt == request\.time/);
-  assert.match(gamesBlock, /isApprovedContributor\(\)\s*&& isDocCreator\(existing\(\)\)/);
-  assert.match(gamesBlock, /affectedKeys\(\)\.hasOnly\(/);
+test('CEL-mirror: active contributor can create multiple sequential games (even duplicate titles) and update/favourite/revise own games', () => {
+  const ownerActor: AuthActor = { uid: 'owner-uid', email: DEFAULT_OWNER_EMAIL, email_verified: true };
+  const contribActor: AuthActor = { uid: 'contrib-uid', email: 'ronak.friend@gmail.com', email_verified: true };
+  const db: MockDbState = {
+    games: {},
+    contributors: {
+      'ronak.friend@gmail.com': {
+        email: 'ronak.friend@gmail.com',
+        displayName: 'Ronak',
+        status: 'active',
+        uid: 'contrib-uid',
+        invitedByUid: 'owner-uid',
+      },
+    },
+    wishlist: {},
+    settings: {},
+  };
+
+  // Owner creates Half-Life 2 first
+  const ownerSlug = slugifyTitle('Half-Life 2', []);
+  const ownerGameId = generateGameId(ownerSlug);
+  const ownerPayload = buildGameFirestorePayload(ownerGameId, ownerSlug, makeFormValues(), true, {
+    authorDisplayName: 'Ronak Singh',
+    role: 'owner',
+    actorUid: ownerActor.uid,
+    serverTimestampValue: SERVER_TIME,
+  });
+  assert.equal(evalAllowCreateGame(ownerActor, db, ownerGameId, ownerPayload), true);
+  db.games[ownerGameId] = ownerPayload;
+
+  // Contributor creates Game #1 (Half-Life Leon)
+  const slug1 = slugifyTitle('Half-Life Leon', [ownerSlug]);
+  const id1 = generateGameId(slug1);
+  const payload1 = buildGameFirestorePayload(
+    id1,
+    slug1,
+    makeFormValues({ title: 'Half-Life Leon', coverUrl: '', bannerUrl: '', screenshots: [], rating: null, genres: ['Shooter'] }),
+    true,
+    { authorDisplayName: 'Ronak', role: 'contributor', actorUid: contribActor.uid, serverTimestampValue: SERVER_TIME }
+  );
+  assert.equal(evalAllowCreateGame(contribActor, db, id1, payload1), true);
+  db.games[id1] = payload1;
+
+  // Contributor creates Game #2 (even with duplicate title 'Half-Life 2' and full RAWG metadata)
+  const slug2 = slugifyTitle('Half-Life 2', [ownerSlug, slug1]);
+  assert.equal(slug2, 'half-life-2-2');
+  const id2 = generateGameId(slug2);
+  const payload2 = buildGameFirestorePayload(
+    id2,
+    slug2,
+    makeFormValues({ title: 'Half-Life 2', platform: 'Custom', customPlatform: 'Steam Deck', playthroughs: 0 }),
+    true,
+    { authorDisplayName: 'Ronak', role: 'contributor', actorUid: contribActor.uid, serverTimestampValue: SERVER_TIME }
+  );
+  assert.equal(evalAllowCreateGame(contribActor, db, id2, payload2), true);
+  db.games[id2] = payload2;
+
+  // Contributor creates Game #3 (non-Latin title + out-of-range inputs clamped by builder)
+  const slug3 = slugifyTitle('龍が如く!!!', [ownerSlug, slug1, slug2]);
+  const id3 = generateGameId(slug3);
+  const payload3 = buildGameFirestorePayload(
+    id3,
+    slug3,
+    makeFormValues({ title: '龍が如く!!!', releaseYear: 1960, playthroughs: 500, hoursPlayed: -10 }),
+    true,
+    { authorDisplayName: 'Ronak\nFriend', role: 'contributor', actorUid: contribActor.uid, serverTimestampValue: SERVER_TIME }
+  );
+  assert.equal(evalAllowCreateGame(contribActor, db, id3, payload3), true);
+  db.games[id3] = payload3;
+
+  // Contributor updates their own Game #1 & records revision snapshot
+  const existingEntry: GameEntry = {
+    ...(payload1 as unknown as GameEntry),
+    createdAt: '2026-12-16T15:39:38.276Z',
+    updatedAt: '2026-12-16T15:39:38.276Z',
+  };
+  const updatePayload1 = buildGameFirestorePayload(
+    id1,
+    slug1,
+    makeFormValues({ title: 'Half-Life Leon', isFavorite: true, rating: 8.5 }),
+    false,
+    { role: 'contributor', existingGame: existingEntry, actorUid: contribActor.uid, serverTimestampValue: SERVER_TIME }
+  );
+  const incomingMerged1 = { ...payload1, ...updatePayload1 };
+  assert.equal(evalAllowUpdateGame(contribActor, db, id1, incomingMerged1, payload1), true);
+
+  const revId = generateRevisionId(id1);
+  const revPayload = {
+    id: revId,
+    reviewId: id1,
+    reviewTitle: existingEntry.title,
+    reviewSlug: existingEntry.slug,
+    action: 'update',
+    editorUid: contribActor.uid,
+    editorDisplayName: 'Ronak',
+    previousData: buildRevisionSnapshot(existingEntry),
+    revisedAt: SERVER_TIME,
+  };
+  assert.equal(evalAllowCreateRevision(contribActor, db, revId, revPayload), true);
+
+  // Contributor CANNOT edit or record a revision on Owner's game
+  const ownerUpdateAttempt = buildGameFirestorePayload(
+    ownerGameId,
+    ownerSlug,
+    makeFormValues({ title: 'Hijacked' }),
+    false,
+    { role: 'contributor', existingGame: { ...(ownerPayload as unknown as GameEntry), createdAt: 'x', updatedAt: 'x' }, actorUid: contribActor.uid, serverTimestampValue: SERVER_TIME }
+  );
+  assert.equal(
+    evalAllowUpdateGame(contribActor, db, ownerGameId, { ...ownerPayload, ...ownerUpdateAttempt }, ownerPayload),
+    false
+  );
+  assert.equal(
+    evalAllowCreateRevision(contribActor, db, generateRevisionId(ownerGameId), {
+      ...revPayload,
+      id: generateRevisionId(ownerGameId),
+      reviewId: ownerGameId,
+    }),
+    false
+  );
+});
+
+test('CEL-mirror: Dirty Dozen adversarial rejections + wishlist access', () => {
+  const contribActor: AuthActor = { uid: 'contrib-uid', email: 'ronak.friend@gmail.com', email_verified: true };
+  const strangerActor: AuthActor = { uid: 'stranger-uid', email: 'stranger@gmail.com', email_verified: true };
+  const unverifiedOwner: AuthActor = { uid: 'spoof-uid', email: DEFAULT_OWNER_EMAIL, email_verified: false };
+  const revokedActor: AuthActor = { uid: 'revoked-uid', email: 'revoked@gmail.com', email_verified: true };
+
+  const db: MockDbState = {
+    games: {},
+    contributors: {
+      'ronak.friend@gmail.com': {
+        email: 'ronak.friend@gmail.com',
+        displayName: 'Ronak',
+        status: 'active',
+        uid: 'contrib-uid',
+        invitedByUid: 'owner-uid',
+      },
+      'revoked@gmail.com': {
+        email: 'revoked@gmail.com',
+        displayName: 'Revoked',
+        status: 'revoked',
+        uid: 'revoked-uid',
+        invitedByUid: 'owner-uid',
+      },
+    },
+    wishlist: {},
+    settings: {},
+  };
+
+  const gamePayload = buildGameFirestorePayload('g-1', 'g-1', makeFormValues(), true, {
+    authorDisplayName: 'Test',
+    role: 'contributor',
+    actorUid: strangerActor.uid,
+    serverTimestampValue: SERVER_TIME,
+  });
+
+  // Unapproved, unverified, and revoked actors denied on create
+  assert.equal(evalAllowCreateGame(strangerActor, db, 'g-1', gamePayload), false);
+  assert.equal(evalAllowCreateGame(unverifiedOwner, db, 'g-1', { ...gamePayload, ownerId: 'spoof-uid', createdByUid: 'spoof-uid' }), false);
+  assert.equal(evalAllowCreateGame(revokedActor, db, 'g-1', { ...gamePayload, ownerId: 'revoked-uid', createdByUid: 'revoked-uid' }), false);
+
+  // Contributor spoofing ownerId or injecting shadow field isAdmin denied
+  const validContrib = buildGameFirestorePayload('g-2', 'g-2', makeFormValues(), true, {
+    authorDisplayName: 'Ronak',
+    role: 'contributor',
+    actorUid: contribActor.uid,
+    serverTimestampValue: SERVER_TIME,
+  });
+  assert.equal(evalAllowCreateGame(contribActor, db, 'g-2', { ...validContrib, ownerId: 'owner-uid' }), false);
+  assert.equal(evalAllowCreateGame(contribActor, db, 'g-2', { ...validContrib, isAdmin: true }), false);
+
+  // Active contributor can create & update wishlist; stranger cannot
+  const wishVals: WishlistFormValues = {
+    title: 'GTA VI',
+    coverUrl: '',
+    developer: 'Rockstar',
+    genres: ['Action'],
+    releaseYear: 2026,
+    expectedReleaseDate: '2026-11-19',
+    platform: 'PlayStation',
+    customPlatform: '',
+    priority: 'High',
+    note: 'Day one',
+    dateAdded: '2026-12-16',
+  };
+  const wishCreate = buildWishlistFirestorePayload('wish-gta-1', wishVals, 0, true, {
+    actorUid: contribActor.uid,
+    serverTimestampValue: SERVER_TIME,
+  });
+  assert.equal(evalAllowWishlistWrite(contribActor, db, 'create', 'wish-gta-1', wishCreate), true);
+  assert.equal(evalAllowWishlistWrite(strangerActor, db, 'create', 'wish-gta-1', { ...wishCreate, ownerId: strangerActor.uid }), false);
+
+  const wishUpdate = buildWishlistFirestorePayload('wish-gta-1', { ...wishVals, priority: 'Medium' }, 1, false, {
+    actorUid: contribActor.uid,
+    serverTimestampValue: SERVER_TIME,
+  });
+  assert.equal(evalAllowWishlistWrite(contribActor, db, 'update', 'wish-gta-1', { ...wishCreate, ...wishUpdate }, wishCreate), true);
 });

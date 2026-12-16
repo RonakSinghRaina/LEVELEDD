@@ -26,10 +26,12 @@ import {
   type RawgSearchResult,
   type ReplayValue,
 } from '../types/game';
+import { useAuth } from '../context/AuthContext';
 import { useGames } from '../context/GamesContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { EASE_EDITORIAL, SPRING_FAVORITE, SPRING_MODAL } from '../lib/motion';
 import { searchRawgGames } from '../lib/rawg';
+import { formatFirestoreActionError } from '../utils/contributorHelpers';
 import { validateGameForm } from '../utils/gameCalculations';
 import { GameCard } from './GameCard';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -114,6 +116,7 @@ function buildInitialValues(mode: 'create' | 'edit' | 'duplicate', target: GameE
 }
 
 export function GameEditorModal() {
+  const { user } = useAuth();
   const { editorState, closeEditor, saveGame, showToast } = useGames();
   const { prefersReducedMotion } = useMotionPreferences();
   const navigate = useNavigate();
@@ -292,22 +295,10 @@ export function GameEditorModal() {
       closeEditor();
       navigate(`/games/${saved.slug}`);
     } catch (err) {
-      let toastMessage = 'Failed to save game to Firestore.';
-      if (err instanceof Error) {
-        try {
-          const parsed = JSON.parse(err.message) as { error?: string };
-          const rawErr = parsed?.error || err.message;
-          if (rawErr.toLowerCase().includes('insufficient permissions')) {
-            toastMessage =
-              'Missing or insufficient permissions. Ensure your Google account is an Active contributor and try signing out and back in.';
-          } else {
-            toastMessage = rawErr;
-          }
-        } catch {
-          toastMessage = err.message;
-        }
-      }
-      showToast(toastMessage, 'error');
+      showToast(
+        formatFirestoreActionError(err, 'Failed to save game to Firestore.', user?.email),
+        'error'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -665,6 +656,7 @@ export function GameEditorModal() {
                       <span>Add</span>
                     </button>
                   </div>
+                  {errors.genres && <p className="text-xs text-rose-600 dark:text-rose-400">{errors.genres}</p>}
 
                   {values.genres.length > 0 && (
                     <div className="flex flex-wrap gap-2 pt-1">
@@ -780,6 +772,9 @@ export function GameEditorModal() {
                       placeholder="1"
                       className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 font-mono text-sm text-ink focus:border-accent focus:outline-none"
                     />
+                    {errors.playthroughs && (
+                      <p className="text-xs text-rose-600 dark:text-rose-400">{errors.playthroughs}</p>
+                    )}
                   </div>
                 </div>
 
@@ -1186,6 +1181,9 @@ export function GameEditorModal() {
                       placeholder="e.g. FromSoftware"
                       className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink focus:border-accent focus:outline-none"
                     />
+                    {errors.developer && (
+                      <p className="text-xs text-rose-600 dark:text-rose-400">{errors.developer}</p>
+                    )}
                   </div>
                   <div className="space-y-1.5">
                     <label htmlFor="field-franchise" className="block text-xs font-medium text-ink">
@@ -1199,6 +1197,9 @@ export function GameEditorModal() {
                       placeholder="e.g. The Witcher"
                       className="min-h-[42px] w-full border border-hairline bg-surface px-3.5 text-sm text-ink focus:border-accent focus:outline-none"
                     />
+                    {errors.franchise && (
+                      <p className="text-xs text-rose-600 dark:text-rose-400">{errors.franchise}</p>
+                    )}
                   </div>
                 </div>
 

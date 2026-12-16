@@ -134,6 +134,45 @@ export async function fetchContributorByEmail(email: string): Promise<Contributo
   }
 }
 
+export function subscribeContributorByEmail(
+  email: string,
+  onData: (record: ContributorRecord | null) => void,
+  onError: (error: Error) => void
+): () => void {
+  const emailKey = normalizeEmail(email);
+  if (!isValidEmailAddress(emailKey)) {
+    onData(null);
+    return () => {};
+  }
+  const ref = doc(db, CONTRIBUTORS_COLLECTION, emailKey);
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (!snap.exists()) {
+        onData(null);
+        return;
+      }
+      onData(deserializeContributor(snap.id, snap.data()));
+    },
+    (error) => {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code: string }).code)
+          : '';
+      const msg = error instanceof Error ? error.message : String(error);
+      if (
+        code === 'permission-denied' ||
+        msg.toLowerCase().includes('insufficient permissions') ||
+        msg.includes('PERMISSION_DENIED')
+      ) {
+        onData(null);
+        return;
+      }
+      onError(error instanceof Error ? error : new Error(String(error)));
+    }
+  );
+}
+
 export async function claimContributorJoin(email: string, uid: string): Promise<void> {
   const emailKey = normalizeEmail(email);
   if (!isValidEmailAddress(emailKey) || !uid) return;

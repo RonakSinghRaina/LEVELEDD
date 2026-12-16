@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, ArrowRight, Loader2, X } from 'lucide-react';
 import { GAME_STATUSES, type GameStatus } from '../types/game';
+import { useAuth } from '../context/AuthContext';
 import { useGames } from '../context/GamesContext';
 import { useWishlist } from '../context/WishlistContext';
 import { CoverArtwork } from './CoverArtwork';
+import { formatFirestoreActionError } from '../utils/contributorHelpers';
 import {
   findDuplicateInCollection,
   getDisplayWishlistPlatform,
@@ -13,6 +15,7 @@ import {
 import { EASE_EDITORIAL } from '../lib/motion';
 
 export function MoveToCollectionModal() {
+  const { user } = useAuth();
   const { games } = useGames();
   const { transferTarget, closeTransferModal, transferToCollection } = useWishlist();
 
@@ -40,19 +43,13 @@ export function MoveToCollectionModal() {
       await transferToCollection(transferTarget, status, overrideDuplicate);
       closeTransferModal();
     } catch (err) {
-      let message = 'Could not transfer this game right now. Your wishlist item was kept safely.';
-      if (err instanceof Error) {
-        try {
-          const parsed = JSON.parse(err.message) as { error?: string };
-          const rawErr = parsed?.error || err.message;
-          message = rawErr.toLowerCase().includes('insufficient permissions')
-            ? 'Missing or insufficient permissions. Ensure your Google account is an Active contributor and try signing out and back in.'
-            : rawErr;
-        } catch {
-          message = err.message;
-        }
-      }
-      setError(message);
+      setError(
+        formatFirestoreActionError(
+          err,
+          'Could not transfer this game right now. Your wishlist item was kept safely.',
+          user?.email
+        )
+      );
     } finally {
       setSubmitting(false);
     }
