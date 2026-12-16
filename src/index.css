@@ -41,10 +41,20 @@
   --accent-sage-soft: #2D4533;
   --accent-gold: #7D5E1F;
   --border-hairline: #D4D2C8;
-  --nav-bg: rgba(244, 242, 236, 0.86);
-  --nav-bg-scrolled: rgba(244, 242, 236, 0.96);
+  --specular-rim: rgba(255, 255, 255, 0.72);
+  --specular-bottom: rgba(26, 28, 25, 0.08);
+  --spotlight-border-color: rgba(63, 90, 69, 0.55);
+  --spotlight-sheen-color: rgba(63, 90, 69, 0.06);
+  --atmosphere-primary: 63 90 69;
+  --atmosphere-secondary: 125 94 31;
+  --nav-bg: rgba(244, 242, 236, 0.78);
+  --nav-bg-scrolled: rgba(244, 242, 236, 0.92);
   --nav-border: rgba(212, 210, 200, 0.72);
-  --panel-shadow: 0 22px 54px -26px rgba(26, 28, 25, 0.16);
+  --panel-shadow:
+    inset 0 1px 0 0 var(--specular-rim),
+    inset 0 -1px 0 0 var(--specular-bottom),
+    0 2px 6px -2px rgba(26, 28, 25, 0.06),
+    0 18px 44px -22px rgba(26, 28, 25, 0.14);
   --stroke-subtle: rgba(26, 28, 25, 0.13);
   --stroke-accent: rgba(63, 90, 69, 0.24);
   --selection-bg: rgba(63, 90, 69, 0.2);
@@ -54,47 +64,87 @@
   --paper-grad-top: rgba(63, 90, 69, 0.06);
   --paper-grad-bottom: rgba(63, 90, 69, 0.015);
   --paper-border: rgba(63, 90, 69, 0.24);
+  --vt-x: 92vw;
+  --vt-y: 32px;
+  --vt-r: 150vmax;
 }
 
-/* Dark Mode — Option A: Moody Sage & Smoked Charcoal-Olive */
+/* Dark Mode — Pure Editorial Charcoal with Moody Sage Green Accents */
 .dark {
   color-scheme: dark;
   --bg-canvas: #171717;
-  --bg-band: #1B1C1A;
-  --bg-olive: #1E201D;
-  --bg-surface: #20211F;
-  --bg-surface-hover: #262825;
+  --bg-band: #1B1B1B;
+  --bg-olive: #1E1E1E;
+  --bg-surface: #212121;
+  --bg-surface-hover: #282828;
   --ink-primary: #F1EEE8;
   --ink-muted: #A7A29E;
-  --ink-subtle: #8C8882;
+  --ink-subtle: #8A8580;
   --ink-on-accent: #171717;
   --accent-sage: #8FA184;
   --accent-sage-hover: #A4B59A;
   --accent-sage-soft: #C8D0C1;
   --accent-gold: #BDA36C;
-  --border-hairline: #373936;
-  --nav-bg: rgba(23, 23, 23, 0.84);
-  --nav-bg-scrolled: rgba(23, 23, 23, 0.96);
-  --nav-border: rgba(55, 57, 54, 0.65);
-  --panel-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85);
-  --stroke-subtle: rgba(241, 238, 232, 0.16);
-  --stroke-accent: rgba(143, 161, 132, 0.26);
-  --selection-bg: rgba(143, 161, 132, 0.32);
-  --shimmer-sheen: rgba(241, 238, 232, 0.05);
-  --stage-glow-top: rgba(143, 161, 132, 0.085);
-  --stage-glow-bottom: rgba(143, 161, 132, 0.035);
-  --paper-grad-top: rgba(143, 161, 132, 0.065);
-  --paper-grad-bottom: rgba(143, 161, 132, 0.015);
-  --paper-border: rgba(143, 161, 132, 0.26);
+  --border-hairline: #333333;
+  --specular-rim: rgba(255, 255, 255, 0.08);
+  --specular-bottom: rgba(0, 0, 0, 0.45);
+  --spotlight-border-color: rgba(143, 161, 132, 0.58);
+  --spotlight-sheen-color: rgba(143, 161, 132, 0.065);
+  --atmosphere-primary: 143 161 132;
+  --atmosphere-secondary: 189 163 108;
+  --nav-bg: rgba(23, 23, 23, 0.78);
+  --nav-bg-scrolled: rgba(23, 23, 23, 0.92);
+  --nav-border: rgba(51, 51, 51, 0.72);
+  --panel-shadow:
+    inset 0 1px 0 0 var(--specular-rim),
+    inset 0 -1px 0 0 var(--specular-bottom),
+    0 6px 14px -6px rgba(0, 0, 0, 0.48),
+    0 24px 60px -24px rgba(0, 0, 0, 0.85);
+  --stroke-subtle: rgba(241, 238, 232, 0.14);
+  --stroke-accent: rgba(143, 161, 132, 0.28);
+  --selection-bg: rgba(143, 161, 132, 0.3);
+  --shimmer-sheen: rgba(255, 255, 255, 0.055);
+  --stage-glow-top: rgba(143, 161, 132, 0.055);
+  --stage-glow-bottom: rgba(189, 163, 108, 0.03);
+  --paper-grad-top: rgba(143, 161, 132, 0.055);
+  --paper-grad-bottom: rgba(143, 161, 132, 0.012);
+  --paper-border: rgba(143, 161, 132, 0.24);
+}
+
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes beamOrbit {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+/* Lenis smooth scroll normalization */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 html {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans);
-  transition:
-    background-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
@@ -105,9 +155,6 @@ body {
   letter-spacing: 0.005em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition:
-    background-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 ::selection {
@@ -115,20 +162,25 @@ body {
   color: var(--ink-primary);
 }
 
-/* Minimalist Architectural Surfaces — Dual-Theme Smoked Charcoal-Olive / Archival Limestone */
+/* Minimalist Architectural Surfaces with Specular Rim + Multi-Layer Occlusion */
 .editorial-panel,
 .glass-panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
+  box-shadow:
+    inset 0 1px 0 0 var(--specular-rim),
+    0 10px 28px -18px rgba(0, 0, 0, 0.25);
   transition:
     border-color 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    background-color 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .editorial-panel-interactive:hover,
 .glass-panel-interactive:hover {
   border-color: color-mix(in oklab, var(--accent-sage) 55%, transparent);
   background: var(--bg-surface-hover);
+  box-shadow: var(--panel-shadow);
 }
 
 .editorial-panel-strong,
@@ -138,19 +190,95 @@ body {
   box-shadow: var(--panel-shadow);
 }
 
-/* Moody Smoked Charcoal-Olive (Dark) / Whisper Sage-Limestone (Light) Editorial Stage */
-.editorial-surface-sage {
-  background:
-    radial-gradient(ellipse 90% 65% at 50% 0%, var(--stage-glow-top), transparent 70%),
-    radial-gradient(ellipse 65% 45% at 50% 100%, var(--stage-glow-bottom), transparent 72%),
-    var(--bg-olive);
-  color: var(--ink-primary);
-  transition:
-    background-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 280ms cubic-bezier(0.16, 1, 0.3, 1);
+/* Mouse-Tracking Border Spotlight & Interior Sheen */
+.editorial-spotlight {
+  position: relative;
+  --spotlight-x: 50%;
+  --spotlight-y: 50%;
+  --spotlight-opacity: 0;
 }
 
-/* Archival Callout & Band Surface */
+.editorial-spotlight::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(
+    320px circle at var(--spotlight-x) var(--spotlight-y),
+    var(--spotlight-border-color),
+    transparent 68%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: var(--spotlight-opacity);
+  transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 25;
+}
+
+.editorial-spotlight::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    380px circle at var(--spotlight-x) var(--spotlight-y),
+    var(--spotlight-sheen-color),
+    transparent 65%
+  );
+  opacity: var(--spotlight-opacity);
+  transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1;
+}
+
+/* Animated Conic Border Beam for Featured / Top-Ranked Frames */
+.border-beam {
+  position: relative;
+}
+
+.border-beam::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 265deg,
+    color-mix(in oklab, var(--accent-sage) 85%, transparent) 318deg,
+    color-mix(in oklab, var(--accent-gold) 75%, transparent) 344deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.72;
+  animation: beamOrbit 7.5s linear infinite;
+  z-index: 26;
+}
+
+/* Neutral Charcoal (Dark) / Whisper Sage-Limestone (Light) Editorial Stage */
+.editorial-surface-sage {
+  background:
+    radial-gradient(ellipse 90% 65% at 50% 0%, rgb(var(--atmosphere-primary) / 0.045), transparent 70%),
+    radial-gradient(ellipse 65% 45% at 50% 100%, rgb(var(--atmosphere-secondary) / 0.035), transparent 72%),
+    var(--bg-olive);
+  color: var(--ink-primary);
+}
+
+/* Archival Callout & Band Surface with Specular Rim */
 .editorial-surface-paper,
 .editorial-surface-pale-sage {
   background:
@@ -158,9 +286,9 @@ body {
     var(--bg-band);
   color: var(--ink-primary);
   border: 1px solid var(--paper-border);
-  transition:
-    background-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow:
+    inset 0 1px 0 0 var(--specular-rim),
+    inset 0 -1px 0 0 var(--specular-bottom);
 }
 
 /* Photographic Monochrome Treatment — Exclusively for Featured Spotlight */
@@ -168,21 +296,51 @@ body {
   filter: grayscale(100%) contrast(1.06) brightness(0.96);
 }
 
+/* Subtle SVG Turbulent Glass Refraction on Showcase Hover */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .liquid-refract-hover:hover img {
+    filter: url(#leveled-liquid-refract);
+  }
+  .liquid-refract-hover:hover img.spotlight-monochrome {
+    filter: grayscale(100%) contrast(1.06) brightness(0.96) url(#leveled-liquid-refract);
+  }
+}
+
+/* Frosted Glass + Vibrancy Saturation */
 .glass-nav {
   background: var(--nav-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(14px) saturate(175%);
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
   border-bottom: 1px solid var(--nav-border);
-  transition:
-    background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: inset 0 -1px 0 0 var(--specular-rim);
 }
 
 .glass-nav-scrolled {
   background: var(--nav-bg-scrolled);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
   border-bottom: 1px solid var(--border-hairline);
+  box-shadow:
+    inset 0 -1px 0 0 var(--specular-rim),
+    0 12px 30px -18px rgba(0, 0, 0, 0.45);
+}
+
+/* Alpha-Gradient Edge Masks for Scrolling Shelves */
+.fade-edge-x {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 4.5%,
+    black 95.5%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 4.5%,
+    black 95.5%,
+    transparent 100%
+  );
 }
 
 /* Oversized hollow stroke display numerals */
@@ -202,17 +360,38 @@ body {
   user-select: none;
 }
 
-/* Tactile button press feedback */
+/* Tactile button press compression + crisp settling curve */
 .btn-tactile {
   transition:
     transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
     background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
     border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-tactile:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.972);
+}
+
+/* Native CSS Scroll-Driven Plate Polish (Progressive Enhancement) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes scrollPlateEnter {
+      from {
+        transform: scale(0.986);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    .scroll-view-plate {
+      animation: scrollPlateEnter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+  }
 }
 
 /* Whisper-light archival film grain (static tile, zero animation repaint) */
@@ -263,11 +442,26 @@ body {
   animation: editorialShimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Typographic polish */
+/* Typographic polish & Interactive Variable Axis Weight/Tracking Response */
 .font-display {
   font-family: var(--font-display-face);
   letter-spacing: -0.025em;
   text-wrap: balance;
+}
+
+.font-display-interactive {
+  font-family: var(--font-display-face);
+  letter-spacing: -0.028em;
+  font-variation-settings: "wght" 750;
+  transition:
+    letter-spacing 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    font-variation-settings 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.font-display-interactive:hover {
+  letter-spacing: -0.012em;
+  font-variation-settings: "wght" 800;
 }
 
 .editorial-kicker {
@@ -315,7 +509,8 @@ body {
   html {
     scroll-behavior: auto;
   }
-  .skeleton-shimmer::after {
+  .skeleton-shimmer::after,
+  .border-beam::before {
     animation: none !important;
   }
   .btn-tactile:active:not(:disabled) {

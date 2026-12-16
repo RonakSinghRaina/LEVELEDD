@@ -23,18 +23,20 @@ test('getNextTheme toggles cleanly between dark and light', () => {
   assert.equal(getNextTheme('light'), 'dark');
 });
 
-test('Dark Mode Option A preserves exact moody sage & smoked charcoal-olive tokens and meets WCAG AA contrast', () => {
+test('Dark Mode preserves pure neutral charcoal surfaces with Moody Sage Green accents and meets WCAG AA contrast', () => {
   const p = getThemePalette('dark');
   assert.equal(p.canvas, '#171717');
-  assert.equal(p.stage, '#1E201D');
+  assert.equal(p.stage, '#1E1E1E');
+  assert.equal(p.surface, '#212121');
   assert.equal(p.accent, '#8FA184');
+  assert.equal(p.gold, '#BDA36C');
 
   assert.ok(computeContrastRatio(p.ink, p.canvas) >= 12, 'primary ink on dark canvas');
   assert.ok(computeContrastRatio(p.inkMuted, p.canvas) >= 4.5, 'muted ink on dark canvas');
   assert.ok(computeContrastRatio(p.inkSubtle, p.canvas) >= 4.5, 'subtle ink on dark canvas');
-  assert.ok(computeContrastRatio(p.accent, p.canvas) >= 4.5, 'sage accent on dark canvas');
-  assert.ok(computeContrastRatio(p.accent, p.stage) >= 4.5, 'sage accent on smoked charcoal-olive stage');
-  assert.ok(computeContrastRatio(p.onAccent, p.accent) >= 4.5, 'CTA text on filled sage button');
+  assert.ok(computeContrastRatio(p.accent, p.canvas) >= 4.5, 'sage green accent on dark canvas');
+  assert.ok(computeContrastRatio(p.accent, p.stage) >= 4.5, 'sage green accent on charcoal stage');
+  assert.ok(computeContrastRatio(p.onAccent, p.accent) >= 4.5, 'CTA text on filled sage green button');
   assert.ok(computeContrastRatio(p.gold, p.canvas) >= 4.5, 'gold accent on dark canvas');
 });
 

@@ -40,7 +40,12 @@ import { formatFirestoreActionError, getGameAuthorLabel } from '../utils/contrib
 import { CoverArtwork } from '../components/CoverArtwork';
 import { RatingRing } from '../components/RatingRing';
 import { AnimatedNumber } from '../components/AnimatedNumber';
+import { Magnetic } from '../components/Magnetic';
+import { MorphActionButton, type MorphButtonState } from '../components/MorphActionButton';
+import { ScrambleText } from '../components/ScrambleText';
 import { SpoilerGuard } from '../components/SpoilerGuard';
+import { SpotlightPanel } from '../components/SpotlightPanel';
+import { TiltGlareFrame } from '../components/TiltGlareFrame';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ReviewHistoryModal } from '../components/ReviewHistoryModal';
 import { ScrollProgressBar } from '../components/ScrollProgressBar';
@@ -111,6 +116,7 @@ export function GameDetailPage() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [copyState, setCopyState] = useState<MorphButtonState>('idle');
   const [togglingFavorite, setTogglingFavorite] = useState(false);
   const [favoriteBurst, setFavoriteBurst] = useState(false);
   const [lightboxState, setLightboxState] = useState<{ index: number; direction: number } | null>(
@@ -169,10 +175,32 @@ export function GameDetailPage() {
   }, [lightboxState, game]);
 
   const handleCopyShareLink = async () => {
+    const url = window.location.href;
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      showToast('Shareable link copied to clipboard.', 'success');
+      await navigator.clipboard.writeText(url);
+      copied = true;
     } catch {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (copied) {
+      setCopyState('success');
+      showToast('Shareable link copied to clipboard.', 'success');
+      window.setTimeout(() => setCopyState('idle'), 1800);
+    } else {
       showToast('Could not copy link automatically. Copy the URL from your address bar.', 'error');
     }
   };
@@ -365,14 +393,14 @@ export function GameDetailPage() {
               <Scale className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Compare</span>
             </Link>
-            <button
-              type="button"
+            <MorphActionButton
+              state={copyState}
+              idleLabel="Copy Link"
+              successLabel="Copied!"
+              idleIcon={<Link2 className="h-3.5 w-3.5" aria-hidden="true" />}
               onClick={() => void handleCopyShareLink()}
-              className="btn-tactile inline-flex items-center gap-1.5 bg-canvas/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink border border-hairline hover:border-accent hover:text-accent transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Copy Link</span>
-            </button>
+              className="bg-canvas/88 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink border border-hairline hover:border-accent hover:text-accent transition-colors cursor-pointer whitespace-nowrap"
+            />
           </div>
         </div>
       </div>
@@ -384,16 +412,21 @@ export function GameDetailPage() {
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.54, delay: 0.05, ease: EASE_SMOOTH }}
-            className="w-40 sm:w-full overflow-hidden border border-hairline bg-surface shadow-2xl dark:shadow-[0_28px_60px_-20px_rgba(0,0,0,0.9)]"
+            className="w-40 sm:w-full"
           >
-            <CoverArtwork
-              src={game.coverUrl}
-              alt={`${game.title} cover artwork`}
-              title={game.title}
-              subtitle={`${platformLabel} · ${game.releaseYear}`}
-              aspect="portrait"
-              priority
-            />
+            <TiltGlareFrame maxDeg={3.8}>
+              <div className="border-beam specular-card overflow-hidden border border-hairline bg-surface shadow-2xl dark:shadow-[0_28px_60px_-20px_rgba(0,0,0,0.9)]">
+                <CoverArtwork
+                  src={game.coverUrl}
+                  alt={`${game.title} cover artwork`}
+                  title={game.title}
+                  subtitle={`${platformLabel} · ${game.releaseYear}`}
+                  aspect="portrait"
+                  priority
+                  className="liquid-refract-hover"
+                />
+              </div>
+            </TiltGlareFrame>
           </motion.div>
 
           <motion.div
@@ -476,14 +509,16 @@ export function GameDetailPage() {
             {(canEdit || canContribute || canDelete) && (
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => openEditGame(game)}
-                    className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 bg-accent px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover transition-colors cursor-pointer"
-                  >
-                    <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Edit Entry</span>
-                  </button>
+                  <Magnetic strength={3}>
+                    <button
+                      type="button"
+                      onClick={() => openEditGame(game)}
+                      className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 bg-accent px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover transition-colors cursor-pointer"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Edit Entry</span>
+                    </button>
+                  </Magnetic>
                 )}
 
                 {canEdit && !isUsingPreviewSamples && (
@@ -607,7 +642,7 @@ export function GameDetailPage() {
                           Overall Thoughts
                         </h2>
                         <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-                          Personal Review
+                          <ScrambleText text="Personal Review" trigger="view" />
                         </span>
                       </div>
                       <DrawingDivider />
@@ -638,36 +673,37 @@ export function GameDetailPage() {
                           duration: prefersReducedMotion ? 0 : 0.56,
                           ease: EASE_SMOOTH,
                         }}
-                        className="editorial-panel h-full p-6 sm:p-7"
                       >
-                        <div className="space-y-4">
-                          <div className="flex items-baseline justify-between border-b border-accent/45 pb-3">
-                            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-accent">
-                              What I Liked
-                            </h2>
-                            <span className="font-mono text-[11px] tabular-nums text-accent">
-                              {String(game.liked.length).padStart(2, '0')}
-                            </span>
+                        <SpotlightPanel className="editorial-panel h-full p-6 sm:p-7">
+                          <div className="space-y-4">
+                            <div className="flex items-baseline justify-between border-b border-accent/45 pb-3">
+                              <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-accent">
+                                What I Liked
+                              </h2>
+                              <span className="font-mono text-[11px] tabular-nums text-accent">
+                                {String(game.liked.length).padStart(2, '0')}
+                              </span>
+                            </div>
+                            <SpoilerGuard
+                              isSpoiler={game.spoilers.liked}
+                              label="Highlights list contains spoilers."
+                            >
+                              <ul className="space-y-3 text-sm text-ink/85 leading-relaxed">
+                                {game.liked.map((point, idx) => (
+                                  <li key={idx} className="flex items-start gap-3">
+                                    <span
+                                      aria-hidden="true"
+                                      className="font-mono text-xs text-accent pt-0.5 tabular-nums shrink-0"
+                                    >
+                                      +
+                                    </span>
+                                    <span>{point}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </SpoilerGuard>
                           </div>
-                          <SpoilerGuard
-                            isSpoiler={game.spoilers.liked}
-                            label="Highlights list contains spoilers."
-                          >
-                            <ul className="space-y-3 text-sm text-ink/85 leading-relaxed">
-                              {game.liked.map((point, idx) => (
-                                <li key={idx} className="flex items-start gap-3">
-                                  <span
-                                    aria-hidden="true"
-                                    className="font-mono text-xs text-accent pt-0.5 tabular-nums shrink-0"
-                                  >
-                                    +
-                                  </span>
-                                  <span>{point}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </SpoilerGuard>
-                        </div>
+                        </SpotlightPanel>
                       </motion.div>
                     )}
 
@@ -681,36 +717,37 @@ export function GameDetailPage() {
                           delay: prefersReducedMotion ? 0 : 0.1,
                           ease: EASE_SMOOTH,
                         }}
-                        className="editorial-panel h-full p-6 sm:p-7"
                       >
-                        <div className="space-y-4">
-                          <div className="flex items-baseline justify-between border-b border-hairline pb-3">
-                            <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-ink-muted">
-                              What I Didn&apos;t Like
-                            </h2>
-                            <span className="font-mono text-[11px] tabular-nums text-ink-muted">
-                              {String(game.disliked.length).padStart(2, '0')}
-                            </span>
+                        <SpotlightPanel className="editorial-panel h-full p-6 sm:p-7">
+                          <div className="space-y-4">
+                            <div className="flex items-baseline justify-between border-b border-hairline pb-3">
+                              <h2 className="font-display text-sm font-bold uppercase tracking-[0.06em] text-ink-muted">
+                                What I Didn&apos;t Like
+                              </h2>
+                              <span className="font-mono text-[11px] tabular-nums text-ink-muted">
+                                {String(game.disliked.length).padStart(2, '0')}
+                              </span>
+                            </div>
+                            <SpoilerGuard
+                              isSpoiler={game.spoilers.disliked}
+                              label="Criticisms list contains spoilers."
+                            >
+                              <ul className="space-y-3 text-sm text-ink-muted leading-relaxed">
+                                {game.disliked.map((point, idx) => (
+                                  <li key={idx} className="flex items-start gap-3">
+                                    <span
+                                      aria-hidden="true"
+                                      className="font-mono text-xs text-ink-muted pt-0.5 tabular-nums shrink-0"
+                                    >
+                                      −
+                                    </span>
+                                    <span>{point}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </SpoilerGuard>
                           </div>
-                          <SpoilerGuard
-                            isSpoiler={game.spoilers.disliked}
-                            label="Criticisms list contains spoilers."
-                          >
-                            <ul className="space-y-3 text-sm text-ink-muted leading-relaxed">
-                              {game.disliked.map((point, idx) => (
-                                <li key={idx} className="flex items-start gap-3">
-                                  <span
-                                    aria-hidden="true"
-                                    className="font-mono text-xs text-ink-muted pt-0.5 tabular-nums shrink-0"
-                                  >
-                                    −
-                                  </span>
-                                  <span>{point}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </SpoilerGuard>
-                        </div>
+                        </SpotlightPanel>
                       </motion.div>
                     )}
                   </section>
@@ -752,55 +789,56 @@ export function GameDetailPage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.12, margin: '0px 0px -30px 0px' }}
                     transition={{ duration: prefersReducedMotion ? 0 : 0.56, ease: EASE_SMOOTH }}
-                    className="editorial-panel p-6 sm:p-8 space-y-6"
                   >
-                    <div className="space-y-4">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-ink">
-                          Category Breakdown
-                        </h2>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                          Independent of overall score
-                        </span>
+                    <SpotlightPanel className="editorial-panel p-6 sm:p-8 space-y-6">
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <h2 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-ink">
+                            Category Breakdown
+                          </h2>
+                          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+                            Independent of overall score
+                          </span>
+                        </div>
+                        <DrawingDivider />
                       </div>
-                      <DrawingDivider />
-                    </div>
-                    <div className="space-y-4">
-                      {activeCategoryRatings.map(({ key, label }, idx) => {
-                        const score = game.categoryRatings[key] as number;
-                        const fraction = Math.max(0, Math.min(1, score / 10));
-                        const hasDecimals = !Number.isInteger(score);
-                        return (
-                          <div key={key} className="space-y-1.5">
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="text-ink">{label}</span>
-                              <span className="font-mono font-semibold tabular-nums text-accent">
-                                <AnimatedNumber
-                                  value={score}
-                                  decimals={hasDecimals ? 1 : 0}
-                                  duration={0.55}
+                      <div className="space-y-4 pt-6">
+                        {activeCategoryRatings.map(({ key, label }, idx) => {
+                          const score = game.categoryRatings[key] as number;
+                          const fraction = Math.max(0, Math.min(1, score / 10));
+                          const hasDecimals = !Number.isInteger(score);
+                          return (
+                            <div key={key} className="space-y-1.5">
+                              <div className="flex items-center justify-between text-sm">
+                                <span className="text-ink">{label}</span>
+                                <span className="font-mono font-semibold tabular-nums text-accent">
+                                  <AnimatedNumber
+                                    value={score}
+                                    decimals={hasDecimals ? 1 : 0}
+                                    duration={0.55}
+                                  />
+                                  <span className="text-ink-muted"> / 10</span>
+                                </span>
+                              </div>
+                              <div className="h-1.5 w-full overflow-hidden bg-hairline">
+                                <motion.div
+                                  initial={prefersReducedMotion ? { scaleX: fraction } : { scaleX: 0 }}
+                                  whileInView={{ scaleX: fraction }}
+                                  viewport={{ once: true, amount: 0.4 }}
+                                  transition={{
+                                    duration: prefersReducedMotion ? 0.01 : 0.62,
+                                    delay: prefersReducedMotion ? 0 : computeStaggerDelay(idx, 0.055, 0.25),
+                                    ease: EASE_EDITORIAL,
+                                  }}
+                                  style={{ transformOrigin: 'left' }}
+                                  className="h-full w-full bg-accent"
                                 />
-                                <span className="text-ink-muted"> / 10</span>
-                              </span>
+                              </div>
                             </div>
-                            <div className="h-1.5 w-full overflow-hidden bg-hairline">
-                              <motion.div
-                                initial={prefersReducedMotion ? { scaleX: fraction } : { scaleX: 0 }}
-                                whileInView={{ scaleX: fraction }}
-                                viewport={{ once: true, amount: 0.4 }}
-                                transition={{
-                                  duration: prefersReducedMotion ? 0.01 : 0.62,
-                                  delay: prefersReducedMotion ? 0 : computeStaggerDelay(idx, 0.055, 0.25),
-                                  ease: EASE_EDITORIAL,
-                                }}
-                                style={{ transformOrigin: 'left' }}
-                                className="h-full w-full bg-accent"
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                          );
+                        })}
+                      </div>
+                    </SpotlightPanel>
                   </motion.section>
                 )}
 
@@ -826,31 +864,34 @@ export function GameDetailPage() {
                 delay: prefersReducedMotion ? 0 : 0.1,
                 ease: EASE_SMOOTH,
               }}
-              className="editorial-panel p-6 space-y-4"
             >
-              <div className="flex items-baseline justify-between border-b border-hairline pb-3.5">
-                <h2 className="font-display text-base font-bold uppercase tracking-[0.04em] text-ink">
-                  Archival Facts
-                </h2>
-                <span className="font-mono text-[11px] tabular-nums text-accent">
-                  {game.releaseYear}
-                </span>
-              </div>
-              <dl className="divide-y divide-hairline">
-                {facts.map((fact) => (
-                  <div
-                    key={fact.label}
-                    className="flex items-baseline justify-between gap-4 py-3 text-xs sm:text-sm"
-                  >
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted shrink-0">
-                      {fact.label}
-                    </dt>
-                    <dd className="text-right font-medium text-ink break-words">
-                      {fact.value}
-                    </dd>
+              <SpotlightPanel className="editorial-panel p-6">
+                <div className="space-y-4">
+                  <div className="flex items-baseline justify-between border-b border-hairline pb-3.5">
+                    <h2 className="font-display text-base font-bold uppercase tracking-[0.04em] text-ink">
+                      Archival Facts
+                    </h2>
+                    <span className="font-mono text-[11px] tabular-nums text-accent">
+                      {game.releaseYear}
+                    </span>
                   </div>
-                ))}
-              </dl>
+                  <dl className="divide-y divide-hairline">
+                    {facts.map((fact) => (
+                      <div
+                        key={fact.label}
+                        className="flex items-baseline justify-between gap-4 py-3 text-xs sm:text-sm"
+                      >
+                        <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted shrink-0">
+                          {fact.label}
+                        </dt>
+                        <dd className="text-right font-medium text-ink break-words">
+                          {fact.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </SpotlightPanel>
             </motion.div>
           </aside>
         </div>
@@ -860,9 +901,11 @@ export function GameDetailPage() {
             <DrawingDivider />
             <div className="flex items-baseline justify-between pt-2">
               <div className="space-y-1.5">
-                <p className="editorial-kicker text-accent">Captured Frames</p>
+                <p className="editorial-kicker text-accent">
+                  <ScrambleText text="Captured Frames" trigger="view" />
+                </p>
                 <MaskedHeading trigger="scroll">
-                  <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[-0.02em] text-ink">
+                  <h2 className="font-display font-display-interactive text-2xl sm:text-3xl font-bold uppercase tracking-[-0.02em] text-ink">
                     Screenshots
                   </h2>
                 </MaskedHeading>
@@ -889,14 +932,14 @@ export function GameDetailPage() {
                   whileHover={prefersReducedMotion ? undefined : { y: -3 }}
                   onClick={() => setLightboxState({ index: idx, direction: 0 })}
                   aria-label={`View screenshot ${idx + 1} of ${game.title} fullscreen`}
-                  className="group overflow-hidden border border-hairline bg-surface text-left transition-all duration-300 hover:border-accent/80 hover:shadow-xl cursor-pointer"
+                  className="specular-card group overflow-hidden border border-hairline bg-surface text-left transition-all duration-300 hover:border-accent/80 hover:shadow-xl cursor-pointer"
                 >
                   <CoverArtwork
                     src={url}
                     alt={`${game.title} screenshot ${idx + 1}`}
                     title={game.title}
                     aspect="screenshot"
-                    className="group-hover:[&_img]:scale-[1.045]"
+                    className="liquid-refract-hover group-hover:[&_img]:scale-[1.045]"
                   />
                 </motion.button>
               ))}
@@ -927,6 +970,7 @@ export function GameDetailPage() {
                       alt={`${adjacent.prev.title} cover`}
                       title={adjacent.prev.title}
                       aspect="portrait"
+                      compact
                     />
                   </div>
                   <div className="min-w-0 flex-1 space-y-0.5">
@@ -970,6 +1014,7 @@ export function GameDetailPage() {
                       alt={`${adjacent.next.title} cover`}
                       title={adjacent.next.title}
                       aspect="portrait"
+                      compact
                     />
                   </div>
                   <ArrowRight
@@ -1083,19 +1128,30 @@ export function GameDetailPage() {
                       : {
                           opacity: 0,
                           x: lightboxState.direction * 24,
+                          scale: 0.985,
+                          clipPath:
+                            lightboxState.direction >= 0
+                              ? 'inset(0 0 0 8%)'
+                              : 'inset(0 8% 0 0)',
                         }
                   }
-                  animate={{ opacity: 1, x: 0 }}
+                  animate={{
+                    opacity: 1,
+                    x: 0,
+                    scale: 1,
+                    clipPath: 'inset(0 0 0 0%)',
+                  }}
                   exit={
                     prefersReducedMotion
                       ? { opacity: 0 }
                       : {
                           opacity: 0,
                           x: lightboxState.direction * -20,
+                          scale: 0.99,
                         }
                   }
                   transition={{
-                    duration: prefersReducedMotion ? 0.12 : 0.24,
+                    duration: prefersReducedMotion ? 0.12 : 0.3,
                     ease: EASE_EDITORIAL,
                   }}
                   className="max-h-[76vh] w-auto max-w-full border border-white/20 object-contain mx-auto"

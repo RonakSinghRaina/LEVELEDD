@@ -23,6 +23,10 @@ import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { CoverArtwork } from '../components/CoverArtwork';
 import { AnimatedNumber } from '../components/AnimatedNumber';
+import { Magnetic } from '../components/Magnetic';
+import { ScrambleText } from '../components/ScrambleText';
+import { SpotlightPanel } from '../components/SpotlightPanel';
+import { TiltGlareFrame } from '../components/TiltGlareFrame';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ScrollProgressBar } from '../components/ScrollProgressBar';
 import { DrawingDivider, MaskedHeading, RevealOnMount } from '../components/ScrollReveal';
@@ -123,7 +127,9 @@ export function WishlistPage() {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-4">
               <RevealOnMount delay={0.03} y={10} duration={0.44}>
-                <p className="editorial-kicker text-accent">Separate Watchlist</p>
+                <p className="editorial-kicker text-accent">
+                  <ScrambleText text="Separate Watchlist" trigger="view" />
+                </p>
               </RevealOnMount>
               <div className="flex items-center">
                 <span
@@ -131,7 +137,7 @@ export function WishlistPage() {
                   className="mr-4 hidden h-px w-10 bg-accent/70 sm:inline-block"
                 />
                 <MaskedHeading delay={0.08}>
-                  <h1 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-ink">
+                  <h1 className="font-display font-display-interactive text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-ink">
                     Want to Play
                   </h1>
                 </MaskedHeading>
@@ -146,14 +152,16 @@ export function WishlistPage() {
 
             {canContribute && (
               <RevealOnMount delay={0.18} y={10} duration={0.48}>
-                <button
-                  type="button"
-                  onClick={openAddWishlist}
-                  className="btn-tactile inline-flex min-h-[44px] self-start items-center gap-2 bg-accent px-5 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover cursor-pointer sm:self-auto"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Add to Wishlist</span>
-                </button>
+                <Magnetic strength={3.5}>
+                  <button
+                    type="button"
+                    onClick={openAddWishlist}
+                    className="btn-tactile inline-flex min-h-[44px] self-start items-center gap-2 bg-accent px-5 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover cursor-pointer sm:self-auto"
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <span>Add to Wishlist</span>
+                  </button>
+                </Magnetic>
               </RevealOnMount>
             )}
           </div>
@@ -203,7 +211,7 @@ export function WishlistPage() {
           <>
             {/* Filter & View Strip */}
             <RevealOnMount delay={0.24} y={14} duration={0.5}>
-            <div className="flex flex-col gap-4 border border-hairline bg-surface p-4 sm:p-5">
+            <SpotlightPanel className="specular-card flex flex-col gap-4 border border-hairline bg-surface p-4 sm:p-5">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by priority">
                   {(['All', ...WISHLIST_PRIORITIES] as const).map((prio) => {
@@ -300,7 +308,7 @@ export function WishlistPage() {
                   </select>
                 </div>
               </div>
-            </div>
+            </SpotlightPanel>
             </RevealOnMount>
 
             {/* Content */}
@@ -368,23 +376,25 @@ export function WishlistPage() {
                         delay: (idx % 4) * 0.06,
                         ease: EASE_SMOOTH,
                       }}
-                      className="group flex flex-col border border-hairline bg-surface transition-all duration-300 hover:border-accent/75 hover:shadow-xl"
+                      className="specular-card group flex flex-col border border-hairline bg-surface transition-all duration-300 hover:border-accent/75 hover:shadow-xl"
                     >
-                        <div className="relative overflow-hidden bg-canvas">
-                          <CoverArtwork
-                            src={item.coverUrl}
-                            alt={`${item.title} cover artwork`}
-                            title={item.title}
-                            subtitle={item.developer}
-                            aspect="portrait"
-                            className="w-full group-hover:[&_img]:scale-[1.045]"
-                          />
-                          <span
-                            className={`absolute top-3 left-3 border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] backdrop-blur-xs ${PRIORITY_STYLE[item.priority]}`}
-                          >
-                            {item.priority}
-                          </span>
-                        </div>
+                        <TiltGlareFrame maxDeg={3.6}>
+                          <div className="relative overflow-hidden bg-canvas">
+                            <CoverArtwork
+                              src={item.coverUrl}
+                              alt={`${item.title} cover artwork`}
+                              title={item.title}
+                              subtitle={item.developer}
+                              aspect="portrait"
+                              className="w-full group-hover:[&_img]:scale-[1.045]"
+                            />
+                            <span
+                              className={`absolute top-3 left-3 border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] backdrop-blur-xs ${PRIORITY_STYLE[item.priority]}`}
+                            >
+                              {item.priority}
+                            </span>
+                          </div>
+                        </TiltGlareFrame>
 
                         <div className="flex flex-1 flex-col justify-between p-4 sm:p-5 space-y-4">
                           <div className="space-y-2">

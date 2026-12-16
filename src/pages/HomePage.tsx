@@ -38,8 +38,11 @@ import {
 } from '../utils/contributorHelpers';
 import { CoverArtwork } from '../components/CoverArtwork';
 import { GameCard } from '../components/GameCard';
+import { KineticMarquee } from '../components/KineticMarquee';
+import { ScrambleText } from '../components/ScrambleText';
 import { ScrollProgressBar } from '../components/ScrollProgressBar';
 import { DrawingDivider, MaskedHeading, ScrollReveal } from '../components/ScrollReveal';
+import { SpotlightPanel } from '../components/SpotlightPanel';
 import { HeroSpotlight } from '../components/home/HeroSpotlight';
 import { EditorialHighlights } from '../components/home/EditorialHighlights';
 import { HorizontalGameShelf } from '../components/home/HorizontalGameShelf';
@@ -252,6 +255,8 @@ export function HomePage() {
 
         {!loading && shelfGames.length >= 2 && <HorizontalGameShelf games={shelfGames} />}
 
+        {!loading && games.length > 0 && <KineticMarquee />}
+
         <section
           id="archive-collection"
           aria-label="Game collection"
@@ -261,9 +266,11 @@ export function HomePage() {
             <div className="space-y-6">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">
-                  <p className="editorial-kicker text-accent">04 · Complete Catalogue</p>
+                  <p className="editorial-kicker text-accent">
+                    <ScrambleText text="04 · Complete Catalogue" trigger="view" />
+                  </p>
                   <MaskedHeading trigger="scroll">
-                    <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-ink">
+                    <h2 className="font-display font-display-interactive text-3xl sm:text-5xl font-extrabold text-ink">
                       Full Archive
                     </h2>
                   </MaskedHeading>
@@ -316,7 +323,8 @@ export function HomePage() {
           </ScrollReveal>
 
           <ScrollReveal y={16} delay={0.06} duration={0.52}>
-            <div className="border border-hairline bg-surface p-4 sm:p-5 space-y-4">
+            <SpotlightPanel className="specular-card border border-hairline bg-surface p-4 sm:p-5">
+            <div className="space-y-4">
             {!loading && games.length > 0 && (
               <div
                 role="group"
@@ -512,7 +520,8 @@ export function HomePage() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
+            </div>
+            </SpotlightPanel>
           </ScrollReveal>
 
           {loading ? (
@@ -599,19 +608,20 @@ export function HomePage() {
                       {String(index + 1).padStart(2, '0')}
                     </span>
 
-                    <div className="aspect-[3/4] w-12 sm:w-14 shrink-0 overflow-hidden bg-canvas">
+                    <div className="aspect-[3/4] w-12 sm:w-14 shrink-0 overflow-hidden border border-hairline bg-canvas group-hover:border-accent/70 transition-colors">
                       <CoverArtwork
                         src={game.coverUrl}
                         alt={`${game.title} cover artwork`}
                         title={game.title}
                         aspect="portrait"
+                        compact
                         className="h-full w-full group-hover:[&_img]:scale-[1.045]"
                       />
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="font-display text-base sm:text-lg font-bold text-ink group-hover:text-accent transition-colors truncate">
+                        <h3 className="font-display font-display-interactive text-base sm:text-lg font-bold text-ink group-hover:text-accent transition-colors truncate">
                           {game.title}
                         </h3>
                         {game.isFavorite && (

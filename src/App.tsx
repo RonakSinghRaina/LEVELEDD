@@ -8,8 +8,11 @@ import { WishlistProvider } from './context/WishlistContext';
 import { IntroRevealProvider } from './context/IntroRevealContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
+import { EditorialCursor } from './components/EditorialCursor';
 import { OpeningIntro } from './components/OpeningIntro';
 import { PageTransition } from './components/PageTransition';
+import { SmoothScrollProvider } from './components/SmoothScrollProvider';
+import { SvgEffectFilters } from './components/SvgEffectFilters';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ToastContainer } from './components/ToastContainer';
@@ -68,12 +71,14 @@ function AppShell() {
   }, []);
 
   return (
-    <>
+    <SmoothScrollProvider>
+      <SvgEffectFilters />
       <OpeningIntro />
-      <div className="relative flex min-h-screen flex-col bg-canvas text-ink transition-colors duration-300">
+      <EditorialCursor />
+      <div className="relative flex min-h-screen flex-col text-ink transition-colors duration-300">
         <AmbientBackdrop />
         <Navbar />
-        <main className="relative flex-1">
+        <main className="relative z-10 flex-1">
           <AnimatePresence
             mode="wait"
             initial={false}
@@ -95,7 +100,9 @@ function AppShell() {
             </PageTransition>
           </AnimatePresence>
         </main>
-        <Footer />
+        <div className="relative z-10">
+          <Footer />
+        </div>
         <Suspense fallback={null}>
           <GameEditorModal />
           <ImportExportModal />
@@ -105,7 +112,7 @@ function AppShell() {
         </Suspense>
         <ToastContainer />
       </div>
-    </>
+    </SmoothScrollProvider>
   );
 }
 

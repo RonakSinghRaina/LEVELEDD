@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { animate, useInView } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useInView } from 'motion/react';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { EASE_EDITORIAL } from '../lib/motion';
+import { formatOdometerTokens } from '../utils/effectHelpers';
 
 interface AnimatedNumberProps {
   value: number;
@@ -12,66 +13,120 @@ interface AnimatedNumberProps {
   className?: string;
 }
 
+const DIGIT_STACK = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+function OdometerDigit({
+  digit,
+  duration,
+  delay,
+}: {
+  digit: number;
+  duration: number;
+  delay: number;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative inline-block h-[1.16em] overflow-hidden align-baseline tabular-nums leading-[1.16]"
+    >
+      {/* Invisible block glyph establishes exact natural width of the active typeface (e.g. wide Syne numerals) and locks height 1:1 with the 10-row stack */}
+      <span className="invisible block h-[1.16em] select-none px-[0.03em] leading-[1.16]">
+        {digit}
+      </span>
+      <motion.span
+        initial={{ y: '0%' }}
+        animate={{ y: `${-digit * 10}%` }}
+        transition={{
+          duration,
+          delay,
+          ease: EASE_EDITORIAL,
+        }}
+        className="absolute top-0 left-0 right-0 flex flex-col will-change-transform"
+      >
+        {DIGIT_STACK.map((n) => (
+          <span
+            key={n}
+            className="flex h-[1.16em] items-center justify-center leading-[1.16]"
+          >
+            {n}
+          </span>
+        ))}
+      </motion.span>
+    </span>
+  );
+}
+
+/**
+ * Mechanical odometer rolling counter for editorial KPIs and tabular scores.
+ * Degrades cleanly to plain static text under prefers-reduced-motion.
+ */
 export function AnimatedNumber({
   value,
   decimals = 0,
   formatLocale = false,
   suffix = '',
-  duration = 0.75,
+  duration = 0.58,
   className = '',
 }: AnimatedNumberProps) {
   const { prefersReducedMotion } = useMotionPreferences();
   const spanRef = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(spanRef, { once: true, amount: 0.3 });
-  const hasAnimatedRef = useRef(false);
-  const currentValueRef = useRef(0);
-  const [displayValue, setDisplayValue] = useState(() =>
-    prefersReducedMotion ? value : 0
-  );
+  const isInView = useInView(spanRef, { once: true, amount: 'some' });
+  const [activated, setActivated] = useState(prefersReducedMotion);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
-      currentValueRef.current = value;
-      setDisplayValue(value);
+    if (prefersReducedMotion || isInView) {
+      setActivated(true);
       return;
     }
-
-    if (!isInView && !hasAnimatedRef.current) {
-      return;
+    const el = spanRef.current;
+    if (!el || typeof window === 'undefined') return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 1.1 && rect.bottom > -40) {
+      setActivated(true);
     }
+  }, [isInView, prefersReducedMotion, value]);
 
-    const from = hasAnimatedRef.current ? currentValueRef.current : 0;
-    hasAnimatedRef.current = true;
+  const tokens = useMemo(
+    () => formatOdometerTokens(value, decimals, formatLocale),
+    [value, decimals, formatLocale]
+  );
 
-    const controls = animate(from, value, {
-      duration: from === 0 ? duration : 0.45,
-      ease: EASE_EDITORIAL,
-      onUpdate: (latest) => {
-        currentValueRef.current = latest;
-        setDisplayValue(latest);
-      },
-      onComplete: () => {
-        currentValueRef.current = value;
-        setDisplayValue(value);
-      },
-    });
+  const accessibleText = `${tokens.map((t) => t.char).join('')}${suffix}`;
 
-    return () => controls.stop();
-  }, [value, isInView, prefersReducedMotion, duration]);
-
-  const formatted = (() => {
-    if (!Number.isFinite(displayValue)) return '0';
-    if (decimals > 0) {
-      return displayValue.toFixed(decimals);
-    }
-    const rounded = Math.round(displayValue);
-    return formatLocale ? rounded.toLocaleString() : String(rounded);
-  })();
+  if (prefersReducedMotion) {
+    return (
+      <span ref={spanRef} className={`tabular-nums ${className}`}>
+        {accessibleText}
+      </span>
+    );
+  }
 
   return (
-    <span ref={spanRef} className={className}>
-      {formatted}
-      {suffix}
+    <span
+      ref={spanRef}
+      aria-label={accessibleText}
+      className={`inline-flex items-baseline tabular-nums ${className}`}
+    >
+      <span className="sr-only">{accessibleText}</span>
+      {tokens.map((token, idx) =>
+        token.kind === 'digit' && token.digit !== undefined ? (
+          <OdometerDigit
+            key={`d-${tokens.length - idx}`}
+            digit={activated ? token.digit : 0}
+            duration={duration}
+            delay={Math.min(idx * 0.035, 0.14)}
+          />
+        ) : (
+          <span key={`s-${idx}`} aria-hidden="true" className="inline-block leading-[1.16]">
+            {token.char}
+          </span>
+        )
+      )}
+      {suffix && (
+        <span aria-hidden="true" className="leading-[1.16]">
+          {suffix}
+        </span>
+      )}
     </span>
   );
 }

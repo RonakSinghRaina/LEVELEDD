@@ -20,25 +20,25 @@ export interface ThemeTokenPalette {
 }
 
 /**
- * Dark Mode — Option A: Moody Sage & Smoked Charcoal-Olive
- * Deep matte charcoal canvas (#171717), smoked charcoal-olive stage (#1E201D),
- * and refined moody sage (#8FA184) strictly for fine accents, rings, labels, and borders.
+ * Dark Mode — Pure Editorial Charcoal with Moody Sage Green Accents
+ * Deep matte charcoal canvas (#171717), neutral dark stage (#1E1E1E),
+ * moody sage green accents/buttons (#8FA184), and antique gold (#BDA36C).
  */
 export const DARK_PALETTE: ThemeTokenPalette = {
   canvas: '#171717',
-  band: '#1B1C1A',
-  stage: '#1E201D',
-  surface: '#20211F',
-  surfaceHover: '#262825',
+  band: '#1B1B1B',
+  stage: '#1E1E1E',
+  surface: '#212121',
+  surfaceHover: '#282828',
   ink: '#F1EEE8',
   inkMuted: '#A7A29E',
-  inkSubtle: '#8C8882',
+  inkSubtle: '#8A8580',
   accent: '#8FA184',
   accentHover: '#A4B59A',
   accentSoft: '#C8D0C1',
   onAccent: '#171717',
   gold: '#BDA36C',
-  hairline: '#373936',
+  hairline: '#333333',
 };
 
 /**
@@ -115,20 +115,20 @@ export function getThemeChartPalette(theme: ThemeMode): ThemeChartPalette {
   }
 
   return {
-    grid: '#373936',
-    axis: '#373936',
+    grid: '#333333',
+    axis: '#333333',
     tick: '#A7A29E',
     tooltipBg: '#171717',
-    tooltipBorder: '#373936',
+    tooltipBorder: '#333333',
     tooltipText: '#F1EEE8',
     tooltipMuted: '#A7A29E',
     barPrimary: '#8FA184',
     barSecondary: '#6D7E64',
     barTertiary: '#BDA36C',
-    cursorFill: 'rgba(143, 161, 132, 0.08)',
-    radarGrid: '#373936',
+    cursorFill: 'rgba(143, 161, 132, 0.09)',
+    radarGrid: '#333333',
     radarLabel: '#A7A29E',
-    radarSeries: ['#8FA184', '#BDA36C', '#93A3B0', '#C48B7E'],
+    radarSeries: ['#8FA184', '#BDA36C', '#9EA3AC', '#C48B7E'],
     ringTrack: 'rgba(241, 238, 232, 0.14)',
     ringFill: '#8FA184',
     ringGold: '#BDA36C',

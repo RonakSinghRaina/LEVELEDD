@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -18,11 +19,16 @@ import {
   type ThemeTokenPalette,
 } from '../utils/themeHelpers';
 
+export interface ThemeToggleOrigin {
+  clientX?: number;
+  clientY?: number;
+}
+
 interface ThemeContextValue {
   theme: ThemeMode;
   isDark: boolean;
   setTheme: (next: ThemeMode) => void;
-  toggleTheme: () => void;
+  toggleTheme: (origin?: ThemeToggleOrigin) => void;
   palette: ThemeTokenPalette;
   chartPalette: ThemeChartPalette;
 }
@@ -38,17 +44,21 @@ function readStoredTheme(): ThemeMode {
   }
 }
 
+function applyThemeToDocument(theme: ThemeMode) {
+  const root = document.documentElement;
+  if (theme === 'dark') {
+    root.classList.add('dark');
+  } else {
+    root.classList.remove('dark');
+  }
+  root.dataset.theme = theme;
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(readStoredTheme);
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    root.dataset.theme = theme;
+    applyThemeToDocument(theme);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -57,12 +67,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   const setTheme = useCallback((next: ThemeMode) => {
+    applyThemeToDocument(next);
     setThemeState(next);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setThemeState((prev) => getNextTheme(prev));
-  }, []);
+  const toggleTheme = useCallback(
+    (_origin?: ThemeToggleOrigin) => {
+      const next = getNextTheme(theme);
+      applyThemeToDocument(next);
+      setThemeState(next);
+    },
+    [theme]
+  );
 
   const value = useMemo<ThemeContextValue>(
     () => ({

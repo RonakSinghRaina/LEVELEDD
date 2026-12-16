@@ -20,8 +20,12 @@ import {
   getGameAuthorLabel,
 } from '../utils/contributorHelpers';
 import { CoverArtwork } from '../components/CoverArtwork';
+import { Magnetic } from '../components/Magnetic';
 import { RatingRing } from '../components/RatingRing';
+import { ScrambleText } from '../components/ScrambleText';
 import { DrawingDivider, MaskedHeading, RevealOnMount, ScrollReveal } from '../components/ScrollReveal';
+import { SpotlightPanel } from '../components/SpotlightPanel';
+import { TiltGlareFrame } from '../components/TiltGlareFrame';
 
 export function RankingsPage() {
   const { games, loading, dbError } = useGames();
@@ -56,14 +60,16 @@ export function RankingsPage() {
         <RevealOnMount delay={0.03} y={10} duration={0.44}>
           <div className="flex items-center gap-3">
             <span className="h-px w-8 bg-accent/70" aria-hidden="true" />
-            <p className="editorial-kicker text-accent">Curated Order</p>
+            <p className="editorial-kicker text-accent">
+              <ScrambleText text="Curated Order" trigger="view" />
+            </p>
           </div>
         </RevealOnMount>
         <div className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2.5">
             <MaskedHeading delay={0.08}>
               <h1
-                className="font-display font-extrabold uppercase tracking-[-0.03em] text-ink leading-[0.98]"
+                className="font-display font-display-interactive font-extrabold uppercase tracking-[-0.03em] text-ink leading-[0.98]"
                 style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
               >
                 Personal Rankings
@@ -139,7 +145,9 @@ export function RankingsPage() {
           {topOne && (
             <section aria-label="Top ranked game" className="space-y-4">
               <div className="flex items-baseline justify-between">
-                <h2 className="editorial-kicker text-accent">Top of the Archive</h2>
+                <h2 className="editorial-kicker text-accent">
+                  <ScrambleText text="Top of the Archive" trigger="view" />
+                </h2>
                 <span className="font-mono text-xs uppercase tracking-[0.14em] tabular-nums text-accent">
                   {topOne.isTied ? 'Tied for Rank 01' : 'Rank 01'}
                 </span>
@@ -149,7 +157,7 @@ export function RankingsPage() {
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.58, delay: 0.22, ease: EASE_SMOOTH }}
-                className="group relative overflow-hidden border border-accent/35 bg-stage transition-colors duration-300 hover:border-accent/70"
+                className="border-beam specular-card group relative overflow-hidden border border-accent/35 bg-stage transition-colors duration-300 hover:border-accent/70"
               >
                 {/* Oversized ghost rank numeral */}
                 <span
@@ -168,16 +176,18 @@ export function RankingsPage() {
                       state={{ coverSource: 'spotlight', from: '/rankings' }}
                       className="w-44 sm:w-56 lg:w-full max-w-[240px] block outline-none"
                     >
-                      <div className="aspect-[3/4] overflow-hidden border border-hairline transition-colors duration-300 group-hover:border-accent/80">
-                        <CoverArtwork
-                          src={topOne.game.coverUrl}
-                          alt={`${topOne.game.title} cover artwork`}
-                          title={topOne.game.title}
-                          aspect="portrait"
-                          className="h-full w-full group-hover:[&_img]:scale-[1.045]"
-                          priority
-                        />
-                      </div>
+                      <TiltGlareFrame maxDeg={4}>
+                        <div className="aspect-[3/4] overflow-hidden border border-hairline transition-colors duration-300 group-hover:border-accent/80">
+                          <CoverArtwork
+                            src={topOne.game.coverUrl}
+                            alt={`${topOne.game.title} cover artwork`}
+                            title={topOne.game.title}
+                            aspect="portrait"
+                            className="liquid-refract-hover h-full w-full group-hover:[&_img]:scale-[1.045]"
+                            priority
+                          />
+                        </div>
+                      </TiltGlareFrame>
                     </Link>
                   </div>
 
@@ -265,17 +275,19 @@ export function RankingsPage() {
                     </div>
 
                     <div className="pt-2">
-                      <Link
-                        to={`/games/${topOne.game.slug}`}
-                        state={{ coverSource: 'spotlight', from: '/rankings' }}
-                        className="btn-tactile group/link inline-flex items-center gap-2 bg-accent px-5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover transition-colors"
-                      >
-                        <span>Read complete entry</span>
-                        <ArrowUpRight
-                          className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
-                          aria-hidden="true"
-                        />
-                      </Link>
+                      <Magnetic strength={3.5}>
+                        <Link
+                          to={`/games/${topOne.game.slug}`}
+                          state={{ coverSource: 'spotlight', from: '/rankings' }}
+                          className="btn-tactile group/link inline-flex items-center gap-2 bg-accent px-5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover transition-colors"
+                        >
+                          <span>Read complete entry</span>
+                          <ArrowUpRight
+                            className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </Magnetic>
                     </div>
                   </div>
                 </div>
@@ -299,12 +311,13 @@ export function RankingsPage() {
                       ease: EASE_SMOOTH,
                     }}
                   >
-                    <Link
-                      to={`/games/${game.slug}`}
-                      state={{ coverSource: 'card', from: '/rankings' }}
-                      className="group editorial-panel block h-full p-5 sm:p-6 transition-all duration-300 hover:border-accent/80 hover:shadow-xl"
-                    >
-                      <div className="flex items-start gap-5">
+                    <SpotlightPanel className="editorial-panel specular-card h-full transition-all duration-300 hover:border-accent/80 hover:shadow-xl">
+                      <Link
+                        to={`/games/${game.slug}`}
+                        state={{ coverSource: 'card', from: '/rankings' }}
+                        className="group block h-full p-5 sm:p-6"
+                      >
+                        <div className="flex items-start gap-5">
                         <div className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-hairline group-hover:border-accent transition-colors">
                           <CoverArtwork
                             src={game.coverUrl}
@@ -346,8 +359,9 @@ export function RankingsPage() {
                             {getDisplayPlatform(game)} / {game.releaseYear} / By {getGameAuthorLabel(game)}
                           </p>
                         </div>
-                      </div>
-                    </Link>
+                        </div>
+                      </Link>
+                    </SpotlightPanel>
                   </motion.div>
                 ))}
               </div>
@@ -410,6 +424,7 @@ export function RankingsPage() {
                           alt={`${game.title} cover artwork`}
                           title={game.title}
                           aspect="portrait"
+                          compact
                           className="group-hover:[&_img]:scale-[1.045]"
                         />
                       </div>
@@ -510,6 +525,7 @@ export function RankingsPage() {
                               alt={`${game.title} cover artwork`}
                               title={game.title}
                               aspect="portrait"
+                              compact
                               className="group-hover:[&_img]:scale-[1.045]"
                             />
                           </div>

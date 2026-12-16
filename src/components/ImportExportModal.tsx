@@ -163,6 +163,7 @@ export function ImportExportModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 8 }}
             transition={prefersReducedMotion ? { duration: 0.1 } : SPRING_MODAL}
+            data-lenis-prevent
             className="w-full max-w-2xl max-h-[85vh] overflow-y-auto border border-hairline bg-canvas p-6 space-y-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -303,7 +304,7 @@ export function ImportExportModal() {
                           {analysis.conflicts.length} conflicting{' '}
                           {analysis.conflicts.length === 1 ? 'entry' : 'entries'} detected (matching ID, slug, or title):
                         </p>
-                        <ul className="max-h-28 overflow-y-auto space-y-1 text-xs text-ink-muted">
+                        <ul data-lenis-prevent className="max-h-28 overflow-y-auto space-y-1 text-xs text-ink-muted">
                           {analysis.conflicts.map((c, idx) => (
                             <li key={idx}>
                               &ldquo;{c.incoming.title}&rdquo; matches existing &ldquo;{c.existing.title}&rdquo; ({c.reason})

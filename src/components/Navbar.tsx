@@ -25,6 +25,7 @@ import { useIntroReveal } from '../context/IntroRevealContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { EASE_EDITORIAL, SPRING_NAV_INDICATOR } from '../lib/motion';
 import { prefetchRoute } from '../lib/routePrefetch';
+import { Magnetic } from './Magnetic';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
@@ -186,72 +187,60 @@ export function Navbar() {
 
           {/* Right Actions: Theme Switch + Primary Auth/Review Action */}
           <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="btn-tactile flex h-9 w-9 items-center justify-center border border-hairline text-ink-muted hover:border-accent hover:text-ink transition-colors cursor-pointer shrink-0"
-            >
-              <AnimatePresence mode="wait" initial={false}>
+            <Magnetic strength={3}>
+              <button
+                type="button"
+                onClick={(e) => toggleTheme({ clientX: e.clientX, clientY: e.clientY })}
+                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="btn-tactile flex h-9 w-9 items-center justify-center border border-hairline text-ink-muted hover:border-accent hover:text-ink transition-colors cursor-pointer shrink-0"
+              >
                 {isDark ? (
-                  <motion.span
-                    key="icon-sun"
-                    initial={prefersReducedMotion ? false : { opacity: 0, rotate: -30, scale: 0.8 }}
-                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, rotate: 30, scale: 0.8 }}
-                    transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
-                    className="inline-flex"
-                  >
-                    <Sun className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  </motion.span>
+                  <Sun className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 ) : (
-                  <motion.span
-                    key="icon-moon"
-                    initial={prefersReducedMotion ? false : { opacity: 0, rotate: 30, scale: 0.8 }}
-                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, rotate: -30, scale: 0.8 }}
-                    transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
-                    className="inline-flex"
-                  >
-                    <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  </motion.span>
+                  <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 )}
-              </AnimatePresence>
-            </button>
+              </button>
+            </Magnetic>
 
             {canContribute ? (
-              <button
-                type="button"
-                onClick={openAddGame}
-                className="btn-tactile inline-flex items-center gap-1.5 bg-accent px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Add Review</span>
-              </button>
+              <Magnetic strength={3.5}>
+                <button
+                  type="button"
+                  onClick={openAddGame}
+                  className="btn-tactile inline-flex items-center gap-1.5 bg-accent px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add Review</span>
+                </button>
+              </Magnetic>
             ) : user ? (
-              <button
-                type="button"
-                onClick={() => void signOutUser()}
-                className="btn-tactile inline-flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-ink whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Sign Out</span>
-              </button>
+              <Magnetic strength={3}>
+                <button
+                  type="button"
+                  onClick={() => void signOutUser()}
+                  className="btn-tactile inline-flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-ink whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </Magnetic>
             ) : (
-              <button
-                type="button"
-                onClick={() => void signInWithGoogle()}
-                disabled={signingIn}
-                className="btn-tactile inline-flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-ink whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-              >
-                {signingIn ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden="true" />
-                ) : (
-                  <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>{signingIn ? 'Signing in...' : 'Sign In'}</span>
-              </button>
+              <Magnetic strength={3}>
+                <button
+                  type="button"
+                  onClick={() => void signInWithGoogle()}
+                  disabled={signingIn}
+                  className="btn-tactile inline-flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-ink whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                >
+                  {signingIn ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden="true" />
+                  ) : (
+                    <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>{signingIn ? 'Signing in...' : 'Sign In'}</span>
+                </button>
+              </Magnetic>
             )}
           </div>
 
@@ -259,7 +248,7 @@ export function Navbar() {
           <div className="flex lg:hidden items-center gap-2">
             <button
               type="button"
-              onClick={toggleTheme}
+              onClick={(e) => toggleTheme({ clientX: e.clientX, clientY: e.clientY })}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               className="btn-tactile flex h-10 w-10 items-center justify-center border border-hairline text-ink hover:border-accent cursor-pointer"
             >

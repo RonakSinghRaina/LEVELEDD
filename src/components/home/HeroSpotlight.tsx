@@ -4,6 +4,9 @@ import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowDown, ArrowRight, Star } from 'lucide-react';
 import type { GameEntry } from '../../types/game';
 import { CoverArtwork } from '../CoverArtwork';
+import { Magnetic } from '../Magnetic';
+import { ScrambleText } from '../ScrambleText';
+import { TiltGlareFrame } from '../TiltGlareFrame';
 import { useIntroReveal } from '../../context/IntroRevealContext';
 import { useMotionPreferences } from '../../hooks/useMotionPreferences';
 import { EASE_EDITORIAL, EASE_SMOOTH } from '../../lib/motion';
@@ -89,7 +92,7 @@ export function HeroSpotlight({
             : { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }
         }
         transition={curtainTransition}
-        className="relative bg-canvas pt-10 pb-36 sm:pt-14 sm:pb-48 lg:pt-16 lg:pb-56"
+        className="relative bg-transparent pt-10 pb-36 sm:pt-14 sm:pb-48 lg:pt-16 lg:pb-56"
       >
         {/* Subtle top archive timeline nodes */}
         <div
@@ -120,7 +123,7 @@ export function HeroSpotlight({
         >
           <span className="h-10 w-px bg-accent/50" />
           <span className="font-mono text-[10px] tracking-[0.26em] uppercase text-ink-muted">
-            {loggedCountLabel}
+            <ScrambleText text={loggedCountLabel} trigger="view" />
           </span>
         </div>
 
@@ -136,7 +139,7 @@ export function HeroSpotlight({
             }}
             className="editorial-kicker text-ink-muted"
           >
-            Personal Archive · Featured Spotlight
+            <ScrambleText text="Personal Archive · Featured Spotlight" trigger="both" />
           </motion.p>
 
           <div className="relative mt-4 inline-flex items-center justify-center">
@@ -255,25 +258,29 @@ export function HeroSpotlight({
                   delay: artDelay,
                   ease: EASE_SMOOTH,
                 }}
-                className="relative z-10 mx-auto w-full sm:w-[74%] border border-hairline bg-canvas shadow-[0_32px_64px_-20px_rgba(0,0,0,0.78)] transition-colors duration-300 hover:border-accent/70"
+                className="relative z-10 mx-auto w-full sm:w-[74%]"
               >
-                <Link
-                  to={`/games/${featuredGame.slug}`}
-                  state={{ coverSource: 'featured', from: '/' }}
-                  aria-label={`Open ${featuredGame.title} featured spotlight`}
-                  className="group block overflow-hidden"
-                >
-                  <CoverArtwork
-                    src={spotlightMedia.primary ?? undefined}
-                    alt={`${featuredGame.title} monochrome spotlight photograph`}
-                    title={featuredGame.title}
-                    aspect="banner"
-                    priority
-                    fetchPriority="high"
-                    monochrome
-                    className="w-full group-hover:[&_img]:scale-[1.04]"
-                  />
-                </Link>
+                <TiltGlareFrame maxDeg={3.4}>
+                  <div className="border-beam specular-card border border-hairline bg-canvas shadow-[0_32px_64px_-20px_rgba(0,0,0,0.78)] transition-colors duration-300 hover:border-accent/70">
+                    <Link
+                      to={`/games/${featuredGame.slug}`}
+                      state={{ coverSource: 'featured', from: '/' }}
+                      aria-label={`Open ${featuredGame.title} featured spotlight`}
+                      className="group block overflow-hidden"
+                    >
+                      <CoverArtwork
+                        src={spotlightMedia.primary ?? undefined}
+                        alt={`${featuredGame.title} monochrome spotlight photograph`}
+                        title={featuredGame.title}
+                        aspect="banner"
+                        priority
+                        fetchPriority="high"
+                        monochrome
+                        className="liquid-refract-hover w-full group-hover:[&_img]:scale-[1.04]"
+                      />
+                    </Link>
+                  </div>
+                </TiltGlareFrame>
               </motion.div>
 
               {/* Supporting Same-Game Monochrome Frames (Rendered Once — Flex Row on Mobile, Overlapping Layers on >= sm) */}
@@ -295,25 +302,29 @@ export function HeroSpotlight({
                           delay: isChoreographedReveal || isTabReturnReveal ? artDelay + 0.08 : 0,
                           ease: EASE_SMOOTH,
                         }}
-                        className="w-[84px] shrink-0 sm:absolute sm:-bottom-10 sm:left-0 sm:z-20 sm:w-[178px] lg:w-[206px] border border-hairline bg-canvas shadow-lg sm:shadow-[0_28px_56px_-14px_rgba(0,0,0,0.82)] transition-colors duration-300 hover:border-accent/70"
+                        className="w-[84px] shrink-0 sm:absolute sm:-bottom-10 sm:left-0 sm:z-20 sm:w-[178px] lg:w-[206px]"
                       >
-                        <Link
-                          to={`/games/${featuredGame.slug}`}
-                          state={{ coverSource: 'featured', from: '/' }}
-                          aria-label={`View ${featuredGame.title} archive cover`}
-                          className="group block overflow-hidden"
-                        >
-                          <CoverArtwork
-                            src={spotlightMedia.left}
-                            alt={`${featuredGame.title} monochrome portrait artwork`}
-                            title={featuredGame.title}
-                            aspect="portrait"
-                            priority
-                            fetchPriority="auto"
-                            monochrome
-                            className="w-full group-hover:[&_img]:scale-[1.045]"
-                          />
-                        </Link>
+                        <TiltGlareFrame maxDeg={4.5}>
+                          <div className="specular-card border border-hairline bg-canvas shadow-lg sm:shadow-[0_28px_56px_-14px_rgba(0,0,0,0.82)] transition-colors duration-300 hover:border-accent/70">
+                            <Link
+                              to={`/games/${featuredGame.slug}`}
+                              state={{ coverSource: 'featured', from: '/' }}
+                              aria-label={`View ${featuredGame.title} archive cover`}
+                              className="group block overflow-hidden"
+                            >
+                              <CoverArtwork
+                                src={spotlightMedia.left}
+                                alt={`${featuredGame.title} monochrome portrait artwork`}
+                                title={featuredGame.title}
+                                aspect="portrait"
+                                priority
+                                fetchPriority="auto"
+                                monochrome
+                                className="w-full group-hover:[&_img]:scale-[1.045]"
+                              />
+                            </Link>
+                          </div>
+                        </TiltGlareFrame>
                       </motion.div>
                     )}
 
@@ -332,25 +343,29 @@ export function HeroSpotlight({
                           delay: isChoreographedReveal || isTabReturnReveal ? artDelay + 0.14 : 0,
                           ease: EASE_SMOOTH,
                         }}
-                        className="w-[84px] shrink-0 sm:absolute sm:top-6 sm:right-0 sm:z-20 sm:w-[138px] lg:top-8 lg:w-[164px] border border-hairline bg-canvas shadow-lg sm:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.75)] transition-colors duration-300 hover:border-accent/70"
+                        className="w-[84px] shrink-0 sm:absolute sm:top-6 sm:right-0 sm:z-20 sm:w-[138px] lg:top-8 lg:w-[164px]"
                       >
-                        <Link
-                          to={`/games/${featuredGame.slug}`}
-                          state={{ coverSource: 'featured', from: '/' }}
-                          aria-label={`View ${featuredGame.title} monochrome scene`}
-                          className="group block overflow-hidden"
-                        >
-                          <CoverArtwork
-                            src={spotlightMedia.right}
-                            alt={`${featuredGame.title} monochrome scene still`}
-                            title={featuredGame.title}
-                            aspect="portrait"
-                            priority
-                            fetchPriority="auto"
-                            monochrome
-                            className="w-full group-hover:[&_img]:scale-[1.045]"
-                          />
-                        </Link>
+                        <TiltGlareFrame maxDeg={4.5}>
+                          <div className="specular-card border border-hairline bg-canvas shadow-lg sm:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.75)] transition-colors duration-300 hover:border-accent/70">
+                            <Link
+                              to={`/games/${featuredGame.slug}`}
+                              state={{ coverSource: 'featured', from: '/' }}
+                              aria-label={`View ${featuredGame.title} monochrome scene`}
+                              className="group block overflow-hidden"
+                            >
+                              <CoverArtwork
+                                src={spotlightMedia.right}
+                                alt={`${featuredGame.title} monochrome scene still`}
+                                title={featuredGame.title}
+                                aspect="portrait"
+                                priority
+                                fetchPriority="auto"
+                                monochrome
+                                className="w-full group-hover:[&_img]:scale-[1.045]"
+                              />
+                            </Link>
+                          </div>
+                        </TiltGlareFrame>
                       </motion.div>
                     )}
                   </div>
@@ -399,7 +414,7 @@ export function HeroSpotlight({
               )}
             </div>
 
-            <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.03] tracking-tight text-ink">
+            <h2 className="font-display font-display-interactive text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.03] tracking-tight text-ink">
               {featuredGame.title}
             </h2>
 
@@ -417,29 +432,33 @@ export function HeroSpotlight({
               )}
 
             <div className="flex flex-wrap items-center gap-4 pt-2 sm:justify-center">
-              <Link
-                to={`/games/${featuredGame.slug}`}
-                state={{ coverSource: 'featured', from: '/' }}
-                className="btn-tactile group inline-flex min-h-[46px] items-center gap-2.5 bg-accent px-6 text-xs font-semibold uppercase tracking-[0.16em] text-on-accent hover:bg-accent-hover"
-              >
-                <span>Read Full Entry</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </Link>
+              <Magnetic strength={4}>
+                <Link
+                  to={`/games/${featuredGame.slug}`}
+                  state={{ coverSource: 'featured', from: '/' }}
+                  className="btn-tactile group inline-flex min-h-[46px] items-center gap-2.5 bg-accent px-6 text-xs font-semibold uppercase tracking-[0.16em] text-on-accent hover:bg-accent-hover"
+                >
+                  <span>Read Full Entry</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </Magnetic>
 
-              <button
-                type="button"
-                onClick={scrollToArchive}
-                className="btn-tactile group inline-flex min-h-[46px] items-center gap-2 border border-hairline bg-canvas/55 px-5 text-xs font-medium uppercase tracking-[0.16em] text-ink hover:border-accent hover:bg-accent/10 hover:text-accent cursor-pointer"
-              >
-                <span>Explore Archive</span>
-                <ArrowDown
-                  className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </button>
+              <Magnetic strength={3.5}>
+                <button
+                  type="button"
+                  onClick={scrollToArchive}
+                  className="btn-tactile group inline-flex min-h-[46px] items-center gap-2 border border-hairline bg-canvas/55 px-5 text-xs font-medium uppercase tracking-[0.16em] text-ink hover:border-accent hover:bg-accent/10 hover:text-accent cursor-pointer"
+                >
+                  <span>Explore Archive</span>
+                  <ArrowDown
+                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </button>
+              </Magnetic>
             </div>
 
             {canSelectFeatured && !isUsingPreviewSamples && favoriteGames.length > 1 && (

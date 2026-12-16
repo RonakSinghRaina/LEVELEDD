@@ -30,6 +30,8 @@ import { filterGamesByAuthor, getAuthorFilterOptions } from '../utils/contributo
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { CoverArtwork } from '../components/CoverArtwork';
 import { RatingRing } from '../components/RatingRing';
+import { ScrambleText } from '../components/ScrambleText';
+import { SpotlightPanel } from '../components/SpotlightPanel';
 import { DrawingDivider, MaskedHeading, RevealOnMount } from '../components/ScrollReveal';
 
 export function StatsPage() {
@@ -60,7 +62,9 @@ export function StatsPage() {
         <RevealOnMount delay={0.03} y={10} duration={0.44}>
           <div className="flex items-center gap-3">
             <span className="h-px w-8 bg-accent/70" aria-hidden="true" />
-            <p className="editorial-kicker text-accent">Archive Report</p>
+            <p className="editorial-kicker text-accent">
+              <ScrambleText text="Archive Report" trigger="view" />
+            </p>
           </div>
         </RevealOnMount>
 
@@ -68,7 +72,7 @@ export function StatsPage() {
           <div className="space-y-2.5">
             <MaskedHeading delay={0.08}>
               <h1
-                className="font-display font-extrabold uppercase tracking-[-0.03em] text-ink leading-[0.98]"
+                className="font-display font-display-interactive font-extrabold uppercase tracking-[-0.03em] text-ink leading-[0.98]"
                 style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
               >
                 Collection Statistics
@@ -204,7 +208,7 @@ export function StatsPage() {
               {/* Primary KPI Band */}
               <RevealOnMount delay={0.22} y={20} duration={0.56}>
                 <section aria-label="Core statistics">
-                  <div className="editorial-surface-pale-sage p-7 sm:p-10">
+                  <SpotlightPanel className="editorial-surface-pale-sage border-beam specular-card p-7 sm:p-10">
                     <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
                       <div className="space-y-2">
                         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
@@ -257,7 +261,7 @@ export function StatsPage() {
                         </p>
                       </div>
                     </div>
-                  </div>
+                  </SpotlightPanel>
                 </section>
               </RevealOnMount>
 
@@ -347,49 +351,52 @@ export function StatsPage() {
                   className="lg:col-span-5"
                 >
                   {topSpotlight ? (
-                    <Link
-                      to={`/games/${topSpotlight.slug}`}
-                      state={{ coverSource: 'spotlight', from: '/stats' }}
-                      className="group editorial-panel block h-full p-6 sm:p-8 transition-all duration-300 hover:border-accent/80 hover:shadow-xl"
-                    >
-                      <div className="flex h-full items-center gap-5">
-                        <div className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-hairline group-hover:border-accent transition-colors">
-                          <CoverArtwork
-                            src={topSpotlight.coverUrl}
-                            alt={`${topSpotlight.title} cover artwork`}
-                            title={topSpotlight.title}
-                            aspect="portrait"
-                            className="h-full w-full group-hover:[&_img]:scale-[1.045]"
-                          />
-                        </div>
+                    <SpotlightPanel className="editorial-panel specular-card h-full transition-all duration-300 hover:border-accent/80 hover:shadow-xl">
+                      <Link
+                        to={`/games/${topSpotlight.slug}`}
+                        state={{ coverSource: 'spotlight', from: '/stats' }}
+                        className="group block h-full p-6 sm:p-8"
+                      >
+                        <div className="flex h-full items-center gap-5">
+                          <div className="w-24 sm:w-28 shrink-0 aspect-[3/4] overflow-hidden border border-hairline group-hover:border-accent transition-colors">
+                            <CoverArtwork
+                              src={topSpotlight.coverUrl}
+                              alt={`${topSpotlight.title} cover artwork`}
+                              title={topSpotlight.title}
+                              aspect="portrait"
+                              priority
+                              className="h-full w-full group-hover:[&_img]:scale-[1.045]"
+                            />
+                          </div>
 
-                        <div className="min-w-0 flex-1 space-y-2.5">
-                          <p className="editorial-kicker text-accent">Highest-Rated Title</p>
-                          <h2 className="font-display text-lg sm:text-xl font-bold uppercase tracking-[-0.01em] text-ink group-hover:text-accent transition-colors leading-tight line-clamp-2">
-                            {topSpotlight.title}
-                          </h2>
-                          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
-                            {getDisplayPlatform(topSpotlight)} / {topSpotlight.releaseYear}
-                          </p>
+                          <div className="min-w-0 flex-1 space-y-2.5">
+                            <p className="editorial-kicker text-accent">Highest-Rated Title</p>
+                            <h2 className="font-display text-lg sm:text-xl font-bold uppercase tracking-[-0.01em] text-ink group-hover:text-accent transition-colors leading-tight line-clamp-2">
+                              {topSpotlight.title}
+                            </h2>
+                            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
+                              {getDisplayPlatform(topSpotlight)} / {topSpotlight.releaseYear}
+                            </p>
 
-                          <div className="flex items-center gap-3 pt-1">
-                            <RatingRing rating={topSpotlight.rating} size="sm" />
-                            <div className="text-xs text-ink-muted">
-                              <p className="font-mono text-accent tabular-nums">
-                                {formatRating(topSpotlight.rating)} / 10
-                                {stats.highestRatedGames.length > 1
-                                  ? ` (+${stats.highestRatedGames.length - 1} tied)`
-                                  : ''}
-                              </p>
-                              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted group-hover:text-ink transition-colors">
-                                <span>Read entry</span>
-                                <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                              </span>
+                            <div className="flex items-center gap-3 pt-1">
+                              <RatingRing rating={topSpotlight.rating} size="sm" />
+                              <div className="text-xs text-ink-muted">
+                                <p className="font-mono text-accent tabular-nums">
+                                  {formatRating(topSpotlight.rating)} / 10
+                                  {stats.highestRatedGames.length > 1
+                                    ? ` (+${stats.highestRatedGames.length - 1} tied)`
+                                    : ''}
+                                </p>
+                                <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted group-hover:text-ink transition-colors">
+                                  <span>Read entry</span>
+                                  <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                                </span>
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    </Link>
+                      </Link>
+                    </SpotlightPanel>
                   ) : (
                     <div className="editorial-panel flex h-full flex-col justify-center p-6 text-center space-y-2">
                       <p className="editorial-kicker text-ink-muted">Highest-Rated Title</p>

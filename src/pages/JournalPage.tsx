@@ -20,7 +20,10 @@ import { estimateReadingMinutes, getRatingTier } from '../utils/editorialHelpers
 import { getAuthorFilterOptions, getGameAuthorLabel } from '../utils/contributorHelpers';
 import { CoverArtwork } from '../components/CoverArtwork';
 import { RatingRing } from '../components/RatingRing';
+import { ScrambleText } from '../components/ScrambleText';
 import { SpoilerGuard } from '../components/SpoilerGuard';
+import { SpotlightPanel } from '../components/SpotlightPanel';
+import { TiltGlareFrame } from '../components/TiltGlareFrame';
 import { DrawingDivider, MaskedHeading, RevealOnMount } from '../components/ScrollReveal';
 
 interface LeadReviewBannerProps {
@@ -123,12 +126,14 @@ export function JournalPage() {
             <RevealOnMount delay={0.03} y={10} duration={0.44}>
               <div className="flex items-center gap-3">
                 <span className="h-px w-8 bg-accent/70" aria-hidden="true" />
-                <p className="editorial-kicker text-accent">Editorial Diary</p>
+                <p className="editorial-kicker text-accent">
+                  <ScrambleText text="Editorial Diary" trigger="view" />
+                </p>
               </div>
             </RevealOnMount>
             <MaskedHeading delay={0.08}>
               <h1
-                className="font-display font-extrabold uppercase tracking-[-0.03em] text-ink leading-[0.98]"
+                className="font-display font-display-interactive font-extrabold uppercase tracking-[-0.03em] text-ink leading-[0.98]"
                 style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
               >
                 The Review Journal
@@ -308,8 +313,8 @@ export function JournalPage() {
                   delay: prefersReducedMotion ? 0 : isLeadSpread ? 0.25 : 0.04,
                   ease: EASE_SMOOTH,
                 }}
-                className="editorial-panel"
               >
+                <SpotlightPanel className="editorial-panel specular-card">
                   {isLeadSpread && (game.bannerUrl || game.coverUrl) && (
                     <LeadReviewBanner
                       src={game.bannerUrl || game.coverUrl}
@@ -353,16 +358,18 @@ export function JournalPage() {
                           isReversedSpread ? 'sm:order-2' : ''
                         }`}
                       >
-                        <div className="overflow-hidden border border-hairline bg-canvas transition-all duration-300 group-hover:border-accent/80 group-hover:shadow-xl">
-                          <CoverArtwork
-                            src={game.coverUrl}
-                            alt={`${game.title} cover artwork`}
-                            title={game.title}
-                            subtitle={platformLabel}
-                            aspect="portrait"
-                            className="group-hover:[&_img]:scale-[1.045]"
-                          />
-                        </div>
+                        <TiltGlareFrame maxDeg={3.8}>
+                          <div className="overflow-hidden border border-hairline bg-canvas transition-all duration-300 group-hover:border-accent/80 group-hover:shadow-xl">
+                            <CoverArtwork
+                              src={game.coverUrl}
+                              alt={`${game.title} cover artwork`}
+                              title={game.title}
+                              subtitle={platformLabel}
+                              aspect="portrait"
+                              className="group-hover:[&_img]:scale-[1.045]"
+                            />
+                          </div>
+                        </TiltGlareFrame>
                       </Link>
 
                       <div
@@ -621,6 +628,7 @@ export function JournalPage() {
                       )}
                     </AnimatePresence>
                   </div>
+                </SpotlightPanel>
               </motion.article>
             );
           })}

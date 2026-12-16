@@ -324,6 +324,7 @@ export function GameEditorModal() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0.1 : 0.22, ease: EASE_EDITORIAL }}
+            data-lenis-prevent
             className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-3 sm:p-6 backdrop-blur-sm"
             onClick={attemptClose}
           >
@@ -361,7 +362,7 @@ export function GameEditorModal() {
 
           <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-[1fr_270px]">
             {/* Left Scrollable 9-Section Form */}
-            <div className="max-h-[75vh] overflow-y-auto px-5 py-6 sm:px-7 space-y-9">
+            <div data-lenis-prevent className="max-h-[75vh] overflow-y-auto px-5 py-6 sm:px-7 space-y-9">
               {/* SECTION 1: BASIC INFORMATION */}
               <fieldset className="space-y-4">
                 <legend className="text-xs font-medium tracking-[0.16em] text-accent uppercase">
@@ -510,6 +511,7 @@ export function GameEditorModal() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
                         transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
+                        data-lenis-prevent
                         className="grid grid-cols-1 gap-2 sm:grid-cols-2 max-h-56 overflow-y-auto pt-1"
                       >
                         {rawgResults.map((item) => (

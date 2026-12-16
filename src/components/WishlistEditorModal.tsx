@@ -210,7 +210,7 @@ export function WishlistEditorModal() {
             </div>
 
             {/* Body */}
-            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+            <form data-lenis-prevent onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
               {/* Optional Free RAWG Lookup */}
               <div className="border border-hairline bg-surface p-4 space-y-3">
                 <p className="editorial-kicker text-ink-muted">Optional Artwork Lookup (RAWG)</p>
@@ -248,7 +248,7 @@ export function WishlistEditorModal() {
                 )}
 
                 {rawgResults.length > 0 && (
-                  <div className="grid max-h-48 grid-cols-1 gap-2 overflow-y-auto pt-1 sm:grid-cols-2">
+                  <div data-lenis-prevent className="grid max-h-48 grid-cols-1 gap-2 overflow-y-auto pt-1 sm:grid-cols-2">
                     {rawgResults.map((item) => (
                       <button
                         key={item.rawgId}

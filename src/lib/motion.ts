@@ -84,11 +84,22 @@ export function shouldShowIntro(
 }
 
 export function getCoverLayoutId(
-  _gameId: string,
-  _source: CoverSource = 'card',
-  _enabled = true
+  gameId: string,
+  source: CoverSource = 'card',
+  enabled = true
 ): string | undefined {
-  // Cross-route shared-element FLIP across dozens of covers causes layout thrash on tab switches.
-  // Keeping route transitions purely GPU-composited ensures silky, consistent 60fps navigation.
-  return undefined;
+  if (!enabled || !gameId) return undefined;
+  switch (source) {
+    case 'featured':
+      return `featured-cover-${gameId}`;
+    case 'shelf':
+      return `shelf-cover-${gameId}`;
+    case 'recent':
+      return `recent-cover-${gameId}`;
+    case 'spotlight':
+      return `spotlight-cover-${gameId}`;
+    case 'card':
+    default:
+      return `game-cover-${gameId}`;
+  }
 }

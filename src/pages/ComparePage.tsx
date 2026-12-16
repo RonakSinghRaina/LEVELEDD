@@ -25,7 +25,11 @@ import { useTheme } from '../context/ThemeContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { CoverArtwork } from '../components/CoverArtwork';
+import { Magnetic } from '../components/Magnetic';
+import { ScrambleText } from '../components/ScrambleText';
 import { SpoilerGuard } from '../components/SpoilerGuard';
+import { SpotlightPanel } from '../components/SpotlightPanel';
+import { TiltGlareFrame } from '../components/TiltGlareFrame';
 import { ScrollProgressBar } from '../components/ScrollProgressBar';
 import { DrawingDivider, MaskedHeading, RevealOnMount, ScrollReveal } from '../components/ScrollReveal';
 import { EASE_EDITORIAL, EASE_SMOOTH } from '../lib/motion';
@@ -170,7 +174,9 @@ export function ComparePage() {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-4">
               <RevealOnMount delay={0.03} y={10} duration={0.44}>
-                <p className="editorial-kicker text-accent">Side-by-Side Study</p>
+                <p className="editorial-kicker text-accent">
+                  <ScrambleText text="Side-by-Side Study" trigger="view" />
+                </p>
               </RevealOnMount>
               <div className="relative inline-flex items-center">
                 <span
@@ -178,7 +184,7 @@ export function ComparePage() {
                   className="mr-4 hidden h-px w-10 bg-accent/70 sm:inline-block"
                 />
                 <MaskedHeading delay={0.08}>
-                  <h1 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-ink">
+                  <h1 className="font-display font-display-interactive text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-ink">
                     Compare
                   </h1>
                 </MaskedHeading>
@@ -194,17 +200,19 @@ export function ComparePage() {
 
             <RevealOnMount delay={0.18} y={10} duration={0.48}>
               <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setPickerOpen((v) => !v)}
-                  className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-hairline bg-surface px-4 text-xs font-medium uppercase tracking-[0.14em] text-ink hover:border-accent hover:text-accent cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{pickerOpen ? 'Hide Selector' : 'Select Games'}</span>
-                  <span className="font-mono text-ink-muted tabular-nums">
-                    ({selectedGames.length}/{MAX_COMPARE})
-                  </span>
-                </button>
+                <Magnetic strength={3}>
+                  <button
+                    type="button"
+                    onClick={() => setPickerOpen((v) => !v)}
+                    className="btn-tactile inline-flex min-h-[42px] items-center gap-2 border border-hairline bg-surface px-4 text-xs font-medium uppercase tracking-[0.14em] text-ink hover:border-accent hover:text-accent cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{pickerOpen ? 'Hide Selector' : 'Select Games'}</span>
+                    <span className="font-mono text-ink-muted tabular-nums">
+                      ({selectedGames.length}/{MAX_COMPARE})
+                    </span>
+                  </button>
+                </Magnetic>
 
                 {selectedGames.length > 0 && (
                   <button
@@ -251,6 +259,7 @@ export function ComparePage() {
                       alt={`${game.title} cover`}
                       title={game.title}
                       aspect="portrait"
+                      compact
                       className="h-full w-full"
                     />
                   </div>
@@ -332,7 +341,10 @@ export function ComparePage() {
                       No games in your collection match &ldquo;{searchQuery}&rdquo;.
                     </p>
                   ) : (
-                    <div className="grid max-h-[340px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+                    <div
+                      data-lenis-prevent
+                      className="grid max-h-[340px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3"
+                    >
                       {searchResults.map((game) => {
                         const isSelected = selectedIds.includes(game.id);
                         const disabled = !isSelected && selectedIds.length >= MAX_COMPARE;
@@ -355,6 +367,7 @@ export function ComparePage() {
                                 alt={`${game.title} cover`}
                                 title={game.title}
                                 aspect="portrait"
+                                compact
                                 className="h-full w-full"
                               />
                             </div>
@@ -444,65 +457,69 @@ export function ComparePage() {
                   }}
                 >
                   {selectedGames.map((game, idx) => (
-                    <div
+                    <SpotlightPanel
                       key={game.id}
-                      className="group relative flex flex-col border border-hairline bg-surface"
+                      className="specular-card group relative border border-hairline bg-surface"
                     >
-                      <div
-                        aria-hidden="true"
-                        className="h-[3px] w-full"
-                        style={{ backgroundColor: seriesColors[idx % seriesColors.length] }}
-                      />
-                      <Link
-                        to={`/games/${game.slug}`}
-                        state={{ coverSource: 'card', from: '/compare' }}
-                        className="block h-56 sm:h-64 overflow-hidden bg-canvas"
-                      >
-                        <CoverArtwork
-                          src={game.coverUrl}
-                          alt={`${game.title} portrait cover`}
-                          title={game.title}
-                          aspect="portrait"
-                          className="!aspect-auto h-full w-full [&_img]:object-top group-hover:[&_img]:scale-[1.045]"
+                      <div className="flex h-full flex-col">
+                        <div
+                          aria-hidden="true"
+                          className="h-[3px] w-full"
+                          style={{ backgroundColor: seriesColors[idx % seriesColors.length] }}
                         />
-                      </Link>
-                      <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
-                        <div className="space-y-1">
-                          <div className="flex items-start justify-between gap-2">
+                        <Link
+                          to={`/games/${game.slug}`}
+                          state={{ coverSource: 'card', from: '/compare' }}
+                          className="block h-56 sm:h-64 overflow-hidden bg-canvas"
+                        >
+                          <TiltGlareFrame maxDeg={3.5} className="h-full w-full">
+                            <CoverArtwork
+                              src={game.coverUrl}
+                              alt={`${game.title} portrait cover`}
+                              title={game.title}
+                              aspect="portrait"
+                              className="!aspect-auto h-full w-full [&_img]:object-top group-hover:[&_img]:scale-[1.045]"
+                            />
+                          </TiltGlareFrame>
+                        </Link>
+                        <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
+                          <div className="space-y-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <Link
+                                to={`/games/${game.slug}`}
+                                state={{ coverSource: 'card', from: '/compare' }}
+                                className="font-display text-lg font-bold leading-snug text-ink hover:text-accent transition-colors"
+                              >
+                                {game.title}
+                              </Link>
+                              {game.isFavorite && (
+                                <Star
+                                  className="mt-1 h-3.5 w-3.5 shrink-0 fill-gold text-gold"
+                                  aria-label="Favourite"
+                                />
+                              )}
+                            </div>
+                            <p className="text-xs text-ink-muted">
+                              {game.developer || getDisplayPlatform(game)} · {game.releaseYear}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center justify-between border-t border-hairline pt-3">
+                            <span className="font-mono text-sm font-semibold tabular-nums text-ink">
+                              {game.rating !== null ? `${formatRating(game.rating)} / 10` : 'Not rated'}
+                            </span>
                             <Link
                               to={`/games/${game.slug}`}
                               state={{ coverSource: 'card', from: '/compare' }}
-                              className="font-display text-lg font-bold leading-snug text-ink hover:text-accent transition-colors"
+                              className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-accent hover:text-ink"
                             >
-                              {game.title}
+                              <span>Review</span>
+                              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                             </Link>
-                            {game.isFavorite && (
-                              <Star
-                                className="mt-1 h-3.5 w-3.5 shrink-0 fill-gold text-gold"
-                                aria-label="Favourite"
-                              />
-                            )}
                           </div>
-                          <p className="text-xs text-ink-muted">
-                            {game.developer || getDisplayPlatform(game)} · {game.releaseYear}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center justify-between border-t border-hairline pt-3">
-                          <span className="font-mono text-sm font-semibold tabular-nums text-ink">
-                            {game.rating !== null ? `${formatRating(game.rating)} / 10` : 'Not rated'}
-                          </span>
-                          <Link
-                            to={`/games/${game.slug}`}
-                            state={{ coverSource: 'card', from: '/compare' }}
-                            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-accent hover:text-ink"
-                          >
-                            <span>Review</span>
-                            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                          </Link>
                         </div>
                       </div>
-                    </div>
+                    </SpotlightPanel>
                   ))}
                 </div>
               </div>

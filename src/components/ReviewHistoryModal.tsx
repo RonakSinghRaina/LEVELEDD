@@ -59,6 +59,7 @@ export function ReviewHistoryModal({ open, game, onClose }: ReviewHistoryModalPr
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: prefersReducedMotion ? 0.1 : 0.2, ease: EASE_EDITORIAL }}
+          data-lenis-prevent
           className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/82 p-3 sm:p-6 backdrop-blur-sm"
           onClick={onClose}
         >
@@ -93,7 +94,7 @@ export function ReviewHistoryModal({ open, game, onClose }: ReviewHistoryModalPr
               </button>
             </div>
 
-            <div className="max-h-[70vh] overflow-y-auto px-5 py-6 sm:px-7 space-y-4">
+            <div data-lenis-prevent className="max-h-[70vh] overflow-y-auto px-5 py-6 sm:px-7 space-y-4">
               {loading ? (
                 <div className="flex items-center justify-center py-12 text-xs text-ink-muted gap-2">
                   <Loader2 className="h-4 w-4 animate-spin text-accent" />

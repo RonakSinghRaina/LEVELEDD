@@ -8,7 +8,7 @@ export function Footer() {
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <footer className="mt-24 border-t border-hairline bg-canvas transition-colors duration-300">
+    <footer className="mt-24 border-t border-hairline bg-canvas/85 backdrop-blur-sm transition-colors duration-300">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 text-xs text-ink-muted sm:flex-row sm:items-end sm:justify-between sm:px-6 lg:px-8">
         <div className="space-y-2.5">
           <p className="font-display text-xl font-extrabold uppercase tracking-[0.16em] text-ink">
@@ -55,7 +55,7 @@ export function Footer() {
           </span>
           <button
             type="button"
-            onClick={toggleTheme}
+            onClick={(e) => toggleTheme({ clientX: e.clientX, clientY: e.clientY })}
             className="hover:text-accent transition-colors cursor-pointer"
           >
             {isDark ? 'Light Mode' : 'Dark Mode'}

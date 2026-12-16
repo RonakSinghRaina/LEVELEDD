@@ -11,6 +11,22 @@ interface CoverArtworkProps {
   priority?: boolean;
   fetchPriority?: 'high' | 'low' | 'auto';
   monochrome?: boolean;
+  compact?: boolean;
+}
+
+function getCoverMonogram(title: string): string {
+  const words = title
+    .trim()
+    .split(/[\s\-:]+/)
+    .map((part) => part.replace(/[^a-zA-Z0-9]/g, ''))
+    .filter(Boolean);
+  if (words.length >= 2) {
+    return `${words[0][0]}${words[1][0]}`.toUpperCase();
+  }
+  if (words.length === 1) {
+    return words[0].slice(0, 2).toUpperCase();
+  }
+  return 'LV';
 }
 
 export function CoverArtwork({
@@ -23,6 +39,7 @@ export function CoverArtwork({
   priority = false,
   fetchPriority,
   monochrome = false,
+  compact = false,
 }: CoverArtworkProps) {
   const imgRef = useRef<HTMLImageElement>(null);
   const [failed, setFailed] = useState(false);
@@ -83,6 +100,14 @@ export function CoverArtwork({
             />
           )}
         </>
+      ) : compact ? (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-surface px-1 select-none">
+          <span aria-hidden="true" className="h-[1.5px] w-3.5 bg-accent/70" />
+          <span className="font-display text-[11px] font-bold uppercase tracking-[0.12em] leading-none text-ink-muted">
+            {getCoverMonogram(title || '')}
+          </span>
+          <span aria-hidden="true" className="h-px w-3.5 bg-hairline" />
+        </div>
       ) : (
         <div className="flex h-full w-full flex-col justify-between bg-surface p-5 border border-hairline">
           <div className="flex items-center justify-between">

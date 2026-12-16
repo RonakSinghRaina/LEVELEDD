@@ -8,6 +8,8 @@ import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { EASE_SMOOTH } from '../lib/motion';
 import { CoverArtwork } from './CoverArtwork';
 import { RatingRing } from './RatingRing';
+import { SpotlightPanel } from './SpotlightPanel';
+import { TiltGlareFrame } from './TiltGlareFrame';
 
 interface GameCardProps {
   game: GameEntry;
@@ -43,38 +45,43 @@ export function GameCard({
       whileTap={previewOnly || prefersReducedMotion ? undefined : { scale: 0.99 }}
       className="group relative flex flex-col gap-3.5 focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-4 focus-within:ring-offset-canvas"
     >
-      {/* Crisp 3:4 Portrait Cover Frame — Full Original Colour Artwork */}
-      <div className="relative aspect-[3/4] overflow-hidden border border-hairline bg-surface transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:border-accent/80 group-hover:shadow-xl">
-        <CoverArtwork
-          src={game.coverUrl}
-          alt={`${game.title} cover artwork`}
-          title={game.title}
-          subtitle={`${platformLabel} · ${game.releaseYear}`}
-          aspect="portrait"
-          priority={index < 4}
-          className="h-full w-full group-hover:[&_img]:scale-[1.045]"
-        />
+      {/* Crisp 3:4 Portrait Cover Frame with 3D Perspective Tilt & Moving Specular Glare */}
+      <TiltGlareFrame maxDeg={previewOnly ? 0 : 4.2}>
+        <SpotlightPanel
+          interactive={!previewOnly}
+          className="specular-card relative aspect-[3/4] overflow-hidden border border-hairline bg-surface transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:border-accent/80 group-hover:shadow-xl"
+        >
+          <CoverArtwork
+            src={game.coverUrl}
+            alt={`${game.title} cover artwork`}
+            title={game.title}
+            subtitle={`${platformLabel} · ${game.releaseYear}`}
+            aspect="portrait"
+            priority={index < 4}
+            className="h-full w-full group-hover:[&_img]:scale-[1.045]"
+          />
 
-        {/* Corner Rating Ring */}
-        <div className="absolute right-2.5 bottom-2.5">
-          <RatingRing rating={game.rating} size="sm" />
-        </div>
-
-        {/* Subtle Antique Gold / Bronze Favourite Indicator */}
-        {game.isFavorite && (
-          <div
-            className="absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center border border-gold/60 bg-canvas/90 text-gold"
-            title="Favourite game"
-          >
-            <Star className="h-3.5 w-3.5 fill-gold" aria-hidden="true" />
+          {/* Corner Rating Ring */}
+          <div className="absolute right-2.5 bottom-2.5 z-10">
+            <RatingRing rating={game.rating} size="sm" />
           </div>
-        )}
-      </div>
+
+          {/* Subtle Antique Gold / Bronze Favourite Indicator */}
+          {game.isFavorite && (
+            <div
+              className="absolute top-2.5 right-2.5 z-10 flex h-7 w-7 items-center justify-center border border-gold/60 bg-canvas/90 text-gold"
+              title="Favourite game"
+            >
+              <Star className="h-3.5 w-3.5 fill-gold" aria-hidden="true" />
+            </div>
+          )}
+        </SpotlightPanel>
+      </TiltGlareFrame>
 
       {/* Clean Editorial Metadata */}
       <div className="space-y-1.5 border-t border-hairline pt-3 transition-colors duration-300 group-hover:border-accent/45">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="font-display text-[15px] font-bold uppercase tracking-[-0.01em] leading-snug text-ink transition-colors duration-200 group-hover:text-accent line-clamp-1">
+          <h3 className="font-display font-display-interactive text-[15px] font-bold uppercase tracking-[-0.01em] leading-snug text-ink transition-colors duration-200 group-hover:text-accent line-clamp-1">
             {game.title || 'Untitled Game'}
           </h3>
           {game.releaseYear > 0 && (

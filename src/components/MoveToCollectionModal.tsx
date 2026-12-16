@@ -107,6 +107,7 @@ export function MoveToCollectionModal() {
                   alt={`${transferTarget.title} cover`}
                   title={transferTarget.title}
                   aspect="portrait"
+                  compact
                   className="h-full w-full"
                 />
               </div>
