@@ -317,7 +317,7 @@
     },
     "WishlistItem": {
       "title": "WishlistItem",
-      "description": "A planned or upcoming game in the separate Want to Play collection, excluded from played game statistics and rankings. Editable by the verified owner and active invited contributors.",
+      "description": "A planned or upcoming game in the separate Want to Play collection, excluded from played game statistics and rankings. Owner has full CRUD; active contributors can create and edit/delete only their own items.",
       "type": "object",
       "properties": {
         "id": {
@@ -418,7 +418,7 @@
     },
     "SiteSettings": {
       "title": "SiteSettings",
-      "description": "Publicly readable site-level preferences such as the chosen featured favourite game. Editable by the verified owner and active invited contributors.",
+      "description": "Publicly readable site-level preferences such as the chosen featured favourite game. Editable strictly by the verified owner.",
       "type": "object",
       "properties": {
         "featuredGameId": {
@@ -456,11 +456,11 @@
     },
     "/wishlist/{itemId}": {
       "schema": { "$ref": "#/entities/WishlistItem" },
-      "description": "Publicly readable separate Want to Play wishlist collection; writable by verified owner and active invited contributors."
+      "description": "Publicly readable separate Want to Play wishlist collection; owner has full CRUD, active invited contributors can create and edit/delete only their own wishlist entries."
     },
     "/settings/{settingId}": {
       "schema": { "$ref": "#/entities/SiteSettings" },
-      "description": "Publicly readable site configuration document ('featured'); writable by verified owner and active invited contributors."
+      "description": "Publicly readable site configuration document ('featured'); writable strictly by the verified owner."
     }
   }
 }

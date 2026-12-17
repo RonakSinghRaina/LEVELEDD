@@ -197,7 +197,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOutUser = async () => {
     setAuthError(null);
     setAuthNotice(null);
+    setCheckingRole(false);
     setContributorProfile(null);
+    setUser(null);
     await signOut(auth);
   };
 

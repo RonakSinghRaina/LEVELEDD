@@ -25,6 +25,7 @@ import { useIntroReveal } from '../context/IntroRevealContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { EASE_EDITORIAL, SPRING_NAV_INDICATOR } from '../lib/motion';
 import { prefetchRoute } from '../lib/routePrefetch';
+import { resolveNavbarAuthControls } from '../utils/contributorHelpers';
 import { Magnetic } from './Magnetic';
 
 const NAV_ITEMS = [
@@ -108,6 +109,10 @@ export function Navbar() {
   };
 
   const navRevealHidden = !prefersReducedMotion && revealStage === 'intro';
+  const navAuthControls = resolveNavbarAuthControls({
+    isSignedIn: Boolean(user),
+    canContribute,
+  });
 
   return (
     <>
@@ -203,7 +208,7 @@ export function Navbar() {
               </button>
             </Magnetic>
 
-            {canContribute ? (
+            {navAuthControls.showAddReview && (
               <Magnetic strength={3.5}>
                 <button
                   type="button"
@@ -214,7 +219,9 @@ export function Navbar() {
                   <span>Add Review</span>
                 </button>
               </Magnetic>
-            ) : user ? (
+            )}
+
+            {navAuthControls.showSignOut ? (
               <Magnetic strength={3}>
                 <button
                   type="button"
@@ -225,7 +232,7 @@ export function Navbar() {
                   <span>Sign Out</span>
                 </button>
               </Magnetic>
-            ) : (
+            ) : navAuthControls.showSignIn ? (
               <Magnetic strength={3}>
                 <button
                   type="button"
@@ -241,7 +248,7 @@ export function Navbar() {
                   <span>{signingIn ? 'Signing in...' : 'Sign In'}</span>
                 </button>
               </Magnetic>
-            )}
+            ) : null}
           </div>
 
           {/* Compact Controls for Tablet & Mobile */}
@@ -594,15 +601,6 @@ export function Navbar() {
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Import / Export</span>
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => void signOutUser()}
-                  className="btn-tactile inline-flex items-center gap-1.5 text-ink-muted hover:text-ink cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Sign Out</span>
-                </button>
               </div>
             </div>
           </motion.div>
@@ -651,14 +649,6 @@ export function Navbar() {
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Import / Export</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void signOutUser()}
-                  className="btn-tactile inline-flex items-center gap-1.5 text-ink-muted hover:text-ink cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Sign Out</span>
                 </button>
               </div>
             </div>

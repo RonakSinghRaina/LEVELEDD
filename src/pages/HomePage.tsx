@@ -77,7 +77,7 @@ export function HomePage() {
     chooseFeaturedGame,
   } = useGames();
   const { items: wishlistItems } = useWishlist();
-  const { canContribute } = useAuth();
+  const { isOwner, canContribute } = useAuth();
   const { prefersReducedMotion } = useMotionPreferences();
 
   const [filters, setFilters] = useState<GameFilterState>(INITIAL_FILTERS);
@@ -235,7 +235,7 @@ export function HomePage() {
           featuredGame={featuredGame}
           allGames={games}
           favoriteGames={favoriteGames}
-          canSelectFeatured={canContribute}
+          canSelectFeatured={isOwner}
           isUsingPreviewSamples={isUsingPreviewSamples}
           onSelectFeatured={chooseFeaturedGame}
         />

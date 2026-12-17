@@ -61,7 +61,8 @@ Google Sign-In will fail with `auth/unauthorized-domain` on your deployed site u
 ## 5. Firestore Security Rules
 
 - The hardened multi-contributor rules live in `firestore.rules` at the repository root.
-- If you edit `firestore.rules` in the future, re-deploy them to your Firebase project via the Firebase CLI (`firebase deploy --only firestore:rules`) or the Firebase Console Rules editor.
+- `firebase.json` is configured with the named Firestore database ID (`ai-studio-remixronaksgamel-26f07e27-2962-46b8-9203-9c1ae463587b`) matching `firebase-applet-config.json`.
+- If you edit `firestore.rules` in the future, re-deploy them to that exact database via the Firebase CLI (`firebase deploy --only firestore:rules`) or the Firebase Console Rules editor (making sure the `ai-studio-remixronaksgamel-26f07e27-2962-46b8-9203-9c1ae463587b` database is selected, not `(default)`).
 - Make sure the owner email in `firestore.rules` (`ronaksingh3024@gmail.com`) matches `VITE_OWNER_EMAIL`.
 
 ---
@@ -72,6 +73,6 @@ After deploying and authorizing your domain in Firebase:
 
 1. **SPA deep links**: Visit `/journal`, `/rankings`, `/stats`, `/compare`, `/want-to-play`, and `/games/red-dead-redemption-2` directly, and refresh each page. All should load without a Vercel `404`.
 2. **Public read-only check**: Open the site in an incognito window. Confirm all reviews load, author names appear (no emails visible), and no Add/Edit/Delete/Manage buttons appear.
-3. **Owner Sign-In**: Sign in with the owner Google account. Confirm **Owner Studio** appears with **Manage Contributors**, **Activity**, and **Add Review**.
-4. **Contributor Flow**: Invite a friend's Google email from **Manage Contributors**, have them sign in with Google, add a test review, edit it, and confirm they cannot edit/delete the owner's reviews or modify Want to Play.
+3. **Owner Sign-In**: Sign in with the owner Google account. Confirm **Owner Studio** appears with **Manage Contributors**, **Activity**, **Add Review**, and **Sign Out**.
+4. **Contributor Flow**: Invite a friend's Google email from **Manage Contributors**, have them sign in with Google, add and edit their own review and own wishlist item, and confirm they cannot edit/delete the owner's reviews or the owner's wishlist items or change featured settings.
 5. **RAWG Lookup** (if `RAWG_API_KEY` is configured): Open **Add Review** and search a title to confirm `/api/rawg/search` responds cleanly.

@@ -10,6 +10,10 @@ import {
   updateWishlistDoc,
 } from '../lib/wishlistService';
 import {
+  canDeleteWishlistItem,
+  canEditWishlistItem,
+} from '../utils/contributorHelpers';
+import {
   buildGameValuesFromWishlistItem,
   findDuplicateInCollection,
   sortWishlistItems,
@@ -29,6 +33,8 @@ interface WishlistContextValue {
   dbError: string | null;
   editorState: WishlistEditorState;
   transferTarget: WishlistItem | null;
+  canEditWishlistEntry: (item: WishlistItem) => boolean;
+  canDeleteWishlistEntry: (item: WishlistItem) => boolean;
   openAddWishlist: () => void;
   openEditWishlist: (item: WishlistItem) => void;
   closeWishlistEditor: () => void;
@@ -48,7 +54,7 @@ interface WishlistContextValue {
 const WishlistContext = createContext<WishlistContextValue | null>(null);
 
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
-  const { canContribute } = useAuth();
+  const { user, role, isOwner, canContribute } = useAuth();
   const { games, saveGame, showToast } = useGames();
 
   const [rawItems, setRawItems] = useState<WishlistItem[]>([]);
@@ -60,6 +66,13 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     targetItem: null,
   });
   const [transferTarget, setTransferTarget] = useState<WishlistItem | null>(null);
+
+  useEffect(() => {
+    if (!canContribute) {
+      setEditorState((prev) => (prev.open ? { ...prev, open: false, targetItem: null } : prev));
+      setTransferTarget(null);
+    }
+  }, [canContribute]);
 
   useEffect(() => {
     setLoading(true);
@@ -83,6 +96,16 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   const items = useMemo(() => sortWishlistItems(rawItems, 'manual'), [rawItems]);
 
+  const canEditWishlistEntry = useCallback(
+    (item: WishlistItem) => canEditWishlistItem(role, user?.uid, item),
+    [role, user?.uid]
+  );
+
+  const canDeleteWishlistEntry = useCallback(
+    (item: WishlistItem) => canDeleteWishlistItem(role, user?.uid, item),
+    [role, user?.uid]
+  );
+
   const openAddWishlist = useCallback(() => {
     if (!canContribute) return;
     setEditorState({ open: true, mode: 'create', targetItem: null });
@@ -90,10 +113,10 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   const openEditWishlist = useCallback(
     (item: WishlistItem) => {
-      if (!canContribute) return;
+      if (!canEditWishlistItem(role, user?.uid, item)) return;
       setEditorState({ open: true, mode: 'edit', targetItem: item });
     },
-    [canContribute]
+    [role, user?.uid]
   );
 
   const closeWishlistEditor = useCallback(() => {
@@ -102,10 +125,10 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   const openTransferModal = useCallback(
     (item: WishlistItem) => {
-      if (!canContribute) return;
+      if (!canDeleteWishlistItem(role, user?.uid, item)) return;
       setTransferTarget(item);
     },
-    [canContribute]
+    [role, user?.uid]
   );
 
   const closeTransferModal = useCallback(() => {
@@ -114,11 +137,14 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   const saveWishlistItem = useCallback(
     async (values: WishlistFormValues, existingId?: string) => {
-      if (!canContribute) {
+      if (!canContribute || !user?.uid) {
         throw new Error('Please sign in with an approved account to edit Want to Play.');
       }
       if (existingId) {
         const existing = rawItems.find((i) => i.id === existingId);
+        if (existing && !canEditWishlistItem(role, user.uid, existing)) {
+          throw new Error('You can only edit Want to Play entries that you added.');
+        }
         const order = existing?.order ?? 0;
         await updateWishlistDoc(existingId, values, order);
         showToast(`Updated "${values.title}" in Want to Play`, 'success');
@@ -130,52 +156,87 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
       await createWishlistDoc(id, values, nextOrder);
       showToast(`Added "${values.title}" to Want to Play`, 'success');
     },
-    [canContribute, rawItems, showToast]
+    [canContribute, role, user?.uid, rawItems, showToast]
   );
 
   const removeWishlistItem = useCallback(
     async (item: WishlistItem) => {
-      if (!canContribute) {
-        throw new Error('Please sign in with an approved account to remove Want to Play items.');
+      if (!canDeleteWishlistItem(role, user?.uid, item)) {
+        throw new Error('You can only remove Want to Play entries that you added.');
       }
       await deleteWishlistDoc(item.id);
       showToast(`Removed "${item.title}" from Want to Play`, 'neutral');
     },
-    [canContribute, showToast]
+    [role, user?.uid, showToast]
   );
 
   const changeWishlistPriority = useCallback(
     async (item: WishlistItem, priority: WishlistPriority) => {
-      if (!canContribute || item.priority === priority) return;
+      if (!canEditWishlistItem(role, user?.uid, item) || item.priority === priority) return;
       await updateWishlistDoc(item.id, { ...item, priority }, item.order);
       showToast(`Priority for "${item.title}" set to ${priority}`, 'success');
     },
-    [canContribute, showToast]
+    [role, user?.uid, showToast]
   );
 
   const moveWishlistOrder = useCallback(
     async (itemId: string, direction: 'up' | 'down') => {
-      if (!canContribute) return;
+      if (!canContribute || !user?.uid) return;
       const ordered = [...items];
       const idx = ordered.findIndex((i) => i.id === itemId);
       if (idx < 0) return;
-      const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+      const target = ordered[idx];
+      if (!canEditWishlistItem(role, user.uid, target)) return;
+
+      if (isOwner) {
+        const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (swapIdx < 0 || swapIdx >= ordered.length) return;
+
+        const copy = [...ordered];
+        const [moved] = copy.splice(idx, 1);
+        copy.splice(swapIdx, 0, moved);
+
+        const updates = copy
+          .map((entry, newOrder) => ({ id: entry.id, order: newOrder, prevOrder: entry.order }))
+          .filter((u) => u.order !== u.prevOrder)
+          .map(({ id, order }) => ({ id, order }));
+
+        if (updates.length > 0) {
+          await reorderWishlistDocs(updates);
+        }
+        return;
+      }
+
+      // Contributors can only reorder among their own wishlist entries so no cross-owner
+      // documents are touched in the Firestore batch write.
+      let swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+      while (swapIdx >= 0 && swapIdx < ordered.length) {
+        if (canEditWishlistItem(role, user.uid, ordered[swapIdx])) {
+          break;
+        }
+        swapIdx += direction === 'up' ? -1 : 1;
+      }
       if (swapIdx < 0 || swapIdx >= ordered.length) return;
 
-      const copy = [...ordered];
-      const [moved] = copy.splice(idx, 1);
-      copy.splice(swapIdx, 0, moved);
-
-      const updates = copy
-        .map((entry, newOrder) => ({ id: entry.id, order: newOrder, prevOrder: entry.order }))
-        .filter((u) => u.order !== u.prevOrder)
-        .map(({ id, order }) => ({ id, order }));
-
-      if (updates.length > 0) {
-        await reorderWishlistDocs(updates);
+      const partner = ordered[swapIdx];
+      let nextTargetOrder = partner.order;
+      let nextPartnerOrder = target.order;
+      if (nextTargetOrder === nextPartnerOrder) {
+        if (direction === 'up') {
+          nextTargetOrder = Math.max(0, partner.order);
+          nextPartnerOrder = partner.order + 1;
+        } else {
+          nextPartnerOrder = Math.max(0, target.order);
+          nextTargetOrder = target.order + 1;
+        }
       }
+
+      await reorderWishlistDocs([
+        { id: target.id, order: nextTargetOrder },
+        { id: partner.id, order: nextPartnerOrder },
+      ]);
     },
-    [canContribute, items]
+    [canContribute, isOwner, role, user?.uid, items]
   );
 
   const transferToCollection = useCallback(
@@ -184,8 +245,8 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
       status: GameStatus,
       overrideDuplicate = false
     ): Promise<{ transferred: boolean; duplicateGame?: GameEntry; createdGame?: GameEntry }> => {
-      if (!canContribute) {
-        throw new Error('Please sign in with an approved account to move games into the collection.');
+      if (!canDeleteWishlistItem(role, user?.uid, item)) {
+        throw new Error('You can only transfer Want to Play entries that you added.');
       }
 
       const duplicate = findDuplicateInCollection(item, games);
@@ -211,7 +272,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
       showToast(`Moved "${item.title}" into the collection (${status})`, 'success');
       return { transferred: true, createdGame };
     },
-    [canContribute, games, saveGame, showToast]
+    [role, user?.uid, games, saveGame, showToast]
   );
 
   return (
@@ -222,6 +283,8 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
         dbError,
         editorState,
         transferTarget,
+        canEditWishlistEntry,
+        canDeleteWishlistEntry,
         openAddWishlist,
         openEditWishlist,
         closeWishlistEditor,

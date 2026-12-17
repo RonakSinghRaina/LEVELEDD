@@ -260,6 +260,19 @@ function evalAllowCreateRevision(
   return isOwner(actor) || (isApprovedContributor(actor, db) && isDocCreator(actor, target));
 }
 
+function evalAllowDeleteGame(
+  actor: AuthActor | null,
+  db: MockDbState,
+  gameId: string,
+  existing: Record<string, unknown>
+): boolean {
+  return (
+    isVerified(actor) &&
+    isValidId(gameId) &&
+    (isOwner(actor) || (isApprovedContributor(actor, db) && isDocCreator(actor, existing)))
+  );
+}
+
 function evalAllowWishlistWrite(
   actor: AuthActor | null,
   db: MockDbState,
@@ -268,7 +281,7 @@ function evalAllowWishlistWrite(
   incoming: Record<string, unknown>,
   existing?: Record<string, unknown>
 ): boolean {
-  if (!isOwnerOrContributor(actor, db) || !isValidId(itemId)) return false;
+  if (!isVerified(actor) || !isValidId(itemId)) return false;
   const req = ['id', 'ownerId', 'title', 'coverUrl', 'genres', 'priority', 'note', 'dateAdded', 'order', 'createdAt', 'updatedAt'];
   const all = ['id', 'ownerId', 'title', 'coverUrl', 'developer', 'genres', 'releaseYear', 'expectedReleaseDate', 'platform', 'customPlatform', 'priority', 'note', 'dateAdded', 'order', 'createdAt', 'updatedAt'];
   if (!keysHasAll(incoming, req) || !keysHasOnly(incoming, all)) return false;
@@ -276,10 +289,23 @@ function evalAllowWishlistWrite(
   if (typeof incoming.title !== 'string' || incoming.title.length < 1 || incoming.title.length > 160) return false;
   if (typeof incoming.order !== 'number' || incoming.order < 0 || incoming.order > 10000) return false;
   if (mode === 'create') {
-    return incoming.ownerId === actor!.uid && incoming.createdAt === SERVER_TIME && incoming.updatedAt === SERVER_TIME;
+    return (
+      isOwnerOrContributor(actor, db) &&
+      incoming.ownerId === actor.uid &&
+      incoming.createdAt === SERVER_TIME &&
+      incoming.updatedAt === SERVER_TIME
+    );
   }
+  const canModifyExisting = Boolean(
+    existing &&
+      (isOwner(actor) ||
+        (isApprovedContributor(actor, db) &&
+          typeof existing.ownerId === 'string' &&
+          existing.ownerId === actor.uid))
+  );
   return Boolean(
     existing &&
+      canModifyExisting &&
       incoming.id === existing.id &&
       incoming.ownerId === existing.ownerId &&
       incoming.createdAt === existing.createdAt &&
@@ -289,6 +315,37 @@ function evalAllowWishlistWrite(
         'expectedReleaseDate', 'platform', 'customPlatform', 'priority',
         'note', 'dateAdded', 'order', 'updatedAt',
       ])
+  );
+}
+
+function evalAllowWishlistDelete(
+  actor: AuthActor | null,
+  db: MockDbState,
+  itemId: string,
+  existing: Record<string, unknown>
+): boolean {
+  return (
+    isVerified(actor) &&
+    isValidId(itemId) &&
+    (isOwner(actor) ||
+      (isApprovedContributor(actor, db) &&
+        typeof existing.ownerId === 'string' &&
+        existing.ownerId === actor.uid))
+  );
+}
+
+function evalAllowSettingsWrite(
+  actor: AuthActor | null,
+  settingId: string,
+  incoming: Record<string, unknown>
+): boolean {
+  return Boolean(
+    isOwner(actor) &&
+      settingId === 'featured' &&
+      keysHasAll(incoming, ['featuredGameId', 'ownerId', 'updatedAt']) &&
+      keysHasOnly(incoming, ['featuredGameId', 'ownerId', 'updatedAt']) &&
+      incoming.ownerId === actor!.uid &&
+      incoming.updatedAt === SERVER_TIME
   );
 }
 
@@ -390,16 +447,23 @@ test('gameRevisions collection is strictly immutable and readable by owner or ac
   assert.match(block, /allow delete:\s*if false;/);
 });
 
-test('wishlist and settings collections allow writes for verified owner and active contributors only', () => {
+test('wishlist enforces own-only updates/deletes for contributors and settings is strictly owner-only', () => {
   const rules = fs.readFileSync(RULES_PATH, 'utf8');
   const wishlistBlock = rules.slice(rules.indexOf('match /wishlist/{itemId}'), rules.indexOf('match /settings/{settingId}'));
   const settingsBlock = rules.slice(rules.indexOf('match /settings/{settingId}'));
   assert.match(wishlistBlock, /allow create:\s*if isOwnerOrContributor\(\)/);
-  assert.match(wishlistBlock, /allow update:\s*if isOwnerOrContributor\(\)/);
-  assert.match(wishlistBlock, /allow delete:\s*if isOwnerOrContributor\(\)/);
-  assert.match(settingsBlock, /allow create:\s*if isOwnerOrContributor\(\)/);
-  assert.match(settingsBlock, /allow update:\s*if isOwnerOrContributor\(\)/);
-  assert.match(settingsBlock, /allow delete:\s*if isOwnerOrContributor\(\)/);
+  assert.match(wishlistBlock, /allow update:[\s\S]*existing\(\)\.ownerId == request\.auth\.uid/);
+  assert.match(wishlistBlock, /allow delete:[\s\S]*existing\(\)\.ownerId == request\.auth\.uid/);
+  assert.match(settingsBlock, /allow create:\s*if isOwner\(\)/);
+  assert.match(settingsBlock, /allow update:\s*if isOwner\(\)/);
+  assert.match(settingsBlock, /allow delete:\s*if isOwner\(\)/);
+});
+
+test('firebase.json targets the named Firestore database configured in firebase-applet-config.json', () => {
+  const firebaseJson = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'firebase.json'), 'utf8'));
+  const appletConfig = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'firebase-applet-config.json'), 'utf8'));
+  assert.equal(firebaseJson.firestore.rules, 'firestore.rules');
+  assert.equal(firebaseJson.firestore.database, appletConfig.firestoreDatabaseId);
 });
 
 test('CEL-mirror: active contributor can create multiple sequential games (even duplicate titles) and update/favourite/revise own games', () => {
@@ -574,7 +638,8 @@ test('CEL-mirror: Dirty Dozen adversarial rejections + wishlist access', () => {
   assert.equal(evalAllowCreateGame(contribActor, db, 'g-2', { ...validContrib, ownerId: 'owner-uid' }), false);
   assert.equal(evalAllowCreateGame(contribActor, db, 'g-2', { ...validContrib, isAdmin: true }), false);
 
-  // Active contributor can create & update wishlist; stranger cannot
+  // Active contributor can create, edit & delete own wishlist items, but cannot touch owner's or another contributor's items
+  const ownerActor: AuthActor = { uid: 'owner-uid', email: DEFAULT_OWNER_EMAIL, email_verified: true };
   const wishVals: WishlistFormValues = {
     title: 'GTA VI',
     coverUrl: '',
@@ -600,4 +665,94 @@ test('CEL-mirror: Dirty Dozen adversarial rejections + wishlist access', () => {
     serverTimestampValue: SERVER_TIME,
   });
   assert.equal(evalAllowWishlistWrite(contribActor, db, 'update', 'wish-gta-1', { ...wishCreate, ...wishUpdate }, wishCreate), true);
+  assert.equal(evalAllowWishlistDelete(contribActor, db, 'wish-gta-1', wishCreate), true);
+
+  // Owner's personal wishlist item cannot be modified or deleted by a contributor, while owner has full control
+  const ownerWish = buildWishlistFirestorePayload('wish-owner-1', wishVals, 0, true, {
+    actorUid: ownerActor.uid,
+    serverTimestampValue: SERVER_TIME,
+  });
+  assert.equal(evalAllowWishlistWrite(contribActor, db, 'update', 'wish-owner-1', { ...ownerWish, ...wishUpdate }, ownerWish), false);
+  assert.equal(evalAllowWishlistDelete(contribActor, db, 'wish-owner-1', ownerWish), false);
+  assert.equal(evalAllowWishlistWrite(ownerActor, db, 'update', 'wish-gta-1', { ...wishCreate, ...wishUpdate }, wishCreate), true);
+  assert.equal(evalAllowWishlistDelete(ownerActor, db, 'wish-gta-1', wishCreate), true);
+
+  // Site featured settings writable strictly by owner
+  assert.equal(evalAllowSettingsWrite(contribActor, 'featured', { featuredGameId: 'g-2', ownerId: contribActor.uid, updatedAt: SERVER_TIME }), false);
+  assert.equal(evalAllowSettingsWrite(ownerActor, 'featured', { featuredGameId: 'g-2', ownerId: ownerActor.uid, updatedAt: SERVER_TIME }), true);
+});
+
+test('CEL-mirror: ronak23@iisertvm.ac.in contributor case-insensitive auth + multi-game create/edit/delete & cross-author isolation', () => {
+  const ownerActor: AuthActor = { uid: 'owner-uid', email: DEFAULT_OWNER_EMAIL, email_verified: true };
+  // Simulate mixed-case Google token email vs lowercased contributor record ID
+  const ronak23Actor: AuthActor = { uid: 'ronak23-uid', email: 'Ronak23@iisertvm.ac.in', email_verified: true };
+  const otherContribActor: AuthActor = { uid: 'other-uid', email: 'other@example.com', email_verified: true };
+
+  const db: MockDbState = {
+    games: {},
+    contributors: {
+      'ronak23@iisertvm.ac.in': {
+        email: 'ronak23@iisertvm.ac.in',
+        displayName: 'Ronak',
+        status: 'active',
+        uid: 'ronak23-uid',
+        invitedByUid: 'owner-uid',
+      },
+      'other@example.com': {
+        email: 'other@example.com',
+        displayName: 'Other',
+        status: 'active',
+        uid: 'other-uid',
+        invitedByUid: 'owner-uid',
+      },
+    },
+    wishlist: {},
+    settings: {},
+  };
+
+  // Game 1: RAWG artwork + screenshots + category ratings
+  const slug1 = slugifyTitle('Cyberpunk 2077', []);
+  const id1 = generateGameId(slug1);
+  const game1 = buildGameFirestorePayload(id1, slug1, makeFormValues({ title: 'Cyberpunk 2077' }), true, {
+    authorDisplayName: 'Ronak',
+    role: 'contributor',
+    actorUid: ronak23Actor.uid,
+    serverTimestampValue: SERVER_TIME,
+  });
+  assert.equal(evalAllowCreateGame(ronak23Actor, db, id1, game1), true);
+  db.games[id1] = game1;
+
+  // Game 2: Sequential create without artwork URL
+  const slug2 = slugifyTitle('Hollow Knight', [slug1]);
+  const id2 = generateGameId(slug2);
+  const game2 = buildGameFirestorePayload(
+    id2,
+    slug2,
+    makeFormValues({ title: 'Hollow Knight', coverUrl: '', bannerUrl: '', screenshots: [] }),
+    true,
+    {
+      authorDisplayName: 'Ronak',
+      role: 'contributor',
+      actorUid: ronak23Actor.uid,
+      serverTimestampValue: SERVER_TIME,
+    }
+  );
+  assert.equal(evalAllowCreateGame(ronak23Actor, db, id2, game2), true);
+  db.games[id2] = game2;
+
+  // Other contributor's game cannot be edited or deleted by ronak23, whereas ronak23 can edit & delete own game
+  const otherSlug = slugifyTitle('Celeste', [slug1, slug2]);
+  const otherId = generateGameId(otherSlug);
+  const otherGame = buildGameFirestorePayload(otherId, otherSlug, makeFormValues({ title: 'Celeste' }), true, {
+    authorDisplayName: 'Other',
+    role: 'contributor',
+    actorUid: otherContribActor.uid,
+    serverTimestampValue: SERVER_TIME,
+  });
+  assert.equal(evalAllowCreateGame(otherContribActor, db, otherId, otherGame), true);
+  db.games[otherId] = otherGame;
+
+  assert.equal(evalAllowDeleteGame(ronak23Actor, db, id1, game1), true);
+  assert.equal(evalAllowDeleteGame(ronak23Actor, db, otherId, otherGame), false);
+  assert.equal(evalAllowDeleteGame(ownerActor, db, otherId, otherGame), true);
 });

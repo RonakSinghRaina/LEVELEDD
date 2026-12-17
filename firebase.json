@@ -1,5 +1,6 @@
 {
   "firestore": {
+    "database": "ai-studio-remixronaksgamel-26f07e27-2962-46b8-9203-9c1ae463587b",
     "rules": "firestore.rules"
   },
   "hosting": {

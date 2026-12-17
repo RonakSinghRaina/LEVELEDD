@@ -6,13 +6,17 @@ import {
   DEFAULT_OWNER_EMAIL,
   buildRevisionSnapshot,
   canDeleteGame,
+  canDeleteWishlistItem,
   canEditGame,
+  canEditWishlistItem,
   filterGamesByAuthor,
   generateRevisionId,
   getAuthorFilterOptions,
   getGameAuthorLabel,
+  getWishlistOwnerUid,
   isValidEmailAddress,
   normalizeEmail,
+  resolveNavbarAuthControls,
   resolveUserRole,
   sanitizePublicDisplayName,
   summarizeRevisionChanges,
@@ -285,4 +289,57 @@ test('validateGameForm catches out-of-range playthroughs, developer, and customP
   assert.ok(errs.playthroughs);
   assert.ok(errs.developer);
   assert.ok(errs.franchise);
+});
+
+test('resolveNavbarAuthControls handles owner, contributor, unauthorized user, and signed-out states', () => {
+  // Owner signed in -> Add Review + Sign Out
+  assert.deepEqual(
+    resolveNavbarAuthControls({ isSignedIn: true, canContribute: true }),
+    { showAddReview: true, showSignOut: true, showSignIn: false }
+  );
+
+  // Unauthorized signed-in user -> Sign Out only (no Add Review)
+  assert.deepEqual(
+    resolveNavbarAuthControls({ isSignedIn: true, canContribute: false }),
+    { showAddReview: false, showSignOut: true, showSignIn: false }
+  );
+
+  // Signed out -> Sign In only
+  assert.deepEqual(
+    resolveNavbarAuthControls({ isSignedIn: false, canContribute: false }),
+    { showAddReview: false, showSignOut: false, showSignIn: true }
+  );
+
+  // Defensive check: signed out cannot trigger Add Review even if stale flag passed
+  assert.deepEqual(
+    resolveNavbarAuthControls({ isSignedIn: false, canContribute: true }),
+    { showAddReview: false, showSignOut: false, showSignIn: true }
+  );
+});
+
+test('wishlist ownership helpers enforce owner-all and contributor-own-only access', () => {
+  const ownerItem = { ownerId: 'owner-uid' };
+  const legacyItem = {};
+  const friendAItem = { ownerId: 'ronak23-uid' };
+  const friendBItem = { ownerId: 'other-contrib-uid' };
+
+  assert.equal(getWishlistOwnerUid(friendAItem), 'ronak23-uid');
+  assert.equal(getWishlistOwnerUid(legacyItem), '');
+
+  // Owner can edit and delete everything
+  assert.equal(canEditWishlistItem('owner', 'owner-uid', ownerItem), true);
+  assert.equal(canEditWishlistItem('owner', 'owner-uid', friendAItem), true);
+  assert.equal(canDeleteWishlistItem('owner', 'owner-uid', legacyItem), true);
+
+  // Contributor can edit and delete ONLY their own wishlist items
+  assert.equal(canEditWishlistItem('contributor', 'ronak23-uid', friendAItem), true);
+  assert.equal(canDeleteWishlistItem('contributor', 'ronak23-uid', friendAItem), true);
+  assert.equal(canEditWishlistItem('contributor', 'ronak23-uid', ownerItem), false);
+  assert.equal(canDeleteWishlistItem('contributor', 'ronak23-uid', ownerItem), false);
+  assert.equal(canEditWishlistItem('contributor', 'ronak23-uid', friendBItem), false);
+  assert.equal(canDeleteWishlistItem('contributor', 'ronak23-uid', legacyItem), false);
+
+  // Visitors have no write permissions
+  assert.equal(canEditWishlistItem('visitor', 'ronak23-uid', friendAItem), false);
+  assert.equal(canDeleteWishlistItem('visitor', null, ownerItem), false);
 });

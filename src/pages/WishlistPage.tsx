@@ -51,6 +51,8 @@ export function WishlistPage() {
     items,
     loading,
     dbError,
+    canEditWishlistEntry,
+    canDeleteWishlistEntry,
     openAddWishlist,
     openEditWishlist,
     openTransferModal,
@@ -58,7 +60,7 @@ export function WishlistPage() {
     changeWishlistPriority,
     moveWishlistOrder,
   } = useWishlist();
-  const { canContribute } = useAuth();
+  const { isOwner, canContribute } = useAuth();
   const { prefersReducedMotion } = useMotionPreferences();
 
   const [search, setSearch] = useState('');
@@ -99,6 +101,14 @@ export function WishlistPage() {
 
   const canReorder =
     canContribute && sortBy === 'manual' && priorityFilter === 'All' && !search.trim();
+
+  const editableIndices = useMemo(() => {
+    const indices: number[] = [];
+    filteredItems.forEach((entry, i) => {
+      if (canEditWishlistEntry(entry)) indices.push(i);
+    });
+    return indices;
+  }, [filteredItems, canEditWishlistEntry]);
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
@@ -365,6 +375,14 @@ export function WishlistPage() {
               <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {filteredItems.map((item, idx) => {
                   const displayPlatform = getDisplayWishlistPlatform(item);
+                  const canEditItem = canEditWishlistEntry(item);
+                  const canDeleteItem = canDeleteWishlistEntry(item);
+                  const showItemReorder = canReorder && canEditItem && (isOwner || editableIndices.length > 1);
+                  const canMoveUp = isOwner ? idx > 0 : editableIndices.some((i) => i < idx);
+                  const canMoveDown = isOwner
+                    ? idx < filteredItems.length - 1
+                    : editableIndices.some((i) => i > idx);
+
                   return (
                     <motion.article
                       key={item.id}
@@ -427,42 +445,48 @@ export function WishlistPage() {
                               Added {formatDateReadable(item.dateAdded)}
                             </p>
 
-                            {canContribute && (
+                            {(canEditItem || canDeleteItem) && (
                               <div className="space-y-2.5">
-                                <button
-                                  type="button"
-                                  onClick={() => openTransferModal(item)}
-                                  className="btn-tactile flex min-h-[38px] w-full items-center justify-center gap-1.5 bg-accent px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover cursor-pointer"
-                                >
-                                  <span>Move to Collection</span>
-                                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                </button>
+                                {canDeleteItem && (
+                                  <button
+                                    type="button"
+                                    onClick={() => openTransferModal(item)}
+                                    className="btn-tactile flex min-h-[38px] w-full items-center justify-center gap-1.5 bg-accent px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-on-accent hover:bg-accent-hover cursor-pointer"
+                                  >
+                                    <span>Move to Collection</span>
+                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                )}
 
                                 <div className="flex items-center justify-between gap-2">
-                                  <select
-                                    aria-label={`Change priority for ${item.title}`}
-                                    value={item.priority}
-                                    onChange={(e) =>
-                                      void changeWishlistPriority(
-                                        item,
-                                        e.target.value as WishlistPriority
-                                      )
-                                    }
-                                    className="h-8 border border-hairline bg-canvas px-2 text-[11px] text-ink focus:border-accent focus:outline-none cursor-pointer"
-                                  >
-                                    {WISHLIST_PRIORITIES.map((p) => (
-                                      <option key={p} value={p} className="bg-canvas text-ink">
-                                        {p} Priority
-                                      </option>
-                                    ))}
-                                  </select>
+                                  {canEditItem ? (
+                                    <select
+                                      aria-label={`Change priority for ${item.title}`}
+                                      value={item.priority}
+                                      onChange={(e) =>
+                                        void changeWishlistPriority(
+                                          item,
+                                          e.target.value as WishlistPriority
+                                        )
+                                      }
+                                      className="h-8 border border-hairline bg-canvas px-2 text-[11px] text-ink focus:border-accent focus:outline-none cursor-pointer"
+                                    >
+                                      {WISHLIST_PRIORITIES.map((p) => (
+                                        <option key={p} value={p} className="bg-canvas text-ink">
+                                          {p} Priority
+                                        </option>
+                                      ))}
+                                    </select>
+                                  ) : (
+                                    <span />
+                                  )}
 
                                   <div className="flex items-center gap-1">
-                                    {canReorder && (
+                                    {showItemReorder && (
                                       <>
                                         <button
                                           type="button"
-                                          disabled={idx === 0}
+                                          disabled={!canMoveUp}
                                           onClick={() => void moveWishlistOrder(item.id, 'up')}
                                           aria-label={`Move ${item.title} earlier`}
                                           className="flex h-8 w-8 items-center justify-center border border-hairline text-ink-muted hover:text-ink disabled:opacity-30 cursor-pointer"
@@ -471,7 +495,7 @@ export function WishlistPage() {
                                         </button>
                                         <button
                                           type="button"
-                                          disabled={idx === filteredItems.length - 1}
+                                          disabled={!canMoveDown}
                                           onClick={() => void moveWishlistOrder(item.id, 'down')}
                                           aria-label={`Move ${item.title} later`}
                                           className="flex h-8 w-8 items-center justify-center border border-hairline text-ink-muted hover:text-ink disabled:opacity-30 cursor-pointer"
@@ -480,22 +504,26 @@ export function WishlistPage() {
                                         </button>
                                       </>
                                     )}
-                                    <button
-                                      type="button"
-                                      onClick={() => openEditWishlist(item)}
-                                      aria-label={`Edit ${item.title}`}
-                                      className="flex h-8 w-8 items-center justify-center border border-hairline text-ink-muted hover:border-accent hover:text-accent cursor-pointer"
-                                    >
-                                      <Edit3 className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => setDeleteTarget(item)}
-                                      aria-label={`Delete ${item.title}`}
-                                      className="flex h-8 w-8 items-center justify-center border border-hairline text-ink-muted hover:border-rose-500/60 hover:text-rose-600 dark:hover:text-rose-300 cursor-pointer"
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
+                                    {canEditItem && (
+                                      <button
+                                        type="button"
+                                        onClick={() => openEditWishlist(item)}
+                                        aria-label={`Edit ${item.title}`}
+                                        className="flex h-8 w-8 items-center justify-center border border-hairline text-ink-muted hover:border-accent hover:text-accent cursor-pointer"
+                                      >
+                                        <Edit3 className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
+                                    {canDeleteItem && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setDeleteTarget(item)}
+                                        aria-label={`Delete ${item.title}`}
+                                        className="flex h-8 w-8 items-center justify-center border border-hairline text-ink-muted hover:border-rose-500/60 hover:text-rose-600 dark:hover:text-rose-300 cursor-pointer"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -511,6 +539,14 @@ export function WishlistPage() {
               <div className="divide-y divide-hairline border border-hairline bg-surface">
                 {filteredItems.map((item, idx) => {
                   const displayPlatform = getDisplayWishlistPlatform(item);
+                  const canEditItem = canEditWishlistEntry(item);
+                  const canDeleteItem = canDeleteWishlistEntry(item);
+                  const showItemReorder = canReorder && canEditItem && (isOwner || editableIndices.length > 1);
+                  const canMoveUp = isOwner ? idx > 0 : editableIndices.some((i) => i < idx);
+                  const canMoveDown = isOwner
+                    ? idx < filteredItems.length - 1
+                    : editableIndices.some((i) => i > idx);
+
                   return (
                     <motion.div
                       key={item.id}
@@ -564,21 +600,23 @@ export function WishlistPage() {
                           </div>
                         </div>
 
-                        {canContribute && (
+                        {(canEditItem || canDeleteItem) && (
                           <div className="flex flex-wrap items-center gap-2 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => openTransferModal(item)}
-                              className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 bg-accent px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-on-accent hover:bg-accent-hover cursor-pointer"
-                            >
-                              <span>Move to Collection</span>
-                              <ArrowRight className="h-3 w-3" />
-                            </button>
-                            {canReorder && (
+                            {canDeleteItem && (
+                              <button
+                                type="button"
+                                onClick={() => openTransferModal(item)}
+                                className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 bg-accent px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-on-accent hover:bg-accent-hover cursor-pointer"
+                              >
+                                <span>Move to Collection</span>
+                                <ArrowRight className="h-3 w-3" />
+                              </button>
+                            )}
+                            {showItemReorder && (
                               <>
                                 <button
                                   type="button"
-                                  disabled={idx === 0}
+                                  disabled={!canMoveUp}
                                   onClick={() => void moveWishlistOrder(item.id, 'up')}
                                   aria-label={`Move ${item.title} up`}
                                   className="flex h-9 w-9 items-center justify-center border border-hairline text-ink-muted hover:text-ink disabled:opacity-30 cursor-pointer"
@@ -587,7 +625,7 @@ export function WishlistPage() {
                                 </button>
                                 <button
                                   type="button"
-                                  disabled={idx === filteredItems.length - 1}
+                                  disabled={!canMoveDown}
                                   onClick={() => void moveWishlistOrder(item.id, 'down')}
                                   aria-label={`Move ${item.title} down`}
                                   className="flex h-9 w-9 items-center justify-center border border-hairline text-ink-muted hover:text-ink disabled:opacity-30 cursor-pointer"
@@ -596,22 +634,26 @@ export function WishlistPage() {
                                 </button>
                               </>
                             )}
-                            <button
-                              type="button"
-                              onClick={() => openEditWishlist(item)}
-                              aria-label={`Edit ${item.title}`}
-                              className="flex h-9 w-9 items-center justify-center border border-hairline text-ink-muted hover:border-accent hover:text-accent cursor-pointer"
-                            >
-                              <Edit3 className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteTarget(item)}
-                              aria-label={`Delete ${item.title}`}
-                              className="flex h-9 w-9 items-center justify-center border border-hairline text-ink-muted hover:border-rose-500/60 hover:text-rose-600 dark:hover:text-rose-300 cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                            {canEditItem && (
+                              <button
+                                type="button"
+                                onClick={() => openEditWishlist(item)}
+                                aria-label={`Edit ${item.title}`}
+                                className="flex h-9 w-9 items-center justify-center border border-hairline text-ink-muted hover:border-accent hover:text-accent cursor-pointer"
+                              >
+                                <Edit3 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                            {canDeleteItem && (
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(item)}
+                                aria-label={`Delete ${item.title}`}
+                                className="flex h-9 w-9 items-center justify-center border border-hairline text-ink-muted hover:border-rose-500/60 hover:text-rose-600 dark:hover:text-rose-300 cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
                           </div>
                         )}
                     </motion.div>

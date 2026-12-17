@@ -85,7 +85,7 @@ export function GameDetailPage() {
     canDeleteEntry,
     showToast,
   } = useGames();
-  const { user, canContribute } = useAuth();
+  const { user, isOwner, canContribute } = useAuth();
 
   const routeState = (location.state as DetailRouteState | null) ?? null;
   const backPath =
@@ -577,7 +577,7 @@ export function GameDetailPage() {
                   </button>
                 )}
 
-                {canContribute && game.isFavorite && !isUsingPreviewSamples && !isCurrentlyFeatured && (
+                {isOwner && game.isFavorite && !isUsingPreviewSamples && !isCurrentlyFeatured && (
                   <button
                     type="button"
                     onClick={() =>

@@ -387,7 +387,8 @@ service cloud.firestore {
     }
 
     // 7. Collection: /wishlist/{itemId}
-    // Separate Want to Play collection: publicly browsable; full CRUD for verified owner & active contributors.
+    // Separate Want to Play collection: publicly browsable; owner has full CRUD;
+    // active invited contributors can add items and edit/delete ONLY items they created.
     match /wishlist/{itemId} {
       allow get: if isValidId(itemId);
       allow list: if true;
@@ -399,42 +400,59 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
-      allow update: if isOwnerOrContributor()
+      allow update: if isVerifiedUser()
         && isValidId(itemId)
         && isValidWishlistItem(incoming(), itemId)
         && incoming().id == existing().id
         && incoming().ownerId == existing().ownerId
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
+        && (
+          isOwner()
+          || (
+            isApprovedContributor()
+            && ('ownerId' in existing())
+            && existing().ownerId == request.auth.uid
+          )
+        )
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'title', 'coverUrl', 'developer', 'genres', 'releaseYear',
           'expectedReleaseDate', 'platform', 'customPlatform', 'priority',
           'note', 'dateAdded', 'order', 'updatedAt'
         ]);
 
-      allow delete: if isOwnerOrContributor() && isValidId(itemId);
+      allow delete: if isVerifiedUser()
+        && isValidId(itemId)
+        && (
+          isOwner()
+          || (
+            isApprovedContributor()
+            && ('ownerId' in existing())
+            && existing().ownerId == request.auth.uid
+          )
+        );
     }
 
     // 8. Collection: /settings/{settingId}
-    // Site-level preferences: publicly readable featured game; writable by verified owner & active contributors.
+    // Site-level preferences: publicly readable featured game; writable strictly by verified owner.
     match /settings/{settingId} {
       allow get: if settingId == 'featured';
       allow list: if false;
 
-      allow create: if isOwnerOrContributor()
+      allow create: if isOwner()
         && settingId == 'featured'
         && isValidSiteSettings(incoming())
         && incoming().ownerId == request.auth.uid
         && incoming().updatedAt == request.time;
 
-      allow update: if isOwnerOrContributor()
+      allow update: if isOwner()
         && settingId == 'featured'
         && isValidSiteSettings(incoming())
         && incoming().ownerId == request.auth.uid
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['featuredGameId', 'ownerId', 'updatedAt']);
 
-      allow delete: if isOwnerOrContributor() && settingId == 'featured';
+      allow delete: if isOwner() && settingId == 'featured';
     }
   }
 }

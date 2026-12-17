@@ -101,6 +101,48 @@ export function canDeleteGame(
   return canEditGame(role, userUid, game);
 }
 
+export function getWishlistOwnerUid(item: { ownerId?: string }): string {
+  return (item.ownerId || '').trim();
+}
+
+export function canEditWishlistItem(
+  role: UserRole,
+  userUid: string | null | undefined,
+  item: { ownerId?: string }
+): boolean {
+  if (role === 'owner') return true;
+  if (role === 'contributor' && userUid) {
+    const ownerUid = getWishlistOwnerUid(item);
+    return Boolean(ownerUid && ownerUid === userUid);
+  }
+  return false;
+}
+
+export function canDeleteWishlistItem(
+  role: UserRole,
+  userUid: string | null | undefined,
+  item: { ownerId?: string }
+): boolean {
+  return canEditWishlistItem(role, userUid, item);
+}
+
+export interface NavbarAuthControlState {
+  showAddReview: boolean;
+  showSignOut: boolean;
+  showSignIn: boolean;
+}
+
+export function resolveNavbarAuthControls(params: {
+  isSignedIn: boolean;
+  canContribute: boolean;
+}): NavbarAuthControlState {
+  return {
+    showAddReview: params.isSignedIn && params.canContribute,
+    showSignOut: params.isSignedIn,
+    showSignIn: !params.isSignedIn,
+  };
+}
+
 export interface AuthorFilterOption {
   value: string;
   label: string;

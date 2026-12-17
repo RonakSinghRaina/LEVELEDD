@@ -157,6 +157,14 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!canContribute) {
+      setEditorState((prev) => (prev.open ? { ...prev, open: false, targetGame: null } : prev));
+      setImportExportOpen(false);
+      setManageContributorsOpen(false);
+    }
+  }, [canContribute]);
+
+  useEffect(() => {
     const unsubGames = subscribeGames(
       (items) => {
         setFirestoreGames(items);
@@ -383,7 +391,7 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
         await deleteGameDocWithRevision(game, {
           editorDisplayName: authorDisplayName || DEFAULT_OWNER_DISPLAY_NAME,
         });
-        if (canContribute && featuredGameId === game.id) {
+        if (isOwner && featuredGameId === game.id) {
           await saveFeaturedGameId('');
         }
         showToast(`Deleted "${game.title}"`, 'success');
@@ -399,7 +407,7 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
         showToast('Removed sample preview entries.', 'neutral');
       }
     },
-    [canContribute, role, isOwner, user?.uid, authorDisplayName, firestoreGames, featuredGameId, showToast]
+    [role, isOwner, user?.uid, authorDisplayName, firestoreGames, featuredGameId, showToast]
   );
 
   const removeAllSamples = useCallback(async () => {
@@ -451,11 +459,11 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
 
   const chooseFeaturedGame = useCallback(
     async (gameId: string) => {
-      if (!canContribute) return;
+      if (!isOwner) return;
       await saveFeaturedGameId(gameId);
       showToast('Updated featured favourite game.', 'success');
     },
-    [canContribute, showToast]
+    [isOwner, showToast]
   );
 
   const importGamesBatch = useCallback(
