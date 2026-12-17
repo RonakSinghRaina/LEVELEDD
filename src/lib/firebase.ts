@@ -26,6 +26,9 @@ const databaseId =
     ? envDbId
     : appletConfig.firestoreDatabaseId || '(default)';
 
+export const ACTIVE_FIREBASE_PROJECT_ID = firebaseConfig.projectId || '';
+export const ACTIVE_FIRESTORE_DATABASE_ID = databaseId || '(default)';
+
 const app = initializeApp(firebaseConfig);
 export const db =
   databaseId && databaseId !== '(default)'

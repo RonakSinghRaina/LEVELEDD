@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Bookmark, Columns3, Star } from 'lucide-react';
@@ -24,7 +25,7 @@ interface EditorialHighlightsProps {
   featuredGameId?: string;
 }
 
-export function EditorialHighlights({
+export const EditorialHighlights = memo(function EditorialHighlights({
   stats,
   progress,
   recentGames,
@@ -406,4 +407,4 @@ export function EditorialHighlights({
       </section>
     </div>
   );
-}
+});

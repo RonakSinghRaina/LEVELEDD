@@ -1,8 +1,9 @@
-import { Suspense, lazy, useCallback, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AnimatePresence, MotionConfig } from 'motion/react';
+import { MotionConfig } from 'motion/react';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
 import { GamesProvider } from './context/GamesContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { IntroRevealProvider } from './context/IntroRevealContext';
@@ -11,7 +12,7 @@ import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { EditorialCursor } from './components/EditorialCursor';
 import { OpeningIntro } from './components/OpeningIntro';
 import { PageTransition } from './components/PageTransition';
-import { SmoothScrollProvider } from './components/SmoothScrollProvider';
+import { SmoothScrollProvider, useSmoothScroll } from './components/SmoothScrollProvider';
 import { SvgEffectFilters } from './components/SvgEffectFilters';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -61,17 +62,18 @@ function RouteFallback() {
   );
 }
 
-function AppShell() {
+function AppShellContent() {
   const location = useLocation();
+  const smoothScroll = useSmoothScroll();
 
   useEffect(() => prefetchPrimaryRoutesOnIdle(), []);
 
-  const handleRouteExitComplete = useCallback(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
-  }, []);
+  useLayoutEffect(() => {
+    smoothScroll?.scrollToTopImmediate();
+  }, [location.pathname, smoothScroll]);
 
   return (
-    <SmoothScrollProvider>
+    <>
       <SvgEffectFilters />
       <OpeningIntro />
       <EditorialCursor />
@@ -79,26 +81,20 @@ function AppShell() {
         <AmbientBackdrop />
         <Navbar />
         <main className="relative z-10 flex-1">
-          <AnimatePresence
-            mode="wait"
-            initial={false}
-            onExitComplete={handleRouteExitComplete}
-          >
-            <PageTransition key={location.pathname}>
-              <Suspense fallback={<RouteFallback />}>
-                <Routes location={location}>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/journal" element={<JournalPage />} />
-                  <Route path="/compare" element={<ComparePage />} />
-                  <Route path="/want-to-play" element={<WishlistPage />} />
-                  <Route path="/rankings" element={<RankingsPage />} />
-                  <Route path="/stats" element={<StatsPage />} />
-                  <Route path="/games/:slug" element={<GameDetailPage />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-              </Suspense>
-            </PageTransition>
-          </AnimatePresence>
+          <PageTransition key={location.pathname}>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes location={location}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/journal" element={<JournalPage />} />
+                <Route path="/compare" element={<ComparePage />} />
+                <Route path="/want-to-play" element={<WishlistPage />} />
+                <Route path="/rankings" element={<RankingsPage />} />
+                <Route path="/stats" element={<StatsPage />} />
+                <Route path="/games/:slug" element={<GameDetailPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </PageTransition>
         </main>
         <div className="relative z-10">
           <Footer />
@@ -112,6 +108,14 @@ function AppShell() {
         </Suspense>
         <ToastContainer />
       </div>
+    </>
+  );
+}
+
+function AppShell() {
+  return (
+    <SmoothScrollProvider>
+      <AppShellContent />
     </SmoothScrollProvider>
   );
 }
@@ -123,13 +127,15 @@ export default function App() {
         <MotionConfig reducedMotion="user">
           <BrowserRouter>
             <AuthProvider>
-              <GamesProvider>
-                <WishlistProvider>
-                  <IntroRevealProvider>
-                    <AppShell />
-                  </IntroRevealProvider>
-                </WishlistProvider>
-              </GamesProvider>
+              <ToastProvider>
+                <GamesProvider>
+                  <WishlistProvider>
+                    <IntroRevealProvider>
+                      <AppShell />
+                    </IntroRevealProvider>
+                  </WishlistProvider>
+                </GamesProvider>
+              </ToastProvider>
             </AuthProvider>
           </BrowserRouter>
         </MotionConfig>

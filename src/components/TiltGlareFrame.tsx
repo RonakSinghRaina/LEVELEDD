@@ -1,7 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { motion, useMotionTemplate, useMotionValue, useSpring } from 'motion/react';
+import React, { memo, useEffect, useRef } from 'react';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
-import { SPRING_CARD_TILT } from '../lib/motion';
 import { computeTiltTransform } from '../utils/effectHelpers';
 
 interface TiltGlareFrameProps {
@@ -12,85 +10,148 @@ interface TiltGlareFrameProps {
 
 /**
  * Dignified 3D perspective tilt + diagonal specular glare wrapper for showcase frames.
- * Automatically degrades to a plain wrapper on touch screens and reduced-motion preferences.
+ * Zero resting Motion subscriptions, zero permanent GPU layers, and zero React re-renders
+ * during hover: runs a short-lived demand-driven RAF lerp only while hovered/settling, then sleeps.
  */
-export function TiltGlareFrame({
+export const TiltGlareFrame = memo(function TiltGlareFrame({
   children,
   className = '',
   maxDeg = 4,
 }: TiltGlareFrameProps) {
   const { allowTilt } = useMotionPreferences();
   const frameRef = useRef<HTMLDivElement>(null);
-  const [hovered, setHovered] = useState(false);
+  const glareRef = useRef<HTMLDivElement>(null);
 
-  const rawRotateX = useMotionValue(0);
-  const rawRotateY = useMotionValue(0);
-  const rawGlareX = useMotionValue(50);
-  const rawGlareY = useMotionValue(50);
+  const stateRef = useRef({
+    hovered: false,
+    rx: 0,
+    ry: 0,
+    gx: 50,
+    gy: 50,
+    targetRx: 0,
+    targetRy: 0,
+    targetGx: 50,
+    targetGy: 50,
+    opacity: 0,
+    rafId: null as number | null,
+  });
 
-  const rotateX = useSpring(rawRotateX, SPRING_CARD_TILT);
-  const rotateY = useSpring(rawRotateY, SPRING_CARD_TILT);
-  const glareX = useSpring(rawGlareX, SPRING_CARD_TILT);
-  const glareY = useSpring(rawGlareY, SPRING_CARD_TILT);
+  useEffect(() => {
+    const s = stateRef.current;
+    return () => {
+      if (s.rafId !== null) {
+        window.cancelAnimationFrame(s.rafId);
+        s.rafId = null;
+      }
+    };
+  }, []);
 
-  const glareBackground = useMotionTemplate`radial-gradient(280px circle at ${glareX}% ${glareY}%, rgba(255, 255, 255, 0.14), transparent 68%)`;
+  if (!allowTilt || maxDeg <= 0) {
+    return <div className={className}>{children}</div>;
+  }
+
+  const scheduleTick = () => {
+    const s = stateRef.current;
+    if (s.rafId !== null) return;
+
+    const tick = () => {
+      const frame = frameRef.current;
+      const glare = glareRef.current;
+      if (!frame) {
+        s.rafId = null;
+        return;
+      }
+
+      const ease = 0.22;
+      s.rx += (s.targetRx - s.rx) * ease;
+      s.ry += (s.targetRy - s.ry) * ease;
+      s.gx += (s.targetGx - s.gx) * ease;
+      s.gy += (s.targetGy - s.gy) * ease;
+      const targetOpacity = s.hovered ? 1 : 0;
+      s.opacity += (targetOpacity - s.opacity) * 0.24;
+
+      const settled =
+        !s.hovered &&
+        Math.abs(s.rx) < 0.02 &&
+        Math.abs(s.ry) < 0.02 &&
+        s.opacity < 0.01;
+
+      if (settled) {
+        s.rx = 0;
+        s.ry = 0;
+        s.gx = 50;
+        s.gy = 50;
+        s.opacity = 0;
+        frame.style.transform = '';
+        frame.style.willChange = 'auto';
+        if (glare) {
+          glare.style.opacity = '0';
+          glare.style.background = 'none';
+        }
+        s.rafId = null;
+        return;
+      }
+
+      frame.style.willChange = 'transform';
+      frame.style.transform = `perspective(980px) rotateX(${s.rx.toFixed(3)}deg) rotateY(${s.ry.toFixed(3)}deg)`;
+
+      if (glare) {
+        glare.style.opacity = s.opacity.toFixed(3);
+        glare.style.background = `radial-gradient(280px circle at ${s.gx.toFixed(1)}% ${s.gy.toFixed(1)}%, rgba(255, 255, 255, 0.14), transparent 68%)`;
+      }
+
+      s.rafId = window.requestAnimationFrame(tick);
+    };
+
+    s.rafId = window.requestAnimationFrame(tick);
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!allowTilt || !frameRef.current) return;
-    const rect = frameRef.current.getBoundingClientRect();
+    const frame = frameRef.current;
+    if (!frame) return;
+    const rect = frame.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     const next = computeTiltTransform(nx, ny, maxDeg);
-    rawRotateX.set(next.rotateX);
-    rawRotateY.set(next.rotateY);
-    rawGlareX.set(next.glareX);
-    rawGlareY.set(next.glareY);
+    const s = stateRef.current;
+    s.targetRx = next.rotateX;
+    s.targetRy = next.rotateY;
+    s.targetGx = next.glareX;
+    s.targetGy = next.glareY;
+    scheduleTick();
   };
 
   const handleMouseEnter = () => {
-    if (allowTilt) setHovered(true);
+    stateRef.current.hovered = true;
+    scheduleTick();
   };
 
   const handleMouseLeave = () => {
-    if (!allowTilt) return;
-    setHovered(false);
-    rawRotateX.set(0);
-    rawRotateY.set(0);
-    rawGlareX.set(50);
-    rawGlareY.set(50);
+    const s = stateRef.current;
+    s.hovered = false;
+    s.targetRx = 0;
+    s.targetRy = 0;
+    s.targetGx = 50;
+    s.targetGy = 50;
+    scheduleTick();
   };
 
-  if (!allowTilt) {
-    return (
-      <div className={className}>
-        {children}
-      </div>
-    );
-  }
-
   return (
-    <motion.div
+    <div
       ref={frameRef}
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      style={{
-        transformPerspective: 980,
-        rotateX,
-        rotateY,
-        transformStyle: 'preserve-3d',
-      }}
-      className={`relative will-change-transform ${className}`}
+      className={`relative ${className}`}
     >
       {children}
-      <motion.div
+      <div
+        ref={glareRef}
         aria-hidden="true"
-        style={{ background: glareBackground }}
-        animate={{ opacity: hovered ? 1 : 0 }}
-        transition={{ duration: 0.24 }}
+        style={{ opacity: 0 }}
         className="pointer-events-none absolute inset-0 z-20"
       />
-    </motion.div>
+    </div>
   );
-}
+});

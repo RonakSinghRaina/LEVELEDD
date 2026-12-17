@@ -24,12 +24,9 @@ import {
   canEditGame,
 } from '../utils/contributorHelpers';
 import { useAuth } from './AuthContext';
+import { useToasts, type ToastMessage } from './ToastContext';
 
-export interface ToastMessage {
-  id: string;
-  message: string;
-  tone: 'neutral' | 'success' | 'error';
-}
+export type { ToastMessage };
 
 interface EditorModalState {
   open: boolean;
@@ -50,7 +47,6 @@ interface GamesContextValue {
   featuredGameId: string;
   hasSampleEntries: boolean;
   unsyncedCuratedCount: number;
-  toasts: ToastMessage[];
   showToast: (message: string, tone?: ToastMessage['tone']) => void;
   dismissToast: (id: string) => void;
 
@@ -104,6 +100,7 @@ const GamesContext = createContext<GamesContextValue | null>(null);
 
 export function GamesProvider({ children }: { children: React.ReactNode }) {
   const { user, role, isOwner, canContribute, authorDisplayName } = useAuth();
+  const { showToast, dismissToast } = useToasts();
   const initialCache = useMemo(() => readCachedArchive(), []);
   const [firestoreGames, setFirestoreGames] = useState<GameEntry[]>(() => initialCache ?? []);
   const [featuredGameId, setFeaturedGameId] = useState<string>(() => {
@@ -132,7 +129,6 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
       return [];
     }
   });
-  const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [editorState, setEditorState] = useState<EditorModalState>({
     open: false,
     mode: 'create',
@@ -143,18 +139,6 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
   const [manageContributorsInitialTab, setManageContributorsInitialTab] = useState<
     'contributors' | 'activity'
   >('contributors');
-
-  const showToast = useCallback((message: string, tone: ToastMessage['tone'] = 'neutral') => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    setToasts((prev) => [...prev.slice(-3), { id, message, tone }]);
-    window.setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4200);
-  }, []);
-
-  const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  }, []);
 
   useEffect(() => {
     if (!canContribute) {
@@ -497,46 +481,75 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
     [canContribute, isOwner, role, user?.uid, firestoreGames, authorDisplayName, showToast]
   );
 
-  return (
-    <GamesContext.Provider
-      value={{
-        games,
-        firestoreGames,
-        isUsingPreviewSamples,
-        loading,
-        dbError,
-        featuredGame,
-        featuredGameId,
-        hasSampleEntries,
-        unsyncedCuratedCount: unsyncedCuratedGames.length,
-        toasts,
-        showToast,
-        dismissToast,
-        canEditEntry,
-        canDeleteEntry,
-        editorState,
-        openAddGame,
-        openEditGame,
-        openDuplicateGame,
-        closeEditor,
-        importExportOpen,
-        setImportExportOpen,
-        manageContributorsOpen,
-        manageContributorsInitialTab,
-        openManageContributors,
-        closeManageContributors,
-        saveGame,
-        removeGame,
-        removeAllSamples,
-        seedSamplesToDb,
-        syncCuratedGamesToDb,
-        chooseFeaturedGame,
-        importGamesBatch,
-      }}
-    >
-      {children}
-    </GamesContext.Provider>
+  const value = useMemo<GamesContextValue>(
+    () => ({
+      games,
+      firestoreGames,
+      isUsingPreviewSamples,
+      loading,
+      dbError,
+      featuredGame,
+      featuredGameId,
+      hasSampleEntries,
+      unsyncedCuratedCount: unsyncedCuratedGames.length,
+      showToast,
+      dismissToast,
+      canEditEntry,
+      canDeleteEntry,
+      editorState,
+      openAddGame,
+      openEditGame,
+      openDuplicateGame,
+      closeEditor,
+      importExportOpen,
+      setImportExportOpen,
+      manageContributorsOpen,
+      manageContributorsInitialTab,
+      openManageContributors,
+      closeManageContributors,
+      saveGame,
+      removeGame,
+      removeAllSamples,
+      seedSamplesToDb,
+      syncCuratedGamesToDb,
+      chooseFeaturedGame,
+      importGamesBatch,
+    }),
+    [
+      games,
+      firestoreGames,
+      isUsingPreviewSamples,
+      loading,
+      dbError,
+      featuredGame,
+      featuredGameId,
+      hasSampleEntries,
+      unsyncedCuratedGames.length,
+      showToast,
+      dismissToast,
+      canEditEntry,
+      canDeleteEntry,
+      editorState,
+      openAddGame,
+      openEditGame,
+      openDuplicateGame,
+      closeEditor,
+      importExportOpen,
+      manageContributorsOpen,
+      manageContributorsInitialTab,
+      openManageContributors,
+      closeManageContributors,
+      saveGame,
+      removeGame,
+      removeAllSamples,
+      seedSamplesToDb,
+      syncCuratedGamesToDb,
+      chooseFeaturedGame,
+      importGamesBatch,
+    ]
   );
+
+  return <GamesContext.Provider value={value}>{children}</GamesContext.Provider>;
 }
 
 export function useGames(): GamesContextValue {

@@ -30,6 +30,7 @@ import {
   DEFAULT_OWNER_DISPLAY_NAME,
   buildRevisionSnapshot,
   generateRevisionId,
+  normalizeEmail,
   sanitizePublicDisplayName,
   sanitizeSlugForRules,
 } from '../utils/contributorHelpers';
@@ -39,7 +40,20 @@ import {
   normalizeHalfStepValue,
   normalizeSpoilersMap,
 } from '../utils/firestorePayloads';
-import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import {
+  describeValueType,
+  validateGameCreatePayloadAgainstRules,
+} from '../utils/gameCreateDiagnostics';
+import {
+  ACTIVE_FIREBASE_PROJECT_ID,
+  ACTIVE_FIRESTORE_DATABASE_ID,
+  auth,
+  db,
+  handleFirestoreError,
+  OperationType,
+  OWNER_EMAIL,
+} from './firebase';
+import { fetchContributorByEmail } from './contributorsService';
 import { SAMPLE_GAMES } from './sampleGames';
 
 const GAMES_COLLECTION = 'games';
@@ -236,6 +250,102 @@ export async function createGameDoc(
 ): Promise<void> {
   const path = `${GAMES_COLLECTION}/${id}`;
   const payload = buildFirestorePayload(id, slug, values, true, options);
+
+  if (import.meta.env.DEV) {
+    const currentUser = auth.currentUser;
+    const rawEmail = currentUser?.email ?? null;
+    const normalizedLowerEmail = normalizeEmail(rawEmail);
+    const isOwnerEmail = Boolean(normalizedLowerEmail && normalizedLowerEmail === OWNER_EMAIL);
+
+    let contributorStatus: 'active' | 'revoked' | 'missing' | 'unknown' | 'owner' = isOwnerEmail
+      ? 'owner'
+      : 'unknown';
+    let contributorUid: string | null = null;
+    let contributorEmailField: string | null = null;
+
+    if (!isOwnerEmail && normalizedLowerEmail) {
+      try {
+        const contribDoc = await fetchContributorByEmail(normalizedLowerEmail);
+        if (contribDoc) {
+          contributorStatus = contribDoc.status;
+          contributorUid = contribDoc.uid || null;
+          contributorEmailField = contribDoc.email || null;
+        } else {
+          contributorStatus = 'missing';
+        }
+      } catch {
+        contributorStatus = 'unknown';
+      }
+    }
+
+    const report = validateGameCreatePayloadAgainstRules({
+      gameId: id,
+      payload,
+      auth: {
+        uid: currentUser?.uid ?? null,
+        email: rawEmail,
+        emailVerified: Boolean(currentUser?.emailVerified),
+        ownerEmail: OWNER_EMAIL,
+        contributorStatus,
+        contributorUid,
+      },
+      projectId: ACTIVE_FIREBASE_PROJECT_ID,
+      databaseId: ACTIVE_FIRESTORE_DATABASE_ID,
+    });
+
+    console.groupCollapsed(`[LEVELED][DEV] createGameDoc diagnostics (${id})`);
+    console.info('Diagnostic Target & Auth Identity:', {
+      documentId: id,
+      firestorePath: path,
+      firebaseProjectId: ACTIVE_FIREBASE_PROJECT_ID,
+      firestoreDatabaseId: ACTIVE_FIRESTORE_DATABASE_ID,
+      authUid: currentUser?.uid ?? null,
+      authEmail: rawEmail,
+      normalizedLowerEmail,
+      emailVerified: Boolean(currentUser?.emailVerified),
+      contributorDocPath: normalizedLowerEmail ? `contributors/${normalizedLowerEmail}` : null,
+      contributorDocEmail: contributorEmailField,
+      contributorStatus,
+      contributorDocUid: contributorUid,
+      contributorUidMatchesAuthUid:
+        contributorStatus === 'owner'
+          ? 'n/a (owner)'
+          : Boolean(contributorUid && currentUser?.uid && contributorUid === currentUser.uid),
+    });
+    console.info('Key Game Fields:', {
+      ownerId: payload.ownerId,
+      createdByUid: payload.createdByUid,
+      authorDisplayName: payload.authorDisplayName,
+      releaseYear: payload.releaseYear,
+      platform: payload.platform,
+      status: payload.status,
+      genres: payload.genres,
+      liked: payload.liked,
+      disliked: payload.disliked,
+      isFavorite: payload.isFavorite,
+      isSample: payload.isSample,
+      createdAt: describeValueType(payload.createdAt),
+      updatedAt: describeValueType(payload.updatedAt),
+      createdAtRaw: payload.createdAt,
+      updatedAtRaw: payload.updatedAt,
+    });
+    console.info('Sanitized Game Payload:', payload);
+    console.info('Payload Field Names:', report.payloadFieldNames);
+    console.info('Required Field Types:', report.requiredFieldTypes);
+    console.info('Client-Side Rules Validation Report:', {
+      valid: report.valid,
+      failingConditions: report.failingConditions,
+      allChecks: report.checks,
+    });
+    if (!report.valid) {
+      console.warn(
+        '[LEVELED][DEV] Validation report detected failing rule conditions:',
+        report.failingConditions
+      );
+    }
+    console.groupEnd();
+  }
+
   try {
     await commitWithTokenRetry(() => setDoc(doc(db, GAMES_COLLECTION, id), payload));
   } catch (error) {

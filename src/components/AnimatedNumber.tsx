@@ -10,6 +10,7 @@ interface AnimatedNumberProps {
   formatLocale?: boolean;
   suffix?: string;
   duration?: number;
+  immediate?: boolean;
   className?: string;
 }
 
@@ -41,7 +42,7 @@ function OdometerDigit({
           delay,
           ease: EASE_EDITORIAL,
         }}
-        className="absolute top-0 left-0 right-0 flex flex-col will-change-transform"
+        className="absolute top-0 left-0 right-0 flex flex-col"
       >
         {DIGIT_STACK.map((n) => (
           <span
@@ -66,12 +67,13 @@ export function AnimatedNumber({
   formatLocale = false,
   suffix = '',
   duration = 0.58,
+  immediate = false,
   className = '',
 }: AnimatedNumberProps) {
   const { prefersReducedMotion } = useMotionPreferences();
   const spanRef = useRef<HTMLSpanElement>(null);
   const isInView = useInView(spanRef, { once: true, amount: 'some' });
-  const [activated, setActivated] = useState(prefersReducedMotion);
+  const [activated, setActivated] = useState(prefersReducedMotion || immediate);
 
   useEffect(() => {
     if (prefersReducedMotion || isInView) {

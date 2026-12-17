@@ -59,7 +59,7 @@ export function StatsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 lg:px-8 space-y-12">
       <header className="space-y-4 pb-2">
-        <RevealOnMount delay={0.03} y={10} duration={0.44}>
+        <RevealOnMount delay={0.02} y={10} duration={0.36}>
           <div className="flex items-center gap-3">
             <span className="h-px w-8 bg-accent/70" aria-hidden="true" />
             <p className="editorial-kicker text-accent">
@@ -70,7 +70,7 @@ export function StatsPage() {
 
         <div className="flex flex-col gap-5 pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2.5">
-            <MaskedHeading delay={0.08}>
+            <MaskedHeading delay={0.04} duration={0.46}>
               <h1
                 className="font-display font-display-interactive font-extrabold uppercase tracking-[-0.03em] text-ink leading-[0.98]"
                 style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.2rem)' }}
@@ -78,14 +78,14 @@ export function StatsPage() {
                 Collection Statistics
               </h1>
             </MaskedHeading>
-            <RevealOnMount delay={0.14} y={12} duration={0.5}>
+            <RevealOnMount delay={0.06} y={10} duration={0.38}>
               <p className="text-sm sm:text-base text-ink-muted max-w-xl leading-relaxed">
                 Computed strictly from your played game archive. Titles saved in Want to Play remain completely isolated from every figure below.
               </p>
             </RevealOnMount>
           </div>
 
-          <RevealOnMount delay={0.18} y={10} duration={0.48}>
+          <RevealOnMount delay={0.08} y={10} duration={0.38}>
             <div className="flex flex-wrap items-center gap-4 shrink-0">
               {!loading && (
                 <select
@@ -150,7 +150,7 @@ export function StatsPage() {
             </motion.p>
           )}
         </AnimatePresence>
-        <DrawingDivider trigger="mount" delay={0.2} />
+        <DrawingDivider trigger="mount" delay={0.1} duration={0.48} />
       </header>
 
       {dbError ? (
@@ -206,7 +206,7 @@ export function StatsPage() {
               className="space-y-10"
             >
               {/* Primary KPI Band */}
-              <RevealOnMount delay={0.22} y={20} duration={0.56}>
+              <RevealOnMount delay={0.08} y={14} duration={0.42}>
                 <section aria-label="Core statistics">
                   <SpotlightPanel className="editorial-surface-pale-sage border-beam specular-card p-7 sm:p-10">
                     <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
@@ -215,7 +215,7 @@ export function StatsPage() {
                           Total Games Logged
                         </p>
                         <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-ink leading-none">
-                          <AnimatedNumber value={stats.totalGames} duration={0.65} />
+                          <AnimatedNumber value={stats.totalGames} duration={0.44} immediate />
                         </p>
                         <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted tabular-nums">
                           {stats.ratedCount} rated · {stats.unratedCount} unrated
@@ -231,7 +231,8 @@ export function StatsPage() {
                             <AnimatedNumber
                               value={stats.averageRating}
                               decimals={2}
-                              duration={0.72}
+                              duration={0.46}
+                              immediate
                             />
                           ) : (
                             '—'
@@ -252,7 +253,8 @@ export function StatsPage() {
                           <AnimatedNumber
                             value={stats.totalHoursPlayed}
                             formatLocale
-                            duration={0.78}
+                            duration={0.48}
+                            immediate
                           />
                           <span className="ml-1 text-2xl text-ink-muted">h</span>
                         </p>
@@ -288,7 +290,7 @@ export function StatsPage() {
                         </p>
                       </div>
                       <span className="font-mono text-xl font-semibold tabular-nums text-accent">
-                        <AnimatedNumber value={progress.completionRate} duration={0.72} />%
+                        <AnimatedNumber value={progress.completionRate} duration={0.46} immediate />%
                       </span>
                     </div>
 
@@ -328,7 +330,7 @@ export function StatsPage() {
                           className="border-t border-hairline pt-3 space-y-1"
                         >
                           <p className="font-mono text-2xl font-semibold tabular-nums text-ink">
-                            <AnimatedNumber value={item.value} duration={0.6} />
+                            <AnimatedNumber value={item.value} duration={0.44} immediate />
                           </p>
                           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
                             {item.label}
@@ -462,7 +464,7 @@ export function StatsPage() {
                             radius={[0, 0, 0, 0]}
                             maxBarSize={32}
                             isAnimationActive={!prefersReducedMotion}
-                            animationDuration={680}
+                            animationDuration={360}
                             animationEasing="ease-out"
                           />
                         </BarChart>
@@ -531,7 +533,7 @@ export function StatsPage() {
                             radius={[0, 0, 0, 0]}
                             maxBarSize={40}
                             isAnimationActive={!prefersReducedMotion}
-                            animationDuration={680}
+                            animationDuration={360}
                             animationEasing="ease-out"
                           />
                         </BarChart>

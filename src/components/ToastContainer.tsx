@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, X } from 'lucide-react';
-import { useGames } from '../context/GamesContext';
+import { useToasts } from '../context/ToastContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 import { EASE_EDITORIAL, SPRING_FAVORITE } from '../lib/motion';
 
@@ -18,7 +18,7 @@ function formatToastMessage(raw: string): string {
 }
 
 export function ToastContainer() {
-  const { toasts, dismissToast } = useGames();
+  const { toasts, dismissToast } = useToasts();
   const { prefersReducedMotion } = useMotionPreferences();
   const [isExpanded, setIsExpanded] = useState(false);
 

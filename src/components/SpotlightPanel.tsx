@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { memo, useRef } from 'react';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
 
 interface SpotlightPanelProps {
@@ -12,7 +12,7 @@ interface SpotlightPanelProps {
  * and whisper-soft radial sheen. Updates CSS variables directly on DOM refs
  * for zero-re-render 60fps pointer responsiveness.
  */
-export function SpotlightPanel({
+export const SpotlightPanel = memo(function SpotlightPanel({
   children,
   className = '',
   interactive = true,
@@ -46,4 +46,4 @@ export function SpotlightPanel({
       <div className="relative z-10 h-full">{children}</div>
     </div>
   );
-}
+});

@@ -275,31 +275,48 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     [role, user?.uid, games, saveGame, showToast]
   );
 
-  return (
-    <WishlistContext.Provider
-      value={{
-        items,
-        loading,
-        dbError,
-        editorState,
-        transferTarget,
-        canEditWishlistEntry,
-        canDeleteWishlistEntry,
-        openAddWishlist,
-        openEditWishlist,
-        closeWishlistEditor,
-        openTransferModal,
-        closeTransferModal,
-        saveWishlistItem,
-        removeWishlistItem,
-        changeWishlistPriority,
-        moveWishlistOrder,
-        transferToCollection,
-      }}
-    >
-      {children}
-    </WishlistContext.Provider>
+  const value = useMemo<WishlistContextValue>(
+    () => ({
+      items,
+      loading,
+      dbError,
+      editorState,
+      transferTarget,
+      canEditWishlistEntry,
+      canDeleteWishlistEntry,
+      openAddWishlist,
+      openEditWishlist,
+      closeWishlistEditor,
+      openTransferModal,
+      closeTransferModal,
+      saveWishlistItem,
+      removeWishlistItem,
+      changeWishlistPriority,
+      moveWishlistOrder,
+      transferToCollection,
+    }),
+    [
+      items,
+      loading,
+      dbError,
+      editorState,
+      transferTarget,
+      canEditWishlistEntry,
+      canDeleteWishlistEntry,
+      openAddWishlist,
+      openEditWishlist,
+      closeWishlistEditor,
+      openTransferModal,
+      closeTransferModal,
+      saveWishlistItem,
+      removeWishlistItem,
+      changeWishlistPriority,
+      moveWishlistOrder,
+      transferToCollection,
+    ]
   );
+
+  return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;
 }
 
 export function useWishlist(): WishlistContextValue {

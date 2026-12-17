@@ -1129,17 +1129,12 @@ export function GameDetailPage() {
                           opacity: 0,
                           x: lightboxState.direction * 24,
                           scale: 0.985,
-                          clipPath:
-                            lightboxState.direction >= 0
-                              ? 'inset(0 0 0 8%)'
-                              : 'inset(0 8% 0 0)',
                         }
                   }
                   animate={{
                     opacity: 1,
                     x: 0,
                     scale: 1,
-                    clipPath: 'inset(0 0 0 0%)',
                   }}
                   exit={
                     prefersReducedMotion

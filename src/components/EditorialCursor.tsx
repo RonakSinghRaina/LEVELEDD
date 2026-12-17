@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
+import { hasPointConverged } from '../utils/effectHelpers';
 
 /**
  * Clean minimal precision cursor dot + lerp-trailing hairline ring.
- * Gently expands when hovering interactive targets with zero distracting text labels,
- * and disables automatically on touch screens or reduced-motion settings.
+ * Sleeps automatically when the pointer converges to avoid idle RAF churn,
+ * and updates interactive ring contrast directly on the DOM node with zero re-renders.
  */
 export function EditorialCursor() {
   const { allowTilt } = useMotionPreferences();
   const ringRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
-  const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
 
   const stateRef = useRef({
     targetX: -100,
@@ -36,6 +36,50 @@ export function EditorialCursor() {
       );
     };
 
+    let rafId = 0;
+
+    const applyTransforms = () => {
+      const s = stateRef.current;
+      if (dotRef.current) {
+        const dotScale = s.pressed ? 0.72 : 1;
+        dotRef.current.style.transform = `translate3d(${s.targetX}px, ${s.targetY}px, 0) translate(-50%, -50%) scale(${dotScale})`;
+      }
+      if (ringRef.current) {
+        const ringScale = s.pressed ? 0.88 : s.hovering ? 1.32 : 1;
+        ringRef.current.style.transform = `translate3d(${s.ringX}px, ${s.ringY}px, 0) translate(-50%, -50%) scale(${ringScale})`;
+        ringRef.current.style.borderColor = s.hovering
+          ? 'rgba(255, 255, 255, 0.9)'
+          : 'rgba(255, 255, 255, 0.55)';
+      }
+    };
+
+    const render = () => {
+      const s = stateRef.current;
+      s.ringX += (s.targetX - s.ringX) * 0.22;
+      s.ringY += (s.targetY - s.ringY) * 0.22;
+
+      const settled = hasPointConverged(s.ringX, s.ringY, s.targetX, s.targetY, 0.15);
+      if (settled) {
+        s.ringX = s.targetX;
+        s.ringY = s.targetY;
+      }
+
+      applyTransforms();
+
+      if (settled || !s.visible) {
+        rafId = 0;
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(render);
+    };
+
+    const wakeLoop = () => {
+      if (rafId === 0 && stateRef.current.visible) {
+        rafId = window.requestAnimationFrame(render);
+      }
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       const s = stateRef.current;
@@ -47,55 +91,41 @@ export function EditorialCursor() {
         s.visible = true;
         setIsVisible(true);
       }
-      const nextHover = isInteractiveTarget(e.target);
-      if (nextHover !== s.hovering) {
-        s.hovering = nextHover;
-        setIsHoveringInteractive(nextHover);
-      }
+      s.hovering = isInteractiveTarget(e.target);
+      applyTransforms();
+      wakeLoop();
     };
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       stateRef.current.pressed = true;
+      applyTransforms();
+      wakeLoop();
     };
 
     const onPointerUp = () => {
       stateRef.current.pressed = false;
+      applyTransforms();
+      wakeLoop();
     };
 
     const onMouseLeave = () => {
       stateRef.current.visible = false;
       stateRef.current.hovering = false;
       setIsVisible(false);
-      setIsHoveringInteractive(false);
-    };
-
-    let rafId = 0;
-    const render = () => {
-      const s = stateRef.current;
-      s.ringX += (s.targetX - s.ringX) * 0.17;
-      s.ringY += (s.targetY - s.ringY) * 0.17;
-
-      if (dotRef.current) {
-        const dotScale = s.pressed ? 0.72 : 1;
-        dotRef.current.style.transform = `translate3d(${s.targetX}px, ${s.targetY}px, 0) translate(-50%, -50%) scale(${dotScale})`;
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
-      if (ringRef.current) {
-        const ringScale = s.pressed ? 0.88 : s.hovering ? 1.32 : 1;
-        ringRef.current.style.transform = `translate3d(${s.ringX}px, ${s.ringY}px, 0) translate(-50%, -50%) scale(${ringScale})`;
-      }
-
-      rafId = window.requestAnimationFrame(render);
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
     document.documentElement.addEventListener('mouseleave', onMouseLeave);
-    rafId = window.requestAnimationFrame(render);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
@@ -113,15 +143,11 @@ export function EditorialCursor() {
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {/* Subtle trailing hairline ring */}
       <div
         ref={ringRef}
-        className={`fixed top-0 left-0 h-7 w-7 rounded-full border transition-[border-color,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] mix-blend-difference ${
-          isHoveringInteractive ? 'border-white/90' : 'border-white/55'
-        }`}
+        style={{ borderColor: 'rgba(255, 255, 255, 0.55)' }}
+        className="fixed top-0 left-0 h-7 w-7 rounded-full border transition-[border-color,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] mix-blend-difference"
       />
-
-      {/* Crisp center anchor dot */}
       <div
         ref={dotRef}
         className="fixed top-0 left-0 h-1.5 w-1.5 rounded-full bg-white opacity-85 mix-blend-difference"

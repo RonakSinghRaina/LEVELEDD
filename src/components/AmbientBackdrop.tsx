@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useGames } from '../context/GamesContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
+import { hasBackdropSettled } from '../utils/effectHelpers';
 import {
   deriveTitleMoodPalette,
   extractAtmosphericPalette,
@@ -78,6 +79,7 @@ export function AmbientBackdrop() {
   const currentSecondaryRef = useRef({ ...initialPalette.secondary });
   const isDarkRef = useRef(isDark);
   const themeMixRef = useRef(isDark ? 1 : 0);
+  const wakeRef = useRef<(() => void) | null>(null);
   const drawImmediateRef = useRef<(() => void) | null>(null);
   const pointerRef = useRef({ x: 0.5, y: 0.35, targetX: 0.5, targetY: 0.35 });
 
@@ -91,7 +93,6 @@ export function AmbientBackdrop() {
     drawImmediateRef.current?.();
   }, [isDark, activeGame?.title]);
 
-  // Dynamic atmospheric color derivation without CORS console errors
   useEffect(() => {
     let cancelled = false;
     const title = activeGame?.title ?? 'LEVELED';
@@ -103,6 +104,8 @@ export function AmbientBackdrop() {
         currentPrimaryRef.current = { ...palette.primary };
         currentSecondaryRef.current = { ...palette.secondary };
         drawImmediateRef.current?.();
+      } else {
+        wakeRef.current?.();
       }
       const root = document.documentElement;
       root.style.setProperty('--atmosphere-primary', palette.primaryCss);
@@ -126,19 +129,18 @@ export function AmbientBackdrop() {
     prefersReducedMotion,
   ]);
 
-  // Pointer drift tracking (zero React state updates)
   useEffect(() => {
     if (prefersReducedMotion || isTouchDevice) return;
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       pointerRef.current.targetX = e.clientX / Math.max(1, window.innerWidth);
       pointerRef.current.targetY = 1 - e.clientY / Math.max(1, window.innerHeight);
+      wakeRef.current?.();
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
   }, [prefersReducedMotion, isTouchDevice]);
 
-  // Persistent WebGL GLSL Aurora Shader — never torn down on Light/Dark switch so theme transitions stay 60fps silky
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -211,16 +213,15 @@ export function AmbientBackdrop() {
     let lastDraw = performance.now();
     const startTime = lastDraw;
 
-    const drawFrame = (now: number) => {
+    const drawFrame = (now: number): boolean => {
       const dt = Math.min(0.08, Math.max(0.001, (now - lastDraw) * 0.001));
       lastDraw = now;
       const elapsed = (now - startTime) * 0.001;
 
       const p = pointerRef.current;
-      p.x += (p.targetX - p.x) * 0.05;
-      p.y += (p.targetY - p.y) * 0.05;
+      p.x += (p.targetX - p.x) * 0.08;
+      p.y += (p.targetY - p.y) * 0.08;
 
-      // Exponential smoothing aligns canvas color transition with the 420ms CSS cross-dissolve
       const blend = prefersReducedMotion ? 1 : 1 - Math.exp(-dt * 9.5);
       const targetMix = isDarkRef.current ? 1 : 0;
       themeMixRef.current += (targetMix - themeMixRef.current) * blend;
@@ -264,8 +265,8 @@ export function AmbientBackdrop() {
         ctx2d.fillRect(0, 0, w, h);
 
         const g1 = ctx2d.createRadialGradient(
-          w * (0.35 + Math.sin(elapsed * 0.25) * 0.12),
-          h * (0.2 + Math.cos(elapsed * 0.2) * 0.08),
+          w * (0.35 + (p.x - 0.5) * 0.08),
+          h * (0.2 + (0.5 - p.y) * 0.06),
           0,
           w * 0.4,
           h * 0.25,
@@ -280,8 +281,8 @@ export function AmbientBackdrop() {
         ctx2d.fillRect(0, 0, w, h);
 
         const g2 = ctx2d.createRadialGradient(
-          w * (0.78 + Math.cos(elapsed * 0.18) * 0.1),
-          h * (0.82 + Math.sin(elapsed * 0.22) * 0.08),
+          w * (0.78 - (p.x - 0.5) * 0.06),
+          h * (0.82 - (0.5 - p.y) * 0.05),
           0,
           w * 0.78,
           h * 0.82,
@@ -295,30 +296,69 @@ export function AmbientBackdrop() {
         ctx2d.fillStyle = g2;
         ctx2d.fillRect(0, 0, w, h);
       }
+
+      const primaryDelta =
+        Math.abs(targetPal.primary.r - cp.r) +
+        Math.abs(targetPal.primary.g - cp.g) +
+        Math.abs(targetPal.primary.b - cp.b);
+      const secondaryDelta =
+        Math.abs(targetPal.secondary.r - cs.r) +
+        Math.abs(targetPal.secondary.g - cs.g) +
+        Math.abs(targetPal.secondary.b - cs.b);
+
+      return hasBackdropSettled({
+        themeMix: mixVal,
+        targetMix,
+        pointerX: p.x,
+        pointerY: p.y,
+        targetPointerX: p.targetX,
+        targetPointerY: p.targetY,
+        primaryDelta,
+        secondaryDelta,
+      });
     };
 
-    drawImmediateRef.current = () => drawFrame(performance.now());
+    drawImmediateRef.current = () => {
+      drawFrame(performance.now());
+    };
     drawFrame(startTime);
 
     if (prefersReducedMotion) {
       return () => {
         drawImmediateRef.current = null;
+        wakeRef.current = null;
       };
     }
 
     let lastSchedule = startTime;
     const loop = (now: number) => {
-      if (!document.hidden && now - lastSchedule >= 24) {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+      if (now - lastSchedule >= 24) {
         lastSchedule = now;
-        drawFrame(now);
+        const settled = drawFrame(now);
+        if (settled) {
+          rafId = 0;
+          return;
+        }
       }
       rafId = window.requestAnimationFrame(loop);
+    };
+
+    wakeRef.current = () => {
+      lastDraw = performance.now();
+      if (rafId === 0 && !document.hidden) {
+        rafId = window.requestAnimationFrame(loop);
+      }
     };
 
     rafId = window.requestAnimationFrame(loop);
     return () => {
       drawImmediateRef.current = null;
-      window.cancelAnimationFrame(rafId);
+      wakeRef.current = null;
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
     };
   }, [prefersReducedMotion]);
 
@@ -327,15 +367,13 @@ export function AmbientBackdrop() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-canvas"
     >
-      {/* Persistent GPU aurora mesh shader synced cleanly to theme state */}
       <canvas
         ref={canvasRef}
-        width={192}
-        height={108}
+        width={128}
+        height={72}
         data-testid="ambient-shader-canvas"
         className="h-full w-full opacity-95"
       />
-      {/* Whisper-light archival film grain */}
       <div
         className={`editorial-grain absolute inset-0 ${
           isDark ? 'opacity-[0.032]' : 'opacity-[0.024]'

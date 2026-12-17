@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import type { ContributorRecord, UserRole } from '../types/game';
 import { auth, googleProvider, OWNER_EMAIL } from '../lib/firebase';
@@ -156,7 +156,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return '';
   }, [isOwner, isContributor, user?.displayName, contributorProfile?.displayName]);
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = useCallback(async () => {
     setSigningIn(true);
     setAuthError(null);
     setAuthNotice(null);
@@ -192,45 +192,60 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setSigningIn(false);
     }
-  };
+  }, []);
 
-  const signOutUser = async () => {
+  const signOutUser = useCallback(async () => {
     setAuthError(null);
     setAuthNotice(null);
     setCheckingRole(false);
     setContributorProfile(null);
     setUser(null);
     await signOut(auth);
-  };
+  }, []);
 
-  const clearAuthMessages = () => {
+  const clearAuthMessages = useCallback(() => {
     setAuthError(null);
     setAuthNotice(null);
-  };
+  }, []);
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        authReady,
-        checkingRole,
-        role,
-        isOwner,
-        isContributor,
-        canContribute,
-        contributorProfile,
-        authorDisplayName,
-        authError,
-        authNotice,
-        signingIn,
-        signInWithGoogle,
-        signOutUser,
-        clearAuthMessages,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      authReady,
+      checkingRole,
+      role,
+      isOwner,
+      isContributor,
+      canContribute,
+      contributorProfile,
+      authorDisplayName,
+      authError,
+      authNotice,
+      signingIn,
+      signInWithGoogle,
+      signOutUser,
+      clearAuthMessages,
+    }),
+    [
+      user,
+      authReady,
+      checkingRole,
+      role,
+      isOwner,
+      isContributor,
+      canContribute,
+      contributorProfile,
+      authorDisplayName,
+      authError,
+      authNotice,
+      signingIn,
+      signInWithGoogle,
+      signOutUser,
+      clearAuthMessages,
+    ]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {

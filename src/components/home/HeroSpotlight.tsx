@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowDown, ArrowRight, Star } from 'lucide-react';
@@ -23,7 +23,7 @@ interface HeroSpotlightProps {
   onSelectFeatured: (gameId: string) => Promise<void>;
 }
 
-export function HeroSpotlight({
+export const HeroSpotlight = memo(function HeroSpotlight({
   featuredGame,
   allGames,
   favoriteGames,
@@ -85,11 +85,11 @@ export function HeroSpotlight({
     >
       {/* UPPER CHARCOAL BLACK BAND (#171717) */}
       <motion.div
-        initial={isTabReturnReveal ? { opacity: 0 } : false}
+        initial={isTabReturnReveal ? { opacity: 0, y: 12 } : false}
         animate={
           isWaitingForIntro
-            ? { opacity: 0, clipPath: 'inset(0% 0% 18% 0%)' }
-            : { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }
+            ? { opacity: 0, y: 14 }
+            : { opacity: 1, y: 0 }
         }
         transition={curtainTransition}
         className="relative bg-transparent pt-10 pb-36 sm:pt-14 sm:pb-48 lg:pt-16 lg:pb-56"
@@ -488,4 +488,4 @@ export function HeroSpotlight({
       </motion.div>
     </section>
   );
-}
+});

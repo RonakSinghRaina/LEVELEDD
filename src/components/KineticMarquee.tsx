@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { useGames } from '../context/GamesContext';
 import { useMotionPreferences } from '../hooks/useMotionPreferences';
@@ -10,7 +10,7 @@ interface KineticMarqueeProps {
   className?: string;
 }
 
-export function KineticMarquee({ className = '' }: KineticMarqueeProps) {
+export const KineticMarquee = memo(function KineticMarquee({ className = '' }: KineticMarqueeProps) {
   const { games } = useGames();
   const { prefersReducedMotion } = useMotionPreferences();
   const fallbackVelocity = useMotionValue(0);
@@ -55,7 +55,7 @@ export function KineticMarquee({ className = '' }: KineticMarqueeProps) {
       <div className="fade-edge-x mx-auto max-w-[1600px] overflow-hidden">
         <motion.div
           style={prefersReducedMotion ? undefined : { skewX }}
-          className="flex w-max items-center will-change-transform"
+          className="flex w-max items-center"
         >
           <div
             className="flex items-center"
@@ -72,4 +72,4 @@ export function KineticMarquee({ className = '' }: KineticMarqueeProps) {
       </div>
     </section>
   );
-}
+});

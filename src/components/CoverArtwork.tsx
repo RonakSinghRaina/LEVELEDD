@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { isSpotlightUrlPreloaded } from '../utils/spotlightMedia';
 
 interface CoverArtworkProps {
@@ -29,7 +29,7 @@ function getCoverMonogram(title: string): string {
   return 'LV';
 }
 
-export function CoverArtwork({
+export const CoverArtwork = memo(function CoverArtwork({
   src,
   alt,
   title,
@@ -131,4 +131,4 @@ export function CoverArtwork({
       )}
     </div>
   );
-}
+});

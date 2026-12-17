@@ -111,18 +111,6 @@
   --paper-border: rgba(143, 161, 132, 0.24);
 }
 
-@property --beam-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes beamOrbit {
-  to {
-    --beam-angle: 360deg;
-  }
-}
-
 /* Lenis smooth scroll normalization */
 html.lenis,
 html.lenis body {
@@ -237,7 +225,7 @@ body {
   z-index: 1;
 }
 
-/* Animated Conic Border Beam for Featured / Top-Ranked Frames */
+/* Architectural Conic Border Rim for Featured / Top-Ranked Frames (Static, zero per-frame repaint) */
 .border-beam {
   position: relative;
 }
@@ -249,12 +237,14 @@ body {
   inset: -1px;
   padding: 1px;
   background: conic-gradient(
-    from var(--beam-angle),
-    transparent 0deg,
-    transparent 265deg,
-    color-mix(in oklab, var(--accent-sage) 85%, transparent) 318deg,
-    color-mix(in oklab, var(--accent-gold) 75%, transparent) 344deg,
-    transparent 360deg
+    from 135deg,
+    color-mix(in oklab, var(--accent-sage) 76%, transparent) 0deg,
+    transparent 58deg,
+    transparent 175deg,
+    color-mix(in oklab, var(--accent-gold) 68%, transparent) 225deg,
+    color-mix(in oklab, var(--accent-sage) 72%, transparent) 275deg,
+    transparent 330deg,
+    color-mix(in oklab, var(--accent-sage) 76%, transparent) 360deg
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -265,7 +255,6 @@ body {
     linear-gradient(#fff 0 0);
   mask-composite: exclude;
   opacity: 0.72;
-  animation: beamOrbit 7.5s linear infinite;
   z-index: 26;
 }
 
@@ -296,29 +285,29 @@ body {
   filter: grayscale(100%) contrast(1.06) brightness(0.96);
 }
 
-/* Subtle SVG Turbulent Glass Refraction on Showcase Hover */
+/* Subtle Highlight Lift on Showcase Hover (GPU-composited, avoids software SVG turbulence) */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .liquid-refract-hover:hover img {
-    filter: url(#leveled-liquid-refract);
+    filter: brightness(1.03);
   }
   .liquid-refract-hover:hover img.spotlight-monochrome {
-    filter: grayscale(100%) contrast(1.06) brightness(0.96) url(#leveled-liquid-refract);
+    filter: grayscale(100%) contrast(1.06) brightness(1);
   }
 }
 
-/* Frosted Glass + Vibrancy Saturation */
+/* Frosted Glass + Balanced Compositor Saturation */
 .glass-nav {
   background: var(--nav-bg);
-  backdrop-filter: blur(14px) saturate(175%);
-  -webkit-backdrop-filter: blur(14px) saturate(175%);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
   border-bottom: 1px solid var(--nav-border);
   box-shadow: inset 0 -1px 0 0 var(--specular-rim);
 }
 
 .glass-nav-scrolled {
   background: var(--nav-bg-scrolled);
-  backdrop-filter: blur(18px) saturate(185%);
-  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
   border-bottom: 1px solid var(--border-hairline);
   box-shadow:
     inset 0 -1px 0 0 var(--specular-rim),
@@ -451,17 +440,8 @@ body {
 
 .font-display-interactive {
   font-family: var(--font-display-face);
-  letter-spacing: -0.028em;
-  font-variation-settings: "wght" 750;
-  transition:
-    letter-spacing 340ms cubic-bezier(0.16, 1, 0.3, 1),
-    font-variation-settings 340ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.font-display-interactive:hover {
-  letter-spacing: -0.012em;
-  font-variation-settings: "wght" 800;
+  letter-spacing: -0.025em;
+  transition: color 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .editorial-kicker {
@@ -509,8 +489,7 @@ body {
   html {
     scroll-behavior: auto;
   }
-  .skeleton-shimmer::after,
-  .border-beam::before {
+  .skeleton-shimmer::after {
     animation: none !important;
   }
   .btn-tactile:active:not(:disabled) {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react';
 import { ArrowUpRight, Star } from 'lucide-react';
@@ -15,16 +15,17 @@ interface HorizontalGameShelfProps {
   games: GameEntry[];
 }
 
-export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
+export const HorizontalGameShelf = memo(function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
   const { prefersReducedMotion, isTouchDevice } = useMotionPreferences();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const counterRef = useRef<HTMLSpanElement>(null);
+  const lastIndexRef = useRef(0);
 
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
   const [maxShift, setMaxShift] = useState(0);
-  const [activeIndex, setActiveIndex] = useState(0);
 
   const enableStickyScroll =
     isDesktop && !prefersReducedMotion && !isTouchDevice && games.length >= 3;
@@ -60,7 +61,11 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     if (!enableStickyScroll || games.length <= 1) return;
     const idx = Math.min(games.length - 1, Math.max(0, Math.round(latest * (games.length - 1))));
-    setActiveIndex(idx);
+    if (idx === lastIndexRef.current) return;
+    lastIndexRef.current = idx;
+    if (counterRef.current) {
+      counterRef.current.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(games.length).padStart(2, '0')}`;
+    }
   });
 
   if (games.length < 2) return null;
@@ -104,8 +109,8 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
                   <div className="flex items-center gap-4">
                     {enableStickyScroll && (
                       <div className="hidden items-center gap-3 lg:flex">
-                        <span className="font-mono text-xs text-accent tabular-nums">
-                          {String(activeIndex + 1).padStart(2, '0')} / {String(games.length).padStart(2, '0')}
+                        <span ref={counterRef} className="font-mono text-xs text-accent tabular-nums">
+                          01 / {String(games.length).padStart(2, '0')}
                         </span>
                         <div className="h-[2px] w-24 overflow-hidden bg-hairline">
                           <motion.div
@@ -205,4 +210,4 @@ export function HorizontalGameShelf({ games }: HorizontalGameShelfProps) {
       </div>
     </section>
   );
-}
+});

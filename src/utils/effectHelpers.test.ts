@@ -4,6 +4,8 @@ import {
   clampScrollVelocitySkew,
   computeTiltTransform,
   formatOdometerTokens,
+  hasBackdropSettled,
+  hasPointConverged,
   resolveScrambleFrame,
 } from './effectHelpers';
 
@@ -55,3 +57,39 @@ test('resolveScrambleFrame preserves punctuation and resolves cleanly at progres
   assert.equal(mid[3], '·');
   assert.equal(resolveScrambleFrame(label, 1, 8), label);
 });
+
+test('hasPointConverged detects settled pointer coordinates within threshold', () => {
+  assert.equal(hasPointConverged(100, 200, 100.05, 199.95, 0.15), true);
+  assert.equal(hasPointConverged(100, 200, 104, 200, 0.15), false);
+  assert.equal(hasPointConverged(Number.NaN, 0, 10, 10), true);
+});
+
+test('hasBackdropSettled detects when shader transitions and drift have settled', () => {
+  assert.equal(
+    hasBackdropSettled({
+      themeMix: 1,
+      targetMix: 1,
+      pointerX: 0.5,
+      pointerY: 0.35,
+      targetPointerX: 0.5005,
+      targetPointerY: 0.35,
+      primaryDelta: 0.1,
+      secondaryDelta: 0.2,
+    }),
+    true
+  );
+  assert.equal(
+    hasBackdropSettled({
+      themeMix: 0.4,
+      targetMix: 1,
+      pointerX: 0.5,
+      pointerY: 0.35,
+      targetPointerX: 0.5,
+      targetPointerY: 0.35,
+      primaryDelta: 0,
+      secondaryDelta: 0,
+    }),
+    false
+  );
+});
+

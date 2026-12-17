@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -183,7 +183,7 @@ export function HomePage() {
   }, [filters]);
 
   const hasActiveFilters = activeFilterChips.length > 0;
-  const clearFilters = () => setFilters(INITIAL_FILTERS);
+  const clearFilters = useCallback(() => setFilters(INITIAL_FILTERS), []);
 
   if (dbError) {
     return (

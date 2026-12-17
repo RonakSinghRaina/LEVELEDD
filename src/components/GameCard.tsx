@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Star } from 'lucide-react';
@@ -18,7 +19,7 @@ interface GameCardProps {
   fromPath?: string;
 }
 
-export function GameCard({
+export const GameCard = memo(function GameCard({
   game,
   index = 0,
   previewOnly = false,
@@ -41,9 +42,11 @@ export function GameCard({
         delay: staggerDelay,
         ease: EASE_SMOOTH,
       }}
-      whileHover={previewOnly || prefersReducedMotion ? undefined : { y: -3 }}
-      whileTap={previewOnly || prefersReducedMotion ? undefined : { scale: 0.99 }}
-      className="group relative flex flex-col gap-3.5 focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-4 focus-within:ring-offset-canvas"
+      className={`group relative flex flex-col gap-3.5 focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-4 focus-within:ring-offset-canvas ${
+        previewOnly || prefersReducedMotion
+          ? ''
+          : 'transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[3px] active:scale-[0.99]'
+      }`}
     >
       {/* Crisp 3:4 Portrait Cover Frame with 3D Perspective Tilt & Moving Specular Glare */}
       <TiltGlareFrame maxDeg={previewOnly ? 0 : 4.2}>
@@ -126,4 +129,4 @@ export function GameCard({
       {cardInner}
     </Link>
   );
-}
+});

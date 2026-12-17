@@ -115,3 +115,41 @@ export function resolveScrambleFrame(
 
   return output;
 }
+
+export function hasPointConverged(
+  x: number,
+  y: number,
+  targetX: number,
+  targetY: number,
+  epsilon = 0.15
+): boolean {
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(targetX) ||
+    !Number.isFinite(targetY)
+  ) {
+    return true;
+  }
+  return Math.abs(targetX - x) <= epsilon && Math.abs(targetY - y) <= epsilon;
+}
+
+export function hasBackdropSettled(params: {
+  themeMix: number;
+  targetMix: number;
+  pointerX: number;
+  pointerY: number;
+  targetPointerX: number;
+  targetPointerY: number;
+  primaryDelta: number;
+  secondaryDelta: number;
+}): boolean {
+  return (
+    Math.abs(params.targetMix - params.themeMix) <= 0.002 &&
+    Math.abs(params.targetPointerX - params.pointerX) <= 0.0015 &&
+    Math.abs(params.targetPointerY - params.pointerY) <= 0.0015 &&
+    params.primaryDelta <= 0.35 &&
+    params.secondaryDelta <= 0.35
+  );
+}
+

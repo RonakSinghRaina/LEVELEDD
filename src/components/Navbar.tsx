@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import {
@@ -37,6 +37,64 @@ const NAV_ITEMS = [
   { to: '/stats', label: 'Stats', end: false },
 ];
 
+const DesktopNavLinks = memo(function DesktopNavLinks({
+  prefersReducedMotion,
+}: {
+  prefersReducedMotion: boolean;
+}) {
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+
+  return (
+    <LayoutGroup id="navbar-primary-links">
+      <nav
+        aria-label="Primary navigation"
+        onMouseLeave={() => setHoveredNav(null)}
+        className="hidden lg:flex items-center gap-6 text-[11px] font-medium uppercase tracking-[0.18em]"
+      >
+        {NAV_ITEMS.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onMouseEnter={() => {
+              setHoveredNav(item.to);
+              prefetchRoute(item.to);
+            }}
+            onFocus={() => prefetchRoute(item.to)}
+            className={({ isActive }) =>
+              `relative py-2 whitespace-nowrap shrink-0 transition-colors duration-200 ${
+                isActive ? 'text-ink' : 'text-ink-muted hover:text-ink'
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <span className="relative z-10">{item.label}</span>
+                {!isActive && hoveredNav === item.to && (
+                  <motion.span
+                    layoutId={prefersReducedMotion ? undefined : 'navbar-hover-indicator'}
+                    transition={SPRING_NAV_INDICATOR}
+                    aria-hidden="true"
+                    className="absolute right-0 bottom-0 left-0 h-px bg-ink/30"
+                  />
+                )}
+                {isActive && (
+                  <motion.span
+                    layoutId={prefersReducedMotion ? undefined : 'navbar-active-indicator'}
+                    transition={SPRING_NAV_INDICATOR}
+                    aria-hidden="true"
+                    className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-accent"
+                  />
+                )}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+    </LayoutGroup>
+  );
+});
+
 export function Navbar() {
   const {
     user,
@@ -69,15 +127,20 @@ export function Navbar() {
   const { prefersReducedMotion } = useMotionPreferences();
   const { scrollY } = useScroll();
 
-  const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const scrolledRef = useRef(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [confirmClearSamples, setConfirmClearSamples] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
-  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     const next = latest > 24;
-    if (next !== scrolled) setScrolled(next);
+    if (next === scrolledRef.current) return;
+    scrolledRef.current = next;
+    const header = headerRef.current;
+    if (!header) return;
+    header.classList.toggle('glass-nav-scrolled', next);
+    header.classList.toggle('glass-nav', !next);
   });
 
   const handleSeedSamples = async () => {
@@ -117,6 +180,7 @@ export function Navbar() {
   return (
     <>
       <motion.header
+        ref={headerRef}
         initial={false}
         animate={
           navRevealHidden
@@ -128,7 +192,7 @@ export function Navbar() {
           delay: revealStage === 'revealing' ? 0.04 : 0,
           ease: EASE_EDITORIAL,
         }}
-        className={`sticky top-0 z-40 ${scrolled ? 'glass-nav-scrolled' : 'glass-nav'}`}
+        className="sticky top-0 z-40 glass-nav"
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Editorial Wordmark with sparse Moody Sage / Botanical Lichen period */}
@@ -140,55 +204,7 @@ export function Navbar() {
           </Link>
 
           {/* Primary 6-Section Minimalist Navigation */}
-          <LayoutGroup id="navbar-primary-links">
-            <nav
-              aria-label="Primary navigation"
-              onMouseLeave={() => setHoveredNav(null)}
-              className="hidden lg:flex items-center gap-6 text-[11px] font-medium uppercase tracking-[0.18em]"
-            >
-              {NAV_ITEMS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  onMouseEnter={() => {
-                    setHoveredNav(item.to);
-                    prefetchRoute(item.to);
-                  }}
-                  onFocus={() => prefetchRoute(item.to)}
-                  className={({ isActive }) =>
-                    `relative py-2 whitespace-nowrap shrink-0 transition-colors duration-200 ${
-                      isActive
-                        ? 'text-ink'
-                        : 'text-ink-muted hover:text-ink'
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <span className="relative z-10">{item.label}</span>
-                      {!isActive && hoveredNav === item.to && (
-                        <motion.span
-                          layoutId={prefersReducedMotion ? undefined : 'navbar-hover-indicator'}
-                          transition={SPRING_NAV_INDICATOR}
-                          aria-hidden="true"
-                          className="absolute right-0 bottom-0 left-0 h-px bg-ink/30"
-                        />
-                      )}
-                      {isActive && (
-                        <motion.span
-                          layoutId={prefersReducedMotion ? undefined : 'navbar-active-indicator'}
-                          transition={SPRING_NAV_INDICATOR}
-                          aria-hidden="true"
-                          className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-accent"
-                        />
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              ))}
-            </nav>
-          </LayoutGroup>
+          <DesktopNavLinks prefersReducedMotion={prefersReducedMotion} />
 
           {/* Right Actions: Theme Switch + Primary Auth/Review Action */}
           <div className="hidden lg:flex items-center gap-2.5 shrink-0">

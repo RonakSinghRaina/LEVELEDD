@@ -40,18 +40,37 @@ export function prefetchPrimaryRoutesOnIdle(): () => void {
 
   const secondaryPaths: PrefetchableRoute[] = ['/compare', '/stats'];
   let cancelled = false;
+  let idleId: number | null = null;
+  let timerId: number | null = null;
 
-  const timer = window.setTimeout(() => {
+  const schedulePrefetch = () => {
     if (cancelled) return;
     secondaryPaths.forEach((path, index) => {
       window.setTimeout(() => {
         if (!cancelled) prefetchRoute(path);
-      }, index * 120);
+      }, index * 180);
     });
-  }, 250);
+  };
+
+  timerId = window.setTimeout(() => {
+    if (cancelled) return;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(schedulePrefetch, { timeout: 1500 });
+    } else {
+      schedulePrefetch();
+    }
+  }, 2200);
 
   return () => {
     cancelled = true;
-    window.clearTimeout(timer);
+    if (timerId !== null) window.clearTimeout(timerId);
+    const win = window as Window & { cancelIdleCallback?: (id: number) => void };
+    if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
+      win.cancelIdleCallback(idleId);
+    }
   };
 }
