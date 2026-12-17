@@ -459,11 +459,16 @@ test('wishlist enforces own-only updates/deletes for contributors and settings i
   assert.match(settingsBlock, /allow delete:\s*if isOwner\(\)/);
 });
 
-test('firebase.json targets the named Firestore database configured in firebase-applet-config.json', () => {
+test('firebase.json targets the named Firestore database configured in firebase-applet-config.json using multi-database array format', () => {
   const firebaseJson = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'firebase.json'), 'utf8'));
   const appletConfig = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'firebase-applet-config.json'), 'utf8'));
-  assert.equal(firebaseJson.firestore.rules, 'firestore.rules');
-  assert.equal(firebaseJson.firestore.database, appletConfig.firestoreDatabaseId);
+  assert.ok(Array.isArray(firebaseJson.firestore), 'firebase.json firestore must use multi-database array format');
+  const target = firebaseJson.firestore.find(
+    (entry: { database?: string; rules?: string }) => entry.database === appletConfig.firestoreDatabaseId
+  );
+  assert.ok(target, `Missing firestore entry for named database ${appletConfig.firestoreDatabaseId}`);
+  assert.equal(target.rules, 'firestore.rules');
+  assert.equal(firebaseJson.hosting?.public, 'dist');
 });
 
 test('CEL-mirror: active contributor can create multiple sequential games (even duplicate titles) and update/favourite/revise own games', () => {
